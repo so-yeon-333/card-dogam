@@ -19,6 +19,7 @@
 /.idea/misc.xml
 /.idea/gradle.xml
 /.idea/shelf/
+/.idea/doNotAskNotifications.xml
 # Gemini project rules are a TEAM file -> commit it
 !/.idea/project.prompts.xml
 
