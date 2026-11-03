@@ -1,0 +1,45 @@
+# ===== Android Studio / Gradle =====
+*.iml
+.gradle/
+**/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# ===== IDE (.idea) - personal files only =====
+/.idea/caches/
+/.idea/libraries/
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/.idea/deploymentTargetDropDown.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/misc.xml
+/.idea/gradle.xml
+/.idea/shelf/
+# Gemini project rules are a TEAM file -> commit it
+!/.idea/project.prompts.xml
+
+# ===== Secrets (NEVER commit) =====
+local.properties
+google-services.json
+secrets.properties
+.env*
+*.jks
+*.keystore
+keystore.properties
+mcp.json
+
+# ===== Build outputs =====
+*.apk
+*.aab
+/app/release/
+
+# ===== Logs / OS =====
+*.log
+*.hprof
+.DS_Store
+Thumbs.db
+desktop.ini
