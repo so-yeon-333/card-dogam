@@ -14,6 +14,11 @@ import androidx.navigation.ui.setupActionBarWithNavController
 import android.view.Menu
 import android.view.MenuItem
 import com.team2.carddogam.databinding.ActivityMainBinding
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.Firebase
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -45,6 +50,26 @@ class MainActivity : AppCompatActivity() {
             Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
                 .setAction("Action", null)
                 .setAnchorView(R.id.fab).show()
+        }
+
+        binding.btnTestGemini.setOnClickListener {
+            testGemini()
+        }
+    }
+
+    private fun testGemini() {
+        lifecycleScope.launch {
+            try {
+                val model = Firebase.ai(backend = GenerativeBackend.googleAI())
+                    .generativeModel("gemini-3.5-flash-lite")
+                val response = model.generateContent("Reply with exactly: Gemini OK")
+                val text = response.text ?: "No text in response"
+                android.util.Log.d("GeminiTest", text)
+                android.widget.Toast.makeText(this@MainActivity, text, android.widget.Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                android.util.Log.e("GeminiTest", "Gemini test failed", e)
+                android.widget.Toast.makeText(this@MainActivity, "Error: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+            }
         }
     }
 

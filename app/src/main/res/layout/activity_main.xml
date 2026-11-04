@@ -31,4 +31,13 @@
         android:layout_marginBottom="16dp"
         app:srcCompat="@android:drawable/ic_dialog_email" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnTestGemini"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="16dp"
+        android:text="Test Gemini" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
