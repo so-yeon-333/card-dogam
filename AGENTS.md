@@ -1,59 +1,32 @@
 # AGENTS.md — Card Dogam
 
-Instructions for AI agents (Android Studio Agent Mode) working on this project.
-Team 2, Mobile Programming (SeoulTech): Soyeon, Seoha, Michael.
+Android app that reads Korean Pokémon TCG cards and shows them in English. Flow: scan/pick photo → Gemini reads the card → review → save.
 
-## What the app does
+## Stack
 
-Card Dogam reads Korean Pokémon TCG cards and shows them in English.
-Flow: pick/scan a card photo → Gemini reads the card (photo → card info JSON) → user reviews the result → save to a local collection.
+- Kotlin, XML Views, View Binding. No Compose.
+- Firebase AI Logic, model `gemini-3.5-flash-lite` only.
+- Add libraries via `gradle/libs.versions.toml`.
 
-## Tech stack
+## Rules
 
-- Kotlin, **XML Views** (no Jetpack Compose), View Binding (`viewBinding = true`)
-- Package: `com.team2.carddogam`, minSdk 26, targetSdk 37, Java 11
-- Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`). Add new libraries through the version catalog.
-- Firebase AI Logic (Gemini Developer API backend: `GenerativeBackend.googleAI()`)
-- Model: `gemini-3.5-flash-lite` only. Do not switch to another model unless the user asks.
-- Firebase App Check: debug provider in `src/debug`, Play Integrity in `src/release`, set up in `CardDogamApplication`
-- Planned: ML Kit Document Scanner, Room DB (Game, Category, Card)
+- One Activity per screen, navigate with `Intent`. No Fragments / Navigation.
+- Network and DB work in coroutines, not on the main thread.
+- Log errors with `Log.e(TAG, "...", e)`. Don't swallow exceptions.
+- Keep code simple and readable — we must explain it without AI.
 
-## Architecture rules
+## Owners (don't edit others' files unless asked)
 
-- **Multiple Activities, one per screen.** Navigate with `Intent`. Pass simple data (e.g. image `Uri`) as Intent extras.
-- **No Fragments and no Navigation component** for now (we have not learned them yet).
-- Run network / Gemini / DB work in coroutines (`lifecycleScope` or a ViewModel), never on the main thread.
-- Log errors with `Log.e(TAG, "...", e)`. Do not swallow exceptions.
-- Keep each person's work in their own files where possible to avoid merge conflicts.
+- Seoha: scan, gallery, resize · Home, Add card
+- Soyeon: Gemini → `CardInfo` · Reading, Card Review
+- Michael: Room DB, Repository · Game list
 
-## Ownership
+## Don't touch
 
-| Person | Feature | Screens |
-|---|---|---|
-| Seoha | Gallery + ML Kit Document Scanner, resize to 768px | Home, Add card |
-| Soyeon | Gemini recognition (photo → `CardInfo`) | Reading, Card Review |
-| Michael | Room DB + Repository + save | Game (card list) |
+- App Check: `src/debug/`, `src/release/`, `CardDogamApplication`
+- Never read, print, or commit `google-services.json`, `local.properties`, debug tokens.
 
-Interfaces between parts:
-- Scan → Reading: one image `Uri` (768px) as an Intent extra
-- Gemini → DB: the `CardInfo` data class (defined by Soyeon); Michael maps it to the Card entity
+## Workflow
 
-Do not change another person's files unless the user explicitly asks.
-
-## Do not touch
-
-- App Check setup: `app/src/debug/`, `app/src/release/`, `CardDogamApplication`
-- Firebase / Google Services plugin configuration in Gradle
-
-## Secrets — never read, print, or commit
-
-- `google-services.json`, `local.properties`, App Check debug tokens, API keys
-- Never put secrets in code, logs, comments, or commit messages.
-
-## How to work
-
-- **Explain your plan first** and wait for approval before changing files.
-- List every file you will create, change, or delete.
-- Make small changes. After changes, make sure `assembleDebug` builds.
-- Do not delete files or resources without listing them first.
-- Write code the team can explain without AI (the final interview asks us to walk through our own and teammates' code), so prefer simple, readable code over clever code, and add short comments for non-obvious parts.
+- Explain the plan and list files to change before editing.
+- Make sure `assembleDebug` builds after changes.
