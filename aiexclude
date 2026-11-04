@@ -1,0 +1,8 @@
+# Files Agents in Android Studio must not read
+local.properties
+google-services.json
+secrets.properties
+keystore.properties
+.env*
+*.jks
+*.keystore
