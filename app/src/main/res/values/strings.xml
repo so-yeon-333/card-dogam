@@ -16,7 +16,7 @@
     <string name="category_new_desc">New category…\nName it when you save</string>
     <string name="category_nocat_desc">No category\nSaved as Uncategorized</string>
     <string name="new_category_not_available">새 카테고리 생성 기능은 아직 지원되지 않습니다.</string>
-    <string name="scan_tip">Avoid glare and take the card out of its sleeve. You can also import a photo from the gallery inside the scanner.</string>
+    <string name="scan_tip">Position your card inside the frame and adjust the crop if needed.</string>
 
     <string name="add_card">Add Card</string>
     <string name="test_gemini">Test Gemini</string>
