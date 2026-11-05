@@ -1,0 +1,176 @@
+package com.team2.carddogam
+
+import android.app.Activity
+import android.net.Uri
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import com.team2.carddogam.databinding.ActivityAddCardBinding
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class AddCardActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityAddCardBinding
+    private var isProcessing = false
+    private var isScannerLaunching = false
+    private var processedImageUri: Uri? = null
+
+    private val galleryLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent(),
+    ) { uri ->
+        uri?.let(::processImage)
+    }
+
+    private val scannerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { activityResult ->
+        isScannerLaunching = false
+        updateInputControls()
+        if (activityResult.resultCode != Activity.RESULT_OK) {
+            return@registerForActivityResult
+        }
+
+        val scanResult = GmsDocumentScanningResult.fromActivityResultIntent(activityResult.data)
+        val imageUri = scanResult?.pages?.firstOrNull()?.imageUri
+        if (imageUri == null) {
+            val error = IllegalStateException("Document scanner returned no image")
+            Log.e(TAG, "Document scanner returned no image", error)
+            showToast(R.string.scanner_result_missing)
+        } else {
+            processImage(imageUri)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityAddCardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        binding.toolbar.setNavigationOnClickListener { finish() }
+
+        binding.btnGallery.setOnClickListener {
+            if (binding.radioNew.isChecked) {
+                showToast(R.string.new_category_not_available)
+                return@setOnClickListener
+            }
+            galleryLauncher.launch("image/*")
+        }
+        binding.btnScan.setOnClickListener {
+            if (binding.radioNew.isChecked) {
+                showToast(R.string.new_category_not_available)
+                return@setOnClickListener
+            }
+            launchDocumentScanner()
+        }
+
+        savedInstanceState?.getString(STATE_PROCESSED_IMAGE_URI)?.let { uriString ->
+            showProcessedImage(Uri.parse(uriString))
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        processedImageUri?.let { uri ->
+            outState.putString(STATE_PROCESSED_IMAGE_URI, uri.toString())
+        }
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun launchDocumentScanner() {
+        if (isScannerLaunching || isProcessing) {
+            return
+        }
+        isScannerLaunching = true
+        updateInputControls()
+
+        val options = GmsDocumentScannerOptions.Builder()
+            .setGalleryImportAllowed(false)
+            .setPageLimit(1)
+            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+            .build()
+
+        GmsDocumentScanning.getClient(options)
+            .getStartScanIntent(this)
+            .addOnSuccessListener { intentSender ->
+                scannerLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+            }
+            .addOnFailureListener { error ->
+                isScannerLaunching = false
+                updateInputControls()
+                Log.e(TAG, "Failed to start document scanner", error)
+                showToast(R.string.scanner_start_failed)
+            }
+            .addOnCanceledListener {
+                isScannerLaunching = false
+                updateInputControls()
+            }
+    }
+
+    private fun processImage(sourceUri: Uri) {
+        val selectedCategory = when (binding.radioGroupCategory.checkedRadioButtonId) {
+            R.id.radioTrainer -> "Trainer"
+            R.id.radioNew -> "New"
+            R.id.radioNoCat -> "NoCategory"
+            else -> "Pokemon"
+        }
+        Log.d(TAG, "Selected category: $selectedCategory")
+
+        lifecycleScope.launch {
+            setLoading(true)
+            try {
+                val processedUri = withContext(Dispatchers.IO) {
+                    ImageProcessor.process(this@AddCardActivity, sourceUri)
+                }
+                showProcessedImage(processedUri)
+                Log.d(TAG, "Processed image Uri ($selectedCategory): $processedUri")
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e(TAG, "Failed to process selected image", error)
+                showToast(R.string.image_processing_failed)
+            } finally {
+                setLoading(false)
+            }
+        }
+    }
+
+    private fun setLoading(isLoading: Boolean) {
+        isProcessing = isLoading
+        binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+        updateInputControls()
+    }
+
+    private fun updateInputControls() {
+        val inputsEnabled = !isProcessing && !isScannerLaunching
+        binding.btnGallery.isEnabled = inputsEnabled
+        binding.btnScan.isEnabled = inputsEnabled
+    }
+
+    private fun showProcessedImage(uri: Uri) {
+        processedImageUri = uri
+        binding.imagePreview.setImageURI(uri)
+        binding.txtProcessedUri.text = uri.toString()
+    }
+
+    private fun showToast(messageRes: Int) {
+        Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show()
+    }
+
+    companion object {
+        private const val TAG = "AddCardActivity"
+        private const val STATE_PROCESSED_IMAGE_URI = "processed_image_uri"
+    }
+}
