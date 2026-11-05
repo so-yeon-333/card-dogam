@@ -1,5 +1,6 @@
 package com.team2.carddogam
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.enableEdgeToEdge
@@ -32,6 +33,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnTestGemini.setOnClickListener {
             testGemini()
+        }
+        binding.btnAddCard.setOnClickListener {
+            startActivity(Intent(this, AddCardActivity::class.java))
         }
     }
 

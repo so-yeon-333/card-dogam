@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Card Dogam</string>
+    <string name="add_card">Add Card</string>
+    <string name="test_gemini">Test Gemini</string>
+    <string name="add_card_title">Add Card</string>
+    <string name="choose_from_gallery">Choose from Gallery</string>
+    <string name="scan_card">Scan Card</string>
+    <string name="processed_image_preview">Processed card image preview</string>
+    <string name="no_processed_image">Choose or scan an image to test processing.</string>
+    <string name="image_processing_failed">Could not process the image.</string>
+    <string name="scanner_start_failed">Could not start the document scanner.</string>
+    <string name="scanner_result_missing">The scanner did not return an image.</string>
 </resources>
