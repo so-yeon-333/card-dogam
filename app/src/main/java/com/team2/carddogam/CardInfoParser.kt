@@ -76,15 +76,6 @@ object CardInfoParser {
         }
     }
 
-    private fun JSONObject.optBoolean(key: String, fallback: Boolean): Boolean {
-        if (!has(key) || isNull(key)) return fallback
-        val value = opt(key)
-        return when (value) {
-            is Boolean -> value
-            is String -> value.trim().lowercase().toBooleanStrictOrNull() ?: fallback
-            else -> fallback
-        }
-    }
 
     private fun JSONObject.optStringList(jsonArray: JSONArray?): List<String> {
         if (jsonArray == null) return emptyList()
