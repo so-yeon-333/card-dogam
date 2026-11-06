@@ -28,4 +28,11 @@
     <string name="image_processing_failed">Could not process the image.</string>
     <string name="scanner_start_failed">Could not start the document scanner.</string>
     <string name="scanner_result_missing">The scanner did not return an image.</string>
+    <string name="reading_card_title">Reading Card</string>
+    <string name="card_image_preview">Card Image Preview</string>
+    <string name="preparing_to_read">Preparing to read card...</string>
+    <string name="image_uri_missing">Image URI missing</string>
+    <string name="image_loaded_ready">Image loaded. Ready for reading.</string>
+    <string name="status_reading_card">Reading card…</string>
+    <string name="status_reading_failed">Failed to read card. Please try again.</string>
 </resources>

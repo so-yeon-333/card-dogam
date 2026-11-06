@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PromptTemplates">
+    <option name="builtInPromptOverrides">
+      <list>
+        <BuiltInPromptOverride>
+          <option name="groupId" value="rules" />
+          <option name="promptId" value="project" />
+          <option name="text" value="- Before editing anything, reply with the plan and the list of files to change, then STOP and wait until I reply &quot;go&quot;. Never edit files in the same reply as the plan.&#10;- Only change what the task asks for. Do not edit another member's files (see Owners in AGENTS.md) or App Check files unless I say so.&#10;- Do not add libraries, change the Gemini model, or change build settings unless I ask.&#10;- Never read, print, or commit google-services.json, local.properties, mcp.json, API keys, or tokens.&#10;- After editing: run assembleDebug, then list every new and changed file so I can review it and git add the new ones." />
+        </BuiltInPromptOverride>
+      </list>
+    </option>
+  </component>
+</project>

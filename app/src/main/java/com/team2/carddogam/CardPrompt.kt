@@ -1,0 +1,60 @@
+package com.team2.carddogam
+
+object CardPrompt {
+    val TEXT = """
+The image is a photo of ONE Korean Pokémon Trading Card Game card.
+Read everything from the IMAGE.
+
+STEP 1 — decide what kind of card it is ("cardKind"), one of:
+  "Pokemon", "Item", "Supporter", "Stadium", "Pokemon Tool", "Basic Energy", "Special Energy".
+  Set "aceSpec": true if the card is marked ACE SPEC (only 1 allowed per deck), otherwise false.
+
+STEP 2a — if it is a Pokémon, read the information needed to play:
+- "hp": the number at the top right. "stage": "Basic", "Stage 1" or "Stage 2".
+- "pokemonType": the energy icon next to HP.
+- Weakness in the bottom bar: "weaknessType" (type icon) and "weaknessValue" (e.g. "×2").
+- Resistance: "resistanceType" and "resistanceValue" (e.g. "-30"), or null if empty.
+- "retreat": COUNT the energy icons after 후퇴 (0 if none).
+- "attacks": for each attack, "cost" = the energy icons in front of it (one item per icon,
+  in order), "nameKo", "nameEn", "damage" exactly as printed (e.g. "30×", "120+",
+  "" if none), and "effectEn" (the effect in English, "" if none).
+- "abilities" (특성), if any: "nameKo", "nameEn", "effectEn".
+- "special": labels such as "Pokémon ex", "Mega Evolution ex", "Tera", "Stellar Tera",
+  "Ancient", "Future", or a trainer's name for Trainer's Pokémon (e.g. "Team Rocket's").
+  Empty list if none.
+- "rules": translate every rule text (the ex / Mega rule box, the Tera rule under the HP)
+  as {"label": ..., "effectEn": ...}. Empty list if none.
+- "prize": prize cards the opponent takes when this Pokémon is Knocked Out —
+  1 for a normal Pokémon, 2 for Pokémon ex (incl. Tera ex), 3 for Mega Evolution ex,
+  or the number written in the rule box.
+- Leave "effectEn" and "energyType" null.
+
+STEP 2b — if it is a Trainer or Energy card:
+- Set all Pokémon-only fields to null and their lists to [].
+- "effectEn": the card's full effect in English.
+- "energyType": the energy type for Energy cards, otherwise null.
+
+Rules:
+1. Numbers and icon counts must be exactly what is printed. Do not use your memory of
+   other printings of this card.
+2. Type / energy names: Grass, Fire, Water, Lightning, Psychic, Fighting, Darkness,
+   Metal, Dragon, Colorless.
+3. If something is not visible or you are not sure, use null and explain in "notes".
+4. Translate names and effects into official-style English TCG wording.
+5. Output ONLY this JSON, with exactly these keys (no markdown, no extra keys):
+{
+  "cardKind": "", "aceSpec": false,
+  "nameKo": "", "nameEn": "",
+  "stage": null, "hp": null, "pokemonType": null,
+  "weaknessType": null, "weaknessValue": null,
+  "resistanceType": null, "resistanceValue": null,
+  "retreat": null, "prize": null,
+  "special": [],
+  "rules": [{"label": "", "effectEn": ""}],
+  "abilities": [{"nameKo": "", "nameEn": "", "effectEn": ""}],
+  "attacks": [{"cost": [""], "nameKo": "", "nameEn": "", "damage": "", "effectEn": ""}],
+  "effectEn": null, "energyType": null,
+  "notes": ""
+}
+""".trimIndent()
+}
