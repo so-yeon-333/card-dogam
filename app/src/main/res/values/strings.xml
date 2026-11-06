@@ -35,4 +35,24 @@
     <string name="image_loaded_ready">Image loaded. Ready for reading.</string>
     <string name="status_reading_card">Reading card…</string>
     <string name="status_reading_failed">Failed to read card. Please try again.</string>
+    <string name="review_card_title">Review card</string>
+    <string name="label_category">Category: %1$s</string>
+    <string name="label_card_kind">Kind: %1$s</string>
+    <string name="label_stage">Stage: %1$s</string>
+    <string name="label_hp">HP: %1$d</string>
+    <string name="label_pokemon_type">Type: %1$s</string>
+    <string name="label_weakness">Weakness: %1$s %2$s</string>
+    <string name="label_resistance">Resistance: %1$s %2$s</string>
+    <string name="label_retreat">Retreat: %1$d</string>
+    <string name="label_prize">Prize: %1$d</string>
+    <string name="label_special">Special: %1$s</string>
+    <string name="label_rules">Rules</string>
+    <string name="label_abilities">Abilities</string>
+    <string name="label_attacks">Attacks</string>
+    <string name="label_effect">Effect: %1$s</string>
+    <string name="label_energy_type">Energy Type: %1$s</string>
+    <string name="label_notes">Notes: %1$s</string>
+    <string name="btn_save">Save</string>
+    <string name="toast_saving_not_connected">Saving is not connected yet</string>
+    <string name="review_data_missing">Review data missing or invalid.</string>
 </resources>

@@ -121,12 +121,19 @@ class ReadingActivity : AppCompatActivity() {
                 val cardInfo = CardInfoParser.parse(rawResponseText)
                 if (cardInfo != null) {
                     Log.d("Reading", "Parsed: $cardInfo")
+                    val reviewIntent = ReviewContract.createIntent(
+                        this@ReadingActivity,
+                        uri,
+                        category,
+                        rawResponseText
+                    )
+                    startActivity(reviewIntent)
+                    finish()
                 } else {
-                    Log.e("Reading", "Could not parse CardInfo")
+                    Log.e(TAG, "Could not parse CardInfo")
+                    binding.progressBar.visibility = View.GONE
+                    binding.txtStatus.text = getString(R.string.status_reading_failed)
                 }
-
-                binding.progressBar.visibility = View.GONE
-                binding.txtStatus.text = rawResponseText
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
