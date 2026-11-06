@@ -109,8 +109,22 @@ class ReadingActivity : AppCompatActivity() {
                     }
                 )
 
-                val rawResponseText = response.text ?: ""
+                val rawResponseText = response.text
+                if (rawResponseText == null) {
+                    Log.e(TAG, "Gemini response text is null")
+                    binding.progressBar.visibility = View.GONE
+                    binding.txtStatus.text = getString(R.string.status_reading_failed)
+                    return@launch
+                }
+
                 Log.d("Reading", rawResponseText)
+                val cardInfo = CardInfoParser.parse(rawResponseText)
+                if (cardInfo != null) {
+                    Log.d("Reading", "Parsed: $cardInfo")
+                } else {
+                    Log.e("Reading", "Could not parse CardInfo")
+                }
+
                 binding.progressBar.visibility = View.GONE
                 binding.txtStatus.text = rawResponseText
             } catch (error: CancellationException) {
