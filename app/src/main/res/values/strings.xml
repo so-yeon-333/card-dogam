@@ -33,4 +33,6 @@
     <string name="preparing_to_read">Preparing to read card...</string>
     <string name="image_uri_missing">Image URI missing</string>
     <string name="image_loaded_ready">Image loaded. Ready for reading.</string>
+    <string name="status_reading_card">Reading card…</string>
+    <string name="status_reading_failed">Failed to read card. Please try again.</string>
 </resources>
