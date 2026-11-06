@@ -25,6 +25,10 @@
         </provider>
 
         <activity
+            android:name=".ReadingActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".AddCardActivity"
             android:exported="false" />
 
