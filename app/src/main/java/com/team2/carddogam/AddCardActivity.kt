@@ -25,6 +25,7 @@ class AddCardActivity : AppCompatActivity() {
     private var isProcessing = false
     private var isScannerLaunching = false
     private var processedImageUri: Uri? = null
+    private var hasNavigated = false
 
     private val galleryLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent(),
@@ -88,6 +89,11 @@ class AddCardActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    override fun onResume() {
+        super.onResume()
+        hasNavigated = false
+    }
+
     private fun launchDocumentScanner() {
         if (isScannerLaunching || isProcessing) {
             return
@@ -136,6 +142,17 @@ class AddCardActivity : AppCompatActivity() {
                 }
                 showProcessedImage(processedUri)
                 Log.d(TAG, "Processed image Uri ($selectedCategory): $processedUri")
+
+                if (!hasNavigated) {
+                    hasNavigated = true
+                    val intent = ReadingContract.createIntent(
+                        this@AddCardActivity,
+                        ReadingActivity::class.java,
+                        processedUri,
+                        selectedCategory
+                    )
+                    startActivity(intent)
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
