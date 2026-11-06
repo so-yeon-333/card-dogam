@@ -7,6 +7,8 @@ import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
@@ -28,6 +30,22 @@ class ReadingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityReadingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        val initialLeft = binding.main.paddingLeft
+        val initialTop = binding.main.paddingTop
+        val initialRight = binding.main.paddingRight
+        val initialBottom = binding.main.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(
+                initialLeft + systemBars.left,
+                initialTop + systemBars.top,
+                initialRight + systemBars.right,
+                initialBottom + systemBars.bottom
+            )
+            insets
+        }
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -91,8 +109,22 @@ class ReadingActivity : AppCompatActivity() {
                     }
                 )
 
-                val rawResponseText = response.text ?: ""
+                val rawResponseText = response.text
+                if (rawResponseText == null) {
+                    Log.e(TAG, "Gemini response text is null")
+                    binding.progressBar.visibility = View.GONE
+                    binding.txtStatus.text = getString(R.string.status_reading_failed)
+                    return@launch
+                }
+
                 Log.d("Reading", rawResponseText)
+                val cardInfo = CardInfoParser.parse(rawResponseText)
+                if (cardInfo != null) {
+                    Log.d("Reading", "Parsed: $cardInfo")
+                } else {
+                    Log.e("Reading", "Could not parse CardInfo")
+                }
+
                 binding.progressBar.visibility = View.GONE
                 binding.txtStatus.text = rawResponseText
             } catch (error: CancellationException) {
