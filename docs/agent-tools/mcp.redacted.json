@@ -1,0 +1,24 @@
+{
+    "mcpServers": {
+        "com.googleapis.stitch/mcp": {
+            "httpUrl": "https://stitch.googleapis.com/mcp",
+            "headers": {
+                "X-Goog-Api-Key": "<YOUR_STITCH_API_KEY>"
+            },
+            "timeout": -1,
+            "enabled": true,
+            "trust": false,
+            "includeTools": [],
+            "excludeTools": []
+        }
+    },
+    "disabledServers": {},
+    "excludeTools": [],
+    "mcpServersMetadata": {
+        "com.googleapis.stitch/mcp": {
+            "registryName": "com.googleapis.stitch/mcp",
+            "title": "Stitch",
+            "description": "Build reliable agents and integrations that access Google products securely."
+        }
+    }
+}
