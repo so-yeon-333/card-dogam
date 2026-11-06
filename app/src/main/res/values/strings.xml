@@ -55,4 +55,13 @@
     <string name="btn_save">Save</string>
     <string name="toast_saving_not_connected">Saving is not connected yet</string>
     <string name="review_data_missing">Review data missing or invalid.</string>
+    <string name="card_name_format">%1$s (%2$s)</string>
+    <string name="label_hp_missing">HP: —</string>
+    <string name="label_retreat_missing">Retreat: —</string>
+    <string name="label_prize_missing">Prize: —</string>
+    <string name="format_ability">Ability: %1$s (%2$s)</string>
+    <string name="format_cost">[Cost: %1$s]</string>
+    <string name="format_damage">" — %1$s dmg"</string>
+    <string name="separator_dot">" • "</string>
+    <string name="value_missing">—</string>
 </resources>

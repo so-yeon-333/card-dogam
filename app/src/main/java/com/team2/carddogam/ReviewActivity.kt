@@ -13,9 +13,6 @@ import com.team2.carddogam.databinding.ActivityReviewBinding
 class ReviewActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityReviewBinding
-    private var imageUri: Uri? = null
-    private var category: String? = null
-    private var rawJson: String? = null
     private var cardInfo: CardInfo? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,14 +40,14 @@ class ReviewActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        imageUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        val imageUri: Uri? = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(ReviewContract.EXTRA_IMAGE_URI, Uri::class.java)
         } else {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(ReviewContract.EXTRA_IMAGE_URI)
         }
-        category = intent.getStringExtra(ReviewContract.EXTRA_CATEGORY)
-        rawJson = intent.getStringExtra(ReviewContract.EXTRA_RAW_JSON)
+        val category = intent.getStringExtra(ReviewContract.EXTRA_CATEGORY)
+        val rawJson = intent.getStringExtra(ReviewContract.EXTRA_RAW_JSON)
 
         if (imageUri == null || rawJson == null) {
             Log.e(TAG, "Missing required review extras (imageUri or rawJson)")
@@ -59,30 +56,33 @@ class ReviewActivity : AppCompatActivity() {
             return
         }
 
-        cardInfo = CardInfoParser.parse(rawJson!!)
-        if (cardInfo == null) {
+        val parsedInfo = CardInfoParser.parse(rawJson)
+        if (parsedInfo == null) {
             Log.e(TAG, "Failed to parse CardInfo from raw JSON")
             Toast.makeText(this, R.string.review_data_missing, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
-        populateUI(imageUri!!, category ?: "NoCategory", cardInfo!!)
+        cardInfo = parsedInfo
+        populateUI(imageUri, category ?: getString(R.string.value_missing), parsedInfo)
     }
 
     private fun populateUI(uri: Uri, cat: String, info: CardInfo) {
         binding.imageViewCard.setImageURI(uri)
 
-        val nameKo = info.nameKo ?: "—"
-        val nameEn = info.nameEn ?: "—"
-        binding.txtName.text = "$nameKo ($nameEn)"
+        val missing = getString(R.string.value_missing)
+        val nameKo = info.nameKo ?: missing
+        val nameEn = info.nameEn ?: missing
+        binding.txtName.text = getString(R.string.card_name_format, nameKo, nameEn)
 
         binding.txtCategory.text = getString(R.string.label_category, cat)
 
-        val kind = info.cardKind ?: "—"
+        val kind = info.cardKind ?: missing
         val stage = info.stage
         if (stage != null) {
-            binding.txtCardKindStage.text = getString(R.string.label_card_kind, kind) + " • " + getString(R.string.label_stage, stage)
+            val dot = getString(R.string.separator_dot)
+            binding.txtCardKindStage.text = getString(R.string.label_card_kind, kind) + dot + getString(R.string.label_stage, stage)
         } else {
             binding.txtCardKindStage.text = getString(R.string.label_card_kind, kind)
         }
@@ -92,19 +92,22 @@ class ReviewActivity : AppCompatActivity() {
             binding.sectionPokemon.visibility = View.VISIBLE
             binding.sectionTrainerEnergy.visibility = View.GONE
 
-            val hp = info.hp?.let { getString(R.string.label_hp, it) } ?: "HP: —"
-            val type = info.pokemonType ?: "—"
-            binding.txtHpType.text = "$hp • " + getString(R.string.label_pokemon_type, type)
+            val hp = info.hp?.let { getString(R.string.label_hp, it) } ?: getString(R.string.label_hp_missing)
+            val type = info.pokemonType ?: missing
+            val dot = getString(R.string.separator_dot)
+            binding.txtHpType.text = hp + dot + getString(R.string.label_pokemon_type, type)
 
-            val weaknessType = info.weaknessType ?: "—"
+            val weaknessType = info.weaknessType ?: missing
             val weaknessVal = info.weaknessValue ?: ""
-            val resistanceType = info.resistanceType ?: "—"
+            val resistanceType = info.resistanceType ?: missing
             val resistanceVal = info.resistanceValue ?: ""
-            binding.txtWeaknessResistance.text = "Weakness: $weaknessType $weaknessVal • Resistance: $resistanceType $resistanceVal"
+            val weaknessText = getString(R.string.label_weakness, weaknessType, weaknessVal).trim()
+            val resistanceText = getString(R.string.label_resistance, resistanceType, resistanceVal).trim()
+            binding.txtWeaknessResistance.text = weaknessText + dot + resistanceText
 
-            val retreat = info.retreat?.let { getString(R.string.label_retreat, it) } ?: "Retreat: —"
-            val prize = info.prize?.let { getString(R.string.label_prize, it) } ?: "Prize: —"
-            binding.txtRetreatPrize.text = "$retreat • $prize"
+            val retreat = info.retreat?.let { getString(R.string.label_retreat, it) } ?: getString(R.string.label_retreat_missing)
+            val prize = info.prize?.let { getString(R.string.label_prize, it) } ?: getString(R.string.label_prize_missing)
+            binding.txtRetreatPrize.text = retreat + dot + prize
 
             if (info.special.isNotEmpty()) {
                 binding.txtSpecial.visibility = View.VISIBLE
@@ -141,10 +144,10 @@ class ReviewActivity : AppCompatActivity() {
             binding.sectionPokemon.visibility = View.GONE
             binding.sectionTrainerEnergy.visibility = View.VISIBLE
 
-            val effect = info.effectEn ?: "—"
+            val effect = info.effectEn ?: missing
             binding.txtEffectEn.text = getString(R.string.label_effect, effect)
 
-            val energyType = info.energyType ?: "—"
+            val energyType = info.energyType ?: missing
             binding.txtEnergyType.text = getString(R.string.label_energy_type, energyType)
         }
 
@@ -164,39 +167,46 @@ class ReviewActivity : AppCompatActivity() {
 
     private fun formatRules(rules: List<RuleBox>): String? {
         if (rules.isEmpty()) return null
-        return rules.joinToString("\n\n") { rule ->
+        val heading = getString(R.string.label_rules)
+        val body = rules.joinToString("\n\n") { rule ->
             val label = rule.label ?: ""
             val effect = rule.effectEn ?: ""
             if (label.isNotBlank()) "[$label] $effect" else effect
-        }.takeIf { it.isNotBlank() }
+        }
+        return "$heading\n$body".trim()
     }
 
     private fun formatAbilities(abilities: List<Ability>): String? {
         if (abilities.isEmpty()) return null
-        return abilities.joinToString("\n\n") { ability ->
+        val heading = getString(R.string.label_abilities)
+        val body = abilities.joinToString("\n\n") { ability ->
             val ko = ability.nameKo ?: ""
             val en = ability.nameEn ?: ""
             val effect = ability.effectEn ?: ""
             buildString {
-                append("Ability: $ko ($en)")
+                append(getString(R.string.format_ability, ko, en))
                 if (effect.isNotBlank()) append("\n$effect")
             }
-        }.takeIf { it.isNotBlank() }
+        }
+        return "$heading\n$body".trim()
     }
 
     private fun formatAttacks(attacks: List<Attack>): String? {
         if (attacks.isEmpty()) return null
-        return attacks.joinToString("\n\n") { attack ->
-            val cost = if (attack.cost.isNotEmpty()) "[Cost: ${attack.cost.joinToString(", ")}]" else ""
+        val heading = getString(R.string.label_attacks)
+        val body = attacks.joinToString("\n\n") { attack ->
+            val cost = if (attack.cost.isNotEmpty()) getString(R.string.format_cost, attack.cost.joinToString(", ")) else ""
             val ko = attack.nameKo ?: ""
             val en = attack.nameEn ?: ""
-            val dmg = if (attack.damage.isNotBlank()) " — ${attack.damage} dmg" else ""
+            val dmg = if (attack.damage.isNotBlank()) getString(R.string.format_damage, attack.damage) else ""
             val effect = attack.effectEn ?: ""
             buildString {
-                append("$cost $ko ($en)$dmg".trim())
+                val headerPart = listOf(cost, "$ko ($en)$dmg".trim()).filter { it.isNotBlank() }.joinToString(" ")
+                append(headerPart)
                 if (effect.isNotBlank()) append("\n$effect")
             }
-        }.takeIf { it.isNotBlank() }
+        }
+        return "$heading\n$body".trim()
     }
 
     companion object {
