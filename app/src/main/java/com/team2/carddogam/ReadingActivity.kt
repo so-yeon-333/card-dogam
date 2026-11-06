@@ -1,17 +1,28 @@
 package com.team2.carddogam
 
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.firebase.Firebase
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.content
 import com.team2.carddogam.databinding.ActivityReadingBinding
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ReadingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityReadingBinding
     private var imageUri: Uri? = null
+    private lateinit var category: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,8 +33,11 @@ class ReadingActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        // Note: ReadingContract.EXTRA_CATEGORY does not exist in ReadingContract yet,
-        // so category reading was skipped as instructed without editing ReadingContract.
+        category = intent.getStringExtra(ReadingContract.EXTRA_CATEGORY) ?: run {
+            Log.e(TAG, "EXTRA_CATEGORY missing from intent, defaulting to NoCategory")
+            "NoCategory"
+        }
+        Log.d(TAG, "Category: $category")
 
         imageUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(ReadingContract.EXTRA_IMAGE_URI, Uri::class.java)
@@ -40,9 +54,55 @@ class ReadingActivity : AppCompatActivity() {
         }
 
         binding.imageViewCard.setImageURI(imageUri)
-        binding.progressBar.visibility = View.GONE
-        binding.txtStatus.text = getString(R.string.image_loaded_ready)
-        Log.d(TAG, "ReadingActivity started with image Uri: $imageUri")
+
+        if (savedInstanceState == null) {
+            startGeminiReading()
+        }
+    }
+
+    private fun startGeminiReading() {
+        val uri = imageUri ?: return
+        binding.progressBar.visibility = View.VISIBLE
+        binding.txtStatus.text = getString(R.string.status_reading_card)
+
+        lifecycleScope.launch {
+            try {
+                val bitmap = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { inputStream ->
+                        BitmapFactory.decodeStream(inputStream)
+                    }
+                }
+
+                if (bitmap == null) {
+                    val error = IllegalStateException("Failed to decode bitmap from URI: $uri")
+                    Log.e(TAG, "Failed to decode bitmap from URI", error)
+                    binding.progressBar.visibility = View.GONE
+                    binding.txtStatus.text = getString(R.string.status_reading_failed)
+                    return@launch
+                }
+
+                val model = Firebase.ai(backend = GenerativeBackend.googleAI())
+                    .generativeModel("gemini-3.5-flash-lite")
+
+                val response = model.generateContent(
+                    content {
+                        image(bitmap)
+                        text(CardPrompt.TEXT)
+                    }
+                )
+
+                val rawResponseText = response.text ?: ""
+                Log.d("Reading", rawResponseText)
+                binding.progressBar.visibility = View.GONE
+                binding.txtStatus.text = rawResponseText
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e(TAG, "Failed to read card with Gemini", error)
+                binding.progressBar.visibility = View.GONE
+                binding.txtStatus.text = getString(R.string.status_reading_failed)
+            }
+        }
     }
 
     companion object {
