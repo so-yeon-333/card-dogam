@@ -46,7 +46,10 @@ class ReviewActivity : AppCompatActivity() {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(ReviewContract.EXTRA_IMAGE_URI)
         }
-        val category = intent.getStringExtra(ReviewContract.EXTRA_CATEGORY)
+        val category = intent.getStringExtra(ReviewContract.EXTRA_CATEGORY) ?: run {
+            Log.e(TAG, "EXTRA_CATEGORY missing from intent, defaulting to NoCategory")
+            "NoCategory"
+        }
         val rawJson = intent.getStringExtra(ReviewContract.EXTRA_RAW_JSON)
 
         if (imageUri == null || rawJson == null) {
@@ -65,7 +68,7 @@ class ReviewActivity : AppCompatActivity() {
         }
 
         cardInfo = parsedInfo
-        populateUI(imageUri, category ?: getString(R.string.value_missing), parsedInfo)
+        populateUI(imageUri, category, parsedInfo)
     }
 
     private fun populateUI(uri: Uri, cat: String, info: CardInfo) {
@@ -198,10 +201,11 @@ class ReviewActivity : AppCompatActivity() {
             val cost = if (attack.cost.isNotEmpty()) getString(R.string.format_cost, attack.cost.joinToString(", ")) else ""
             val ko = attack.nameKo ?: ""
             val en = attack.nameEn ?: ""
+            val nameFormatted = getString(R.string.card_name_format, ko, en)
             val dmg = if (attack.damage.isNotBlank()) getString(R.string.format_damage, attack.damage) else ""
             val effect = attack.effectEn ?: ""
             buildString {
-                val headerPart = listOf(cost, "$ko ($en)$dmg".trim()).filter { it.isNotBlank() }.joinToString(" ")
+                val headerPart = listOf(cost, "$nameFormatted$dmg".trim()).filter { it.isNotBlank() }.joinToString(" ")
                 append(headerPart)
                 if (effect.isNotBlank()) append("\n$effect")
             }
