@@ -5,10 +5,14 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
 import com.team2.carddogam.data.CardRepository
+import com.team2.carddogam.data.SavedCard
 import com.team2.carddogam.databinding.ActivityGameBinding
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,20 +23,88 @@ class GameActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityGameBinding
     private lateinit var repository: CardRepository
+    private lateinit var cardAdapter: CardAdapter
+
+    private var gameId: String = "pokemon"
+    private var allCards: List<SavedCard> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityGameBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        gameId = intent.getStringExtra(GameContract.EXTRA_GAME_ID) ?: "pokemon"
         repository = CardRepository(this)
+
+        setupToolbar()
+        setupRecyclerView()
+        setupCategoryChips()
 
         binding.btnAddDummyCard.setOnClickListener {
             addDummyCard()
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadCards()
+    }
+
+    private fun setupToolbar() {
+        binding.toolbar.setNavigationOnClickListener {
+            finish()
+        }
+    }
+
+    private fun setupRecyclerView() {
+        cardAdapter = CardAdapter()
+        binding.rvCards.layoutManager = GridLayoutManager(this, 3)
+        binding.rvCards.adapter = cardAdapter
+    }
+
+    private fun setupCategoryChips() {
+        binding.chipGroupCategory.setOnCheckedStateChangeListener { _, _ ->
+            filterCards()
+        }
+    }
+
+    private fun loadCards() {
+        binding.progressBar.visibility = View.VISIBLE
+        lifecycleScope.launch {
+            try {
+                allCards = repository.getCards(gameId)
+                filterCards()
+                Log.d(TAG, "Loaded ${allCards.size} cards from repository")
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Failed to load cards", e)
+            } finally {
+                binding.progressBar.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun filterCards() {
+        val filtered = when (binding.chipGroupCategory.checkedChipId) {
+            R.id.chipPokemon -> allCards.filter { it.category == "Pokemon" || it.cardKind == "Pokemon" }
+            R.id.chipTrainer -> allCards.filter { it.category == "Trainer" }
+            R.id.chipNoCategory -> allCards.filter {
+                it.category == "NoCategory" || it.category == "Uncategorized" || it.category.isBlank()
+            }
+            else -> allCards
+        }
+
+        cardAdapter.submitList(filtered)
+        binding.tvCardCount.text = resources.getQuantityString(
+            R.plurals.card_count,
+            filtered.size,
+            filtered.size
+        )
+        binding.tvEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+    }
+
     private fun addDummyCard() {
+        binding.progressBar.visibility = View.VISIBLE
         lifecycleScope.launch {
             try {
                 val imageUri = withContext(Dispatchers.IO) {
@@ -46,14 +118,11 @@ class GameActivity : AppCompatActivity() {
                     category = "Pokemon"
                 )
                 Log.d(TAG, "Saved dummy card with ID: $cardId")
-
-                val cards = repository.getCards("pokemon")
-                Log.d(TAG, "Retrieved cards count: ${cards.size}")
-                cards.forEach { card ->
-                    Log.d(TAG, "Card in DB: $card")
-                }
+                loadCards()
             } catch (e: Exception) {
-                Log.e(TAG, "Error saving/retrieving dummy card", e)
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Error saving dummy card", e)
+                binding.progressBar.visibility = View.GONE
             }
         }
     }

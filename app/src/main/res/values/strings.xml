@@ -65,4 +65,13 @@
     <string name="separator_dot">" • "</string>
     <string name="value_missing">—</string>
     <string name="btn_add_dummy_card">Add dummy card</string>
+    <plurals name="card_count">
+        <item quantity="one">%1$d card</item>
+        <item quantity="other">%1$d cards</item>
+    </plurals>
+    <string name="chip_all">All</string>
+    <string name="chip_pokemon">Pokémon</string>
+    <string name="chip_trainer">Trainer</string>
+    <string name="chip_no_category">No category</string>
+    <string name="empty_card_list">No cards saved yet.</string>
 </resources>
