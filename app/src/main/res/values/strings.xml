@@ -64,4 +64,5 @@
     <string name="format_damage">" — %1$s dmg"</string>
     <string name="separator_dot">" • "</string>
     <string name="value_missing">—</string>
+    <string name="btn_add_dummy_card">Add dummy card</string>
 </resources>
