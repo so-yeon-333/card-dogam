@@ -8,7 +8,11 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.team2.carddogam.data.CardRepository
 import com.team2.carddogam.databinding.ActivityReviewBinding
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class ReviewActivity : AppCompatActivity() {
 
@@ -162,9 +166,22 @@ class ReviewActivity : AppCompatActivity() {
             binding.txtNotes.visibility = View.GONE
         }
 
+        val repository = CardRepository(this)
         binding.btnSave.setOnClickListener {
-            Log.d(TAG, "Save clicked: $cardInfo")
-            Toast.makeText(this, R.string.toast_saving_not_connected, Toast.LENGTH_SHORT).show()
+            val info = cardInfo ?: return@setOnClickListener
+            binding.btnSave.isEnabled = false
+            lifecycleScope.launch {
+                try {
+                    repository.saveCard(info, uri, cat)
+                    startActivity(GameContract.createIntent(this@ReviewActivity, "pokemon"))
+                    finish()
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.e(TAG, "Failed to save card", e)
+                    Toast.makeText(this@ReviewActivity, R.string.status_saving_failed, Toast.LENGTH_SHORT).show()
+                    binding.btnSave.isEnabled = true
+                }
+            }
         }
     }
 

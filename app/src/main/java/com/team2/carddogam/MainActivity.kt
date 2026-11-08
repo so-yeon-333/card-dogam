@@ -37,6 +37,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnAddCard.setOnClickListener {
             startActivity(Intent(this, AddCardActivity::class.java))
         }
+        binding.cardPokemonCollection.setOnClickListener {
+            startActivity(GameContract.createIntent(this, "pokemon"))
+        }
     }
 
     private fun testGemini() {
