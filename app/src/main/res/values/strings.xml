@@ -19,7 +19,6 @@
     <string name="scan_tip">Position your card inside the frame and adjust the crop if needed.</string>
 
     <string name="add_card">Add Card</string>
-    <string name="test_gemini">Test Gemini</string>
     <string name="add_card_title">Add card</string>
     <string name="choose_from_gallery">Choose from gallery</string>
     <string name="scan_card">Scan card</string>
