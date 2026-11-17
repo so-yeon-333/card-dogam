@@ -1,5 +1,6 @@
 package com.team2.carddogam
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -173,7 +174,12 @@ class ReviewActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     repository.saveCard(info, uri, cat)
-                    startActivity(GameContract.createIntent(this@ReviewActivity, "pokemon"))
+                    val mainIntent = Intent(this@ReviewActivity, MainActivity::class.java)
+                    val gameIntent = GameContract.createIntent(this@ReviewActivity, "pokemon")
+                    androidx.core.app.TaskStackBuilder.create(this@ReviewActivity)
+                        .addNextIntent(mainIntent)
+                        .addNextIntent(gameIntent)
+                        .startActivities()
                     finish()
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
