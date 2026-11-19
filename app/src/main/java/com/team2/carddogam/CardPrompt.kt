@@ -14,10 +14,11 @@ STEP 2a — if it is a Pokémon, read the information needed to play:
 - "pokemonType": the energy icon next to HP.
 - Weakness in the bottom bar: "weaknessType" (type icon) and "weaknessValue" (e.g. "×2").
 - Resistance: "resistanceType" and "resistanceValue" (e.g. "-30"), or null if empty.
-- "retreat": COUNT the energy icons after 후퇴 (0 if none).
+- "retreat": COUNT the energy icons after 후퇴. If there is no icon after 후퇴, retreat is 0. Never guess 1.
 - "attacks": for each attack, "cost" = the energy icons in front of it (one item per icon,
   in order), "nameKo", "nameEn", "damage" exactly as printed (e.g. "30×", "120+",
   "" if none), and "effectEn" (the effect in English, "" if none).
+  Colorless energy is a circle with a white STAR inside. A plain empty circle with no symbol inside is NOT energy: it means the attack has no cost, so "cost" is []. Never add "Colorless" unless you see the star.
 - "abilities" (특성), if any: "nameKo", "nameEn", "effectEn".
 - "special": labels such as "Pokémon ex", "Mega Evolution ex", "Tera", "Stellar Tera",
   "Ancient", "Future", or a trainer's name for Trainer's Pokémon (e.g. "Team Rocket's").
@@ -41,7 +42,8 @@ Rules:
    Metal, Dragon, Colorless.
 3. If something is not visible or you are not sure, use null and explain in "notes".
 4. Translate names and effects into official-style English TCG wording.
-5. Output ONLY this JSON, with exactly these keys (no markdown, no extra keys):
+5. Some Pokémon (for example Baby Pokémon) have attacks with no energy cost and retreat 0. An empty space or an empty circle means 0 / [], not Colorless.
+6. Output ONLY this JSON, with exactly these keys (no markdown, no extra keys):
 {
   "cardKind": "", "aceSpec": false,
   "nameKo": "", "nameEn": "",
@@ -52,7 +54,7 @@ Rules:
   "special": [],
   "rules": [{"label": "", "effectEn": ""}],
   "abilities": [{"nameKo": "", "nameEn": "", "effectEn": ""}],
-  "attacks": [{"cost": [""], "nameKo": "", "nameEn": "", "damage": "", "effectEn": ""}],
+  "attacks": [{"cost": [], "nameKo": "", "nameEn": "", "damage": "", "effectEn": ""}],
   "effectEn": null, "energyType": null,
   "notes": ""
 }

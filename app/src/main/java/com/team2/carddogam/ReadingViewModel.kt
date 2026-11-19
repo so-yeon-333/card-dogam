@@ -53,7 +53,9 @@ class ReadingViewModel : ViewModel() {
                 }
 
                 if (bitmap == null) {
-                    _uiState.value = UiState.Error("Failed to decode bitmap from URI: $uri")
+                    val errorMsg = "Failed to decode bitmap from URI: $uri"
+                    Log.e(TAG, errorMsg)
+                    _uiState.value = UiState.Error(errorMsg)
                     return@launch
                 }
 
@@ -69,15 +71,22 @@ class ReadingViewModel : ViewModel() {
 
                 val rawResponseText = response.text
                 if (rawResponseText == null) {
-                    _uiState.value = UiState.Error("Gemini response text is null")
+                    val errorMsg = "Gemini response text is null"
+                    Log.e(TAG, errorMsg)
+                    _uiState.value = UiState.Error(errorMsg)
                     return@launch
                 }
 
+                Log.d("Reading", rawResponseText)
+
                 val cardInfo = CardInfoParser.parse(rawResponseText)
                 if (cardInfo != null) {
+                    Log.d("Reading", "Parsed: $cardInfo")
                     _uiState.value = UiState.Success(rawResponseText, cardInfo)
                 } else {
-                    _uiState.value = UiState.Error("Could not parse CardInfo")
+                    val errorMsg = "Could not parse CardInfo"
+                    Log.e(TAG, errorMsg)
+                    _uiState.value = UiState.Error(errorMsg)
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
