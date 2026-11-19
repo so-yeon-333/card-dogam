@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.team2.carddogam.data.CardRepository
 import com.team2.carddogam.databinding.ActivityReviewBinding
+import com.team2.carddogam.dictionary.PokemonNameDictionary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -84,6 +85,32 @@ class ReviewActivity : AppCompatActivity() {
         val nameEn = info.nameEn ?: missing
         binding.txtName.text = getString(R.string.card_name_format, nameKo, nameEn)
 
+        binding.txtDexInfo.visibility = View.GONE
+        val isPokemon = info.cardKind.equals("Pokemon", ignoreCase = true)
+        if (isPokemon && !info.nameEn.isNullOrBlank()) {
+            val nameEn = info.nameEn
+            lifecycleScope.launch {
+                val entry = PokemonNameDictionary.lookup(nameEn)
+                if (entry != null) {
+                    val line1 = getString(R.string.dex_info_format, entry.dexNumber, entry.nameKo)
+                    val cardNameKo = info.nameKo
+                    if (!cardNameKo.isNullOrBlank()) {
+                        val cleanedCardName = cardNameKo.replace(Regex("\\s+"), "")
+                        val cleanedOfficialName = entry.nameKo.replace(Regex("\\s+"), "")
+                        if (!cleanedCardName.contains(cleanedOfficialName, ignoreCase = true)) {
+                            val line2 = getString(R.string.dex_name_mismatch, cardNameKo)
+                            binding.txtDexInfo.text = "$line1\n$line2"
+                        } else {
+                            binding.txtDexInfo.text = line1
+                        }
+                    } else {
+                        binding.txtDexInfo.text = line1
+                    }
+                    binding.txtDexInfo.visibility = View.VISIBLE
+                }
+            }
+        }
+
         binding.txtCategory.text = getString(R.string.label_category, cat)
 
         val kind = info.cardKind ?: missing
@@ -95,7 +122,6 @@ class ReviewActivity : AppCompatActivity() {
             binding.txtCardKindStage.text = getString(R.string.label_card_kind, kind)
         }
 
-        val isPokemon = info.cardKind.equals("Pokemon", ignoreCase = true)
         if (isPokemon) {
             binding.sectionPokemon.visibility = View.VISIBLE
             binding.sectionTrainerEnergy.visibility = View.GONE

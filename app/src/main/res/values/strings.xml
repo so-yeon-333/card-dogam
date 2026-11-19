@@ -74,4 +74,6 @@
     <string name="chip_no_category">No category</string>
     <string name="empty_card_list">No cards saved yet.</string>
     <string name="status_saving_failed">Failed to save card. Please try again.</string>
+    <string name="dex_info_format">No. %1$d · Official name: %2$s</string>
+    <string name="dex_name_mismatch">Card reading says \"%1$s\" — please check the name.</string>
 </resources>
