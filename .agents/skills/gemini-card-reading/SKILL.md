@@ -49,5 +49,5 @@ Flow: Add card gives an image `Uri` → **ReadingActivity** sends the photo to G
 
 - `assembleDebug` builds.
 - Run on the emulator or a phone with a real card photo: the raw JSON and the parsed `CardInfo` both appear in Logcat.
-- Known correct test cards: Pikachu ex (HP 200, Lightning, weakness Fighting ×2, retreat 1, prize 2), Ditto (HP 70, Colorless, retreat 1).
+- Known correct test cards: Pikachu ex (HP 200, Lightning, weakness Fighting ×2, retreat 1, prize 2), Ditto (HP 70, Colorless, retreat 1), Azurill / 루리리 (attack cost [] — no energy, retreat 0).
 - List the files you changed so they can be reviewed and committed (new files must be `git add`-ed).
