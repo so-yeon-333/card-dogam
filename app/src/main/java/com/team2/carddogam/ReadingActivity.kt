@@ -1,30 +1,24 @@
 package com.team2.carddogam
 
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.GenerativeBackend
-import com.google.firebase.ai.type.content
+import androidx.lifecycle.repeatOnLifecycle
 import com.team2.carddogam.databinding.ActivityReadingBinding
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class ReadingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityReadingBinding
-    private var imageUri: Uri? = null
-    private lateinit var category: String
+    private val viewModel: ReadingViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,13 +45,12 @@ class ReadingActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        category = intent.getStringExtra(ReadingContract.EXTRA_CATEGORY) ?: run {
+        val category = intent.getStringExtra(ReadingContract.EXTRA_CATEGORY) ?: run {
             Log.e(TAG, "EXTRA_CATEGORY missing from intent, defaulting to NoCategory")
             "NoCategory"
         }
-        Log.d(TAG, "Category: $category")
 
-        imageUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        val imageUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(ReadingContract.EXTRA_IMAGE_URI, Uri::class.java)
         } else {
             @Suppress("DEPRECATION")
@@ -73,73 +66,43 @@ class ReadingActivity : AppCompatActivity() {
 
         binding.imageViewCard.setImageURI(imageUri)
 
-        if (savedInstanceState == null) {
-            startGeminiReading()
-        }
-    }
+        // Start reading via ViewModel if not already started
+        viewModel.startReading(applicationContext, imageUri, category)
 
-    private fun startGeminiReading() {
-        val uri = imageUri ?: return
-        binding.progressBar.visibility = View.VISIBLE
-        binding.txtStatus.text = getString(R.string.status_reading_card)
-
+        // Observe ViewModel state
         lifecycleScope.launch {
-            try {
-                val bitmap = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.use { inputStream ->
-                        BitmapFactory.decodeStream(inputStream)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    when (state) {
+                        is ReadingViewModel.UiState.Idle -> {
+                            binding.progressBar.visibility = View.GONE
+                            binding.txtStatus.text = getString(R.string.preparing_to_read)
+                        }
+                        is ReadingViewModel.UiState.Loading -> {
+                            binding.progressBar.visibility = View.VISIBLE
+                            binding.txtStatus.text = getString(R.string.status_reading_card)
+                        }
+                        is ReadingViewModel.UiState.Success -> {
+                            binding.progressBar.visibility = View.GONE
+                            binding.txtStatus.text = getString(R.string.status_reading_card)
+                            if (!viewModel.hasNavigated) {
+                                viewModel.hasNavigated = true
+                                val reviewIntent = ReviewContract.createIntent(
+                                    this@ReadingActivity,
+                                    viewModel.imageUri ?: imageUri,
+                                    viewModel.category,
+                                    state.rawResponseText
+                                )
+                                startActivity(reviewIntent)
+                                finish()
+                            }
+                        }
+                        is ReadingViewModel.UiState.Error -> {
+                            binding.progressBar.visibility = View.GONE
+                            binding.txtStatus.text = getString(R.string.status_reading_failed)
+                        }
                     }
                 }
-
-                if (bitmap == null) {
-                    val error = IllegalStateException("Failed to decode bitmap from URI: $uri")
-                    Log.e(TAG, "Failed to decode bitmap from URI", error)
-                    binding.progressBar.visibility = View.GONE
-                    binding.txtStatus.text = getString(R.string.status_reading_failed)
-                    return@launch
-                }
-
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-                    .generativeModel("gemini-3.5-flash-lite")
-
-                val response = model.generateContent(
-                    content {
-                        image(bitmap)
-                        text(CardPrompt.TEXT)
-                    }
-                )
-
-                val rawResponseText = response.text
-                if (rawResponseText == null) {
-                    Log.e(TAG, "Gemini response text is null")
-                    binding.progressBar.visibility = View.GONE
-                    binding.txtStatus.text = getString(R.string.status_reading_failed)
-                    return@launch
-                }
-
-                Log.d("Reading", rawResponseText)
-                val cardInfo = CardInfoParser.parse(rawResponseText)
-                if (cardInfo != null) {
-                    Log.d("Reading", "Parsed: $cardInfo")
-                    val reviewIntent = ReviewContract.createIntent(
-                        this@ReadingActivity,
-                        uri,
-                        category,
-                        rawResponseText
-                    )
-                    startActivity(reviewIntent)
-                    finish()
-                } else {
-                    Log.e(TAG, "Could not parse CardInfo")
-                    binding.progressBar.visibility = View.GONE
-                    binding.txtStatus.text = getString(R.string.status_reading_failed)
-                }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Log.e(TAG, "Failed to read card with Gemini", error)
-                binding.progressBar.visibility = View.GONE
-                binding.txtStatus.text = getString(R.string.status_reading_failed)
             }
         }
     }
