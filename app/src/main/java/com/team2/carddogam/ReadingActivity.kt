@@ -66,6 +66,10 @@ class ReadingActivity : AppCompatActivity() {
 
         binding.imageViewCard.setImageURI(imageUri)
 
+        binding.btnRetryGemini.setOnClickListener {
+            viewModel.retry(applicationContext)
+        }
+
         // Start reading via ViewModel if not already started
         viewModel.startReading(applicationContext, imageUri, category)
 
@@ -77,14 +81,17 @@ class ReadingActivity : AppCompatActivity() {
                         is ReadingViewModel.UiState.Idle -> {
                             binding.progressBar.visibility = View.GONE
                             binding.txtStatus.text = getString(R.string.preparing_to_read)
+                            binding.scrollOcrResult.visibility = View.GONE
                         }
                         is ReadingViewModel.UiState.Loading -> {
                             binding.progressBar.visibility = View.VISIBLE
                             binding.txtStatus.text = getString(R.string.status_reading_card)
+                            binding.scrollOcrResult.visibility = View.GONE
                         }
                         is ReadingViewModel.UiState.Success -> {
                             binding.progressBar.visibility = View.GONE
                             binding.txtStatus.text = getString(R.string.status_reading_card)
+                            binding.scrollOcrResult.visibility = View.GONE
                             if (!viewModel.hasNavigated) {
                                 viewModel.hasNavigated = true
                                 val reviewIntent = ReviewContract.createIntent(
@@ -97,9 +104,24 @@ class ReadingActivity : AppCompatActivity() {
                                 finish()
                             }
                         }
+                        is ReadingViewModel.UiState.OcrFallback -> {
+                            binding.progressBar.visibility = View.GONE
+                            binding.txtStatus.text = getString(R.string.status_ocr_fallback)
+                            binding.scrollOcrResult.visibility = View.VISIBLE
+                            val formattedText = state.blocks.joinToString("\n\n") { block ->
+                                val translationLine = if (block.textEn != null) {
+                                    getString(R.string.ocr_block_translation, block.textEn)
+                                } else {
+                                    getString(R.string.ocr_translation_unavailable)
+                                }
+                                "${block.textKo}\n$translationLine"
+                            }
+                            binding.txtOcrResult.text = formattedText
+                        }
                         is ReadingViewModel.UiState.Error -> {
                             binding.progressBar.visibility = View.GONE
                             binding.txtStatus.text = getString(R.string.status_reading_failed)
+                            binding.scrollOcrResult.visibility = View.GONE
                         }
                     }
                 }

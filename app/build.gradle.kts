@@ -46,6 +46,8 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    implementation(libs.mlkit.text.recognition.korean)
+    implementation(libs.mlkit.translate)
     debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
