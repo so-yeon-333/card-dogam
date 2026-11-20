@@ -77,4 +77,6 @@
     <string name="status_saving_failed">Failed to save card. Please try again.</string>
     <string name="dex_info_format">No. %1$d · Official name: %2$s</string>
     <string name="dex_name_mismatch">Card reading says \"%1$s\" — please check the name.</string>
+    <string name="btn_continue">Continue</string>
+    <string name="image_required_error">Please scan, choose, or share an image first.</string>
 </resources>
