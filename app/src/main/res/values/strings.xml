@@ -93,6 +93,11 @@
     <string name="ocr_block_translation">→ %1$s</string>
     <string name="ocr_translation_unavailable">→ (translation not available right now)</string>
     <string name="button_retry_gemini">Try Gemini again</string>
+    <string name="btn_sign_in_with_google">Sign in with Google</string>
+    <string name="signed_in_fallback">Signed in</string>
+    <string name="error_google_no_account">No Google account on this device. Add one in Settings and try again.</string>
+    <string name="error_google_sign_in_failed">Google sign-in failed. Please try again.</string>
+    <string name="error_google_invalid_credential">Invalid Google credential.</string>
     <string name="login_title">Sign in</string>
     <string name="account_title">Account</string>
     <string name="email_hint">Email</string>
