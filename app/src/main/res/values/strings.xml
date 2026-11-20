@@ -8,6 +8,7 @@
     <string name="collection_pokemon_count">43 cards</string>
     <string name="add_a_game">+ Add a game</string>
     <string name="recently_viewed">RECENTLY VIEWED</string>
+    <string name="tile_scan_card_label">Scan Card</string>
 
     <string name="add_card_header">Add a card</string>
     <string name="add_card_subtitle">Which category is it?</string>
