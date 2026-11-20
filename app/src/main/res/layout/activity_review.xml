@@ -64,6 +64,15 @@
                 android:layout_marginBottom="4dp"
                 tools:text="Category: Pokemon" />
 
+            <TextView
+                android:id="@+id/txtEditHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/review_tap_to_edit_hint"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
             <LinearLayout
                 android:id="@+id/fieldContainer"
                 android:layout_width="match_parent"

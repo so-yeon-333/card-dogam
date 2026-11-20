@@ -3,6 +3,7 @@ package com.team2.carddogam
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputType
 import android.util.Log
 import android.view.View
 import android.widget.Toast
@@ -11,8 +12,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.team2.carddogam.data.CardRepository
 import com.team2.carddogam.databinding.ActivityReviewBinding
+import com.team2.carddogam.databinding.DialogEditFieldBinding
 import com.team2.carddogam.databinding.ItemReviewFieldBinding
 import com.team2.carddogam.databinding.ItemReviewHeaderBinding
 import com.team2.carddogam.dictionary.PokemonNameDictionary
@@ -165,9 +168,59 @@ class ReviewActivity : AppCompatActivity() {
                     val fieldBinding = ItemReviewFieldBinding.inflate(layoutInflater, binding.fieldContainer, true)
                     fieldBinding.txtFieldLabel.text = item.label
                     fieldBinding.txtFieldValue.text = item.value?.takeIf { it.isNotBlank() } ?: getString(R.string.value_missing)
+
+                    if (item.key == "cardKind") {
+                        fieldBinding.root.isClickable = false
+                    } else {
+                        fieldBinding.root.isClickable = true
+                        fieldBinding.root.setOnClickListener {
+                            showEditDialog(item)
+                        }
+                    }
+
+                    if (viewModel.editedKeys.contains(item.key)) {
+                        fieldBinding.txtFieldEdited.visibility = View.VISIBLE
+                    } else {
+                        fieldBinding.txtFieldEdited.visibility = View.GONE
+                    }
                 }
             }
         }
+    }
+
+    private fun showEditDialog(field: ReviewItem.Field) {
+        val dialogBinding = DialogEditFieldBinding.inflate(layoutInflater)
+        dialogBinding.editFieldValue.setText(field.value ?: "")
+
+        val isNumber = CardInfoEditor.isNumberField(field.key)
+        val isMultiLine = field.key.endsWith("effectEn") || field.key == "notes"
+
+        if (isNumber) {
+            dialogBinding.editFieldValue.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
+        } else if (isMultiLine) {
+            dialogBinding.editFieldValue.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            dialogBinding.editFieldValue.setLines(3)
+        } else {
+            dialogBinding.editFieldValue.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(field.label)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.btn_apply) { _, _ ->
+                val newText = dialogBinding.editFieldValue.text?.toString().orEmpty()
+                viewModel.applyEdit(field.key, newText)
+                val updatedInfo = cardInfo ?: return@setPositiveButton
+                val nameKo = updatedInfo.nameKo ?: getString(R.string.value_missing)
+                val nameEn = updatedInfo.nameEn ?: getString(R.string.value_missing)
+                binding.txtName.text = getString(R.string.card_name_format, nameKo, nameEn)
+                renderFields(updatedInfo)
+                if (field.key == "nameEn" || field.key == "nameKo") {
+                    updateDexInfo(updatedInfo)
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 
     private fun buildFields(info: CardInfo): List<ReviewItem> {
