@@ -42,6 +42,10 @@
     <string name="review_data_missing">Review data missing or invalid.</string>
     <string name="card_name_format">%1$s (%2$s)</string>
     <string name="value_missing">—</string>
+    <string name="review_field_edited">Edited</string>
+    <string name="btn_apply">Apply</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="review_tap_to_edit_hint">Tap a box to fix it before saving.</string>
 
     <!-- Review headers and fields -->
     <string name="review_header_card">Card</string>
