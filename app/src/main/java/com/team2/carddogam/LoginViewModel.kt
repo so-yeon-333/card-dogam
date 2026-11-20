@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
@@ -94,6 +95,30 @@ class LoginViewModel : ViewModel() {
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e(TAG, "Failed to create account / link credential", e)
+                _uiState.value = UiState.Error(mapExceptionToMessage(e))
+            }
+        }
+    }
+
+    fun signInWithGoogle(idToken: String) {
+        _uiState.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                val credential = GoogleAuthProvider.getCredential(idToken, null)
+                val currentUser = Firebase.auth.currentUser
+                if (currentUser != null && currentUser.isAnonymous) {
+                    try {
+                        currentUser.linkWithCredential(credential).await()
+                    } catch (e: FirebaseAuthUserCollisionException) {
+                        Firebase.auth.signInWithCredential(e.updatedCredential ?: credential).await()
+                    }
+                } else {
+                    Firebase.auth.signInWithCredential(credential).await()
+                }
+                _uiState.value = UiState.SignedIn
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Failed to sign in with Google", e)
                 _uiState.value = UiState.Error(mapExceptionToMessage(e))
             }
         }

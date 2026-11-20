@@ -112,8 +112,16 @@
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/space_16"
+                    android:layout_marginBottom="@dimen/space_8"
                     android:text="@string/btn_create_account" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGoogle"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_16"
+                    android:text="@string/btn_sign_in_with_google" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnContinueAsGuest"
