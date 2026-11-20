@@ -2,36 +2,41 @@
 
 Android app that reads Korean Pokémon TCG cards and shows the game information in English.
 
+## MUST (check every one before you finish)
+
+1. Plan first, then STOP and wait for "go". Edit only the files in the plan.
+2. Edit the CURRENT file. Never rewrite a whole file from memory or from an old version. Keep code you were not asked to change exactly as it is (especially other members' code, e.g. the Save button in `ReviewActivity`).
+3. No `!!`. Use `?: return`, `?.let`, or a null check.
+4. No hardcoded text, colors or sizes in code or layouts: text → `strings.xml`, sizes → `dimens.xml` (`space_4/8/12/16`), colors → theme attributes (`?attr/colorPrimary`, `?attr/colorOnSurfaceVariant`).
+5. Every `catch`: rethrow `CancellationException` first, then `Log.e(TAG, "...", e)`. Never swallow exceptions. For timeouts use `withTimeoutOrNull`, not `withTimeout`.
+6. Keep LF line endings. Do not reformat lines you did not change.
+7. After editing: run `assembleDebug` and the unit tests, list every new and changed file with one line about what changed, and `git add` new files.
+
 ## Screen flow
 
-Home → Add card (choose category, scan or gallery) → Reading (Gemini reads the photo) → Card Review → Save → Game (card list)
+Home → Add card (category, scan or gallery) → Reading (Gemini reads the photo) → Card Review (check / edit) → Save → Game (card list)
 
-- One Activity per screen, move with `Intent`. No Fragments / Navigation (not covered in class yet).
-- Add card → Reading: use `ReadingContract` (image `Uri`, JPEG max 768px via FileProvider; category extra will be added).
-- Reading → Review: a `CardInfo` object. Fields follow the team's "CardInfo Fields — WIP Version" (see the `gemini-card-reading` skill).
+- One Activity per screen, move with `Intent` and a `*Contract` object (`ReadingContract`, `ReviewContract`, `GameContract`). No Fragments / Navigation / Compose.
+- Reading → Review passes the raw Gemini JSON; Review parses it with `CardInfoParser`.
+- If Gemini fails or times out (20 s), Reading shows an ML Kit OCR + translation fallback (`OcrFallback`).
 
 ## Stack
 
-- Kotlin, XML Views, View Binding, Material 3 theme (`Theme.CardDogam`). No Compose.
-- Firebase AI Logic with `gemini-3.5-flash-lite` only. ML Kit Document Scanner. Room for saving.
+- Kotlin, XML Views, View Binding, Material 3 (`Theme.CardDogam`).
+- Screen state that must survive rotation: a plain `ViewModel` (`ReadingViewModel` with `StateFlow`, `ReviewViewModel`). Collect with `repeatOnLifecycle(Lifecycle.State.STARTED)`.
+- Firebase AI Logic with `gemini-3.5-flash-lite` only. Cloud Firestore + Anonymous Auth for saving (not Room).
+- Retrofit 3 + Gson for PokéAPI (`dictionary/`). ML Kit: Document Scanner, Korean text recognition, translate.
+- Coroutines: `lifecycleScope` / `viewModelScope`, network / image / DB work on `Dispatchers.IO`. Use `Task.await()` for Firebase and ML Kit tasks.
 - Add libraries only via `gradle/libs.versions.toml`, and only after asking.
-- minSdk 26: use version checks for newer APIs (e.g. `getParcelableExtra`).
+- minSdk 26: version checks for newer APIs (e.g. `getParcelableExtra`).
+- Design: follow `DESIGN.md` (tokens, spacing, edge-to-edge insets on every screen).
 
-## Code rules
+## Owners — do not edit another member's files unless the user says so
 
-- Network, image and DB work off the main thread (`lifecycleScope` + `Dispatchers.IO`).
-- Log errors with `Log.e(TAG, "...", e)`. Never swallow exceptions. Rethrow `CancellationException`.
-- User-facing text goes in `strings.xml`.
-- No hardcoded colors or sizes — use the theme. Design details will come from `DESIGN.md`.
-- Keep code simple and readable — every member must explain it without AI.
-
-## Owners
-
-- Seoha: scan, gallery, resize, `ReadingContract` · Home, Add card · `DESIGN.md`
-- Soyeon: Gemini → `CardInfo`, `CardPrompt` · Reading, Card Review
-- Michael: Room DB, Repository, save · Game (card list)
-
-Do not edit another member's files unless the user says so.
+- Seoha: `AddCardActivity`, `ImageProcessor`, `ImageSizeCalculator`, `ReadingContract`, `MainActivity` (Home), `ScanCardTileService`, `DESIGN.md`
+- Soyeon: `ReadingActivity`, `ReadingViewModel`, `CardPrompt`, `CardInfo`, `CardInfoParser`, `OcrFallback`, Review files (`ReviewActivity`, `ReviewViewModel`, `ReviewField`, `ReviewContract`), `dictionary/`
+- Michael: `data/` (`CardRepository`, `CardInfoMapper`, `SavedCard`), `GameActivity`, `GameContract`, `CardAdapter`
+- Shared code inside someone else's file (e.g. Michael's save call inside `ReviewActivity`) belongs to that person.
 
 ## Don't touch
 
@@ -40,12 +45,6 @@ Do not edit another member's files unless the user says so.
 
 ## Agent tools
 
-- Skills: `.agents/skills/` (one folder per skill).
-- MCP: Stitch. Shared copy without keys: `docs/agent-tools/mcp.redacted.json`. Real keys stay in each member's Android Studio settings.
-- Project rules: `.idea/project.prompts.xml`.
-
-## Workflow
-
-- Plan first and wait for "go" (see project rules).
-- `assembleDebug` must build after changes. Run the unit tests if you changed tested code.
-- Finish by listing new and changed files. New files must be `git add`-ed.
+- Skills: `.agents/skills/` — `gemini-card-reading` (Soyeon), `firestore-card-storage` (Michael).
+- Project rules: `.idea/project.prompts.xml`. MCP: Stitch (`docs/agent-tools/mcp.redacted.json`, no keys).
+- Keep code simple and readable — every member must be able to explain it without AI.

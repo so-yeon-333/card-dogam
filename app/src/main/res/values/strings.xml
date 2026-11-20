@@ -37,33 +37,45 @@
     <string name="status_reading_failed">Failed to read card. Please try again.</string>
     <string name="review_card_title">Review card</string>
     <string name="label_category">Category: %1$s</string>
-    <string name="label_card_kind">Kind: %1$s</string>
-    <string name="label_stage">Stage: %1$s</string>
-    <string name="label_hp">HP: %1$d</string>
-    <string name="label_pokemon_type">Type: %1$s</string>
-    <string name="label_weakness">Weakness: %1$s %2$s</string>
-    <string name="label_resistance">Resistance: %1$s %2$s</string>
-    <string name="label_retreat">Retreat: %1$d</string>
-    <string name="label_prize">Prize: %1$d</string>
-    <string name="label_special">Special: %1$s</string>
-    <string name="label_rules">Rules</string>
-    <string name="label_abilities">Abilities</string>
-    <string name="label_attacks">Attacks</string>
-    <string name="label_effect">Effect: %1$s</string>
-    <string name="label_energy_type">Energy Type: %1$s</string>
-    <string name="label_notes">Notes: %1$s</string>
     <string name="btn_save">Save</string>
     <string name="toast_saving_not_connected">Saving is not connected yet</string>
     <string name="review_data_missing">Review data missing or invalid.</string>
     <string name="card_name_format">%1$s (%2$s)</string>
-    <string name="label_hp_missing">HP: —</string>
-    <string name="label_retreat_missing">Retreat: —</string>
-    <string name="label_prize_missing">Prize: —</string>
-    <string name="format_ability">Ability: %1$s (%2$s)</string>
-    <string name="format_cost">[Cost: %1$s]</string>
-    <string name="format_damage">" — %1$s dmg"</string>
-    <string name="separator_dot">" • "</string>
     <string name="value_missing">—</string>
+    <string name="review_field_edited">Edited</string>
+    <string name="btn_apply">Apply</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="review_tap_to_edit_hint">Tap a box to fix it before saving.</string>
+
+    <!-- Review headers and fields -->
+    <string name="review_header_card">Card</string>
+    <string name="review_header_pokemon">Pokémon</string>
+    <string name="review_header_rule">Rule %1$d</string>
+    <string name="review_header_ability">Ability %1$d</string>
+    <string name="review_header_attack">Attack %1$d</string>
+    <string name="review_header_trainer_energy">Trainer / Energy</string>
+    <string name="review_header_notes">Notes</string>
+
+    <string name="field_name_ko">Name (KO)</string>
+    <string name="field_name_en">Name (EN)</string>
+    <string name="field_card_kind">Kind</string>
+    <string name="field_stage">Stage</string>
+    <string name="field_hp">HP</string>
+    <string name="field_pokemon_type">Type</string>
+    <string name="field_weakness_type">Weakness type</string>
+    <string name="field_weakness_value">Weakness value</string>
+    <string name="field_resistance_type">Resistance type</string>
+    <string name="field_resistance_value">Resistance value</string>
+    <string name="field_retreat">Retreat</string>
+    <string name="field_prize">Prize</string>
+    <string name="field_special">Special</string>
+    <string name="field_rule_label">Label</string>
+    <string name="field_effect">Effect</string>
+    <string name="field_attack_cost">Cost</string>
+    <string name="field_attack_damage">Damage</string>
+    <string name="field_energy_type">Energy type</string>
+    <string name="field_notes">Notes</string>
+
     <string name="btn_add_dummy_card">Add dummy card</string>
     <plurals name="card_count">
         <item quantity="one">%1$d card</item>
@@ -79,4 +91,9 @@
     <string name="dex_name_mismatch">Card reading says \"%1$s\" — please check the name.</string>
     <string name="btn_continue">Continue</string>
     <string name="image_required_error">Please scan, choose, or share an image first.</string>
+
+    <string name="status_ocr_fallback">Gemini didn\'t answer, so this is a basic text reading. It may have mistakes.</string>
+    <string name="ocr_block_translation">→ %1$s</string>
+    <string name="ocr_translation_unavailable">→ (translation not available right now)</string>
+    <string name="button_retry_gemini">Try Gemini again</string>
 </resources>
