@@ -93,4 +93,24 @@
     <string name="ocr_block_translation">→ %1$s</string>
     <string name="ocr_translation_unavailable">→ (translation not available right now)</string>
     <string name="button_retry_gemini">Try Gemini again</string>
+    <string name="login_title">Sign in</string>
+    <string name="account_title">Account</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="btn_sign_in">Sign in</string>
+    <string name="btn_create_account">Create account</string>
+    <string name="btn_continue_as_guest">Continue as guest</string>
+    <string name="btn_sign_out">Sign out</string>
+    <string name="btn_back_to_home">Back to home</string>
+    <string name="guest_account_note">You are using a guest account. Create an account to keep your cards.</string>
+    <string name="signed_in_as_format">Signed in as %1$s</string>
+    <string name="error_empty_email">Please enter an email address</string>
+    <string name="error_invalid_email">Please enter a valid email address</string>
+    <string name="error_short_password">Password must be at least 6 characters</string>
+    <string name="error_weak_password">The password is too weak</string>
+    <string name="error_invalid_credentials">Email or password is incorrect.</string>
+    <string name="error_invalid_user">No user account found with this email</string>
+    <string name="error_user_collision">This email already has an account. Sign in instead.</string>
+    <string name="error_network">Network error. Please check your connection.</string>
+    <string name="error_generic">Authentication failed. Please try again.</string>
 </resources>
