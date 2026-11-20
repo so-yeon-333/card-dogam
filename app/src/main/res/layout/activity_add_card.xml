@@ -75,7 +75,8 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="16dp"
                     android:text="@string/category_new_desc"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:visibility="gone" />
 
                 <RadioButton
                     android:id="@+id/radioNoCat"
