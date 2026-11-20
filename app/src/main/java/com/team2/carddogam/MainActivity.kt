@@ -2,6 +2,8 @@ package com.team2.carddogam
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -32,6 +34,21 @@ class MainActivity : AppCompatActivity() {
         }
         binding.cardPokemonCollection.setOnClickListener {
             startActivity(GameContract.createIntent(this, "pokemon"))
+        }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_account -> {
+                startActivity(LoginContract.createIntent(this))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
     }
 }
