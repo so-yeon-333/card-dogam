@@ -131,6 +131,34 @@ class AddCardActivity : AppCompatActivity() {
             showProcessedImage(Uri.parse(uriString))
         }
 
+        binding.radioGroupCategory.setOnCheckedChangeListener { _, _ ->
+            updateCategorySelectionUI()
+        }
+        updateCategorySelectionUI()
+    }
+
+    private fun updateCategorySelectionUI() {
+        val selectedId = binding.radioGroupCategory.checkedRadioButtonId
+        val pokemonCard = binding.cardPokemonContainer
+        val trainerCard = binding.cardTrainerContainer
+        val noCatCard = binding.cardNoCatContainer
+
+        val activeColor = getColor(R.color.forest_green)
+        val inactiveColor = getColor(R.color.outline_color)
+        val activeBg = getColor(R.color.pale_green_container)
+        val inactiveBg = getColor(R.color.white)
+
+        pokemonCard.strokeWidth = if (selectedId == R.id.radioPokemon) 2 else 1
+        pokemonCard.strokeColor = if (selectedId == R.id.radioPokemon) activeColor else inactiveColor
+        pokemonCard.setCardBackgroundColor(if (selectedId == R.id.radioPokemon) activeBg else inactiveBg)
+
+        trainerCard.strokeWidth = if (selectedId == R.id.radioTrainer) 2 else 1
+        trainerCard.strokeColor = if (selectedId == R.id.radioTrainer) activeColor else inactiveColor
+        trainerCard.setCardBackgroundColor(if (selectedId == R.id.radioTrainer) activeBg else inactiveBg)
+
+        noCatCard.strokeWidth = if (selectedId == R.id.radioNoCat) 2 else 1
+        noCatCard.strokeColor = if (selectedId == R.id.radioNoCat) activeColor else inactiveColor
+        noCatCard.setCardBackgroundColor(if (selectedId == R.id.radioNoCat) activeBg else inactiveBg)
         handleSharedIntentIfNeeded(savedInstanceState == null)
     }
 

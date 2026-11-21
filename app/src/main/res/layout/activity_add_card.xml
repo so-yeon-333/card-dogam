@@ -4,13 +4,16 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@android:drawable/ic_menu_close_clear_cancel" />
+        android:background="@color/forest_green"
+        app:navigationIcon="@android:drawable/ic_menu_close_clear_cancel"
+        app:navigationIconTint="@color/white" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -22,13 +25,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="@dimen/space_24">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/add_card_header"
                 android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                android:textColor="@color/text_primary"
                 android:textStyle="bold" />
 
             <TextView
@@ -37,96 +41,167 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/add_card_subtitle"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textColor="@color/text_secondary" />
 
             <RadioGroup
                 android:id="@+id/radioGroupCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/space_16"
                 android:orientation="vertical">
 
-                <RadioButton
-                    android:id="@+id/radioPokemon"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPokemonContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:checked="true"
-                    android:padding="16dp"
-                    android:text="@string/category_pokemon_desc"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:layout_marginBottom="@dimen/space_8"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/forest_green"
+                    app:strokeWidth="2dp">
 
-                <RadioButton
-                    android:id="@+id/radioTrainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="16dp"
-                    android:text="@string/category_trainer_desc"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    <RadioButton
+                        android:id="@+id/radioPokemon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:buttonTint="@color/forest_green"
+                        android:checked="true"
+                        android:padding="@dimen/space_16"
+                        android:text="@string/category_pokemon_desc"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.card.MaterialCardView>
 
-                <RadioButton
-                    android:id="@+id/radioNew"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTrainerContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="16dp"
-                    android:text="@string/category_new_desc"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:layout_marginBottom="@dimen/space_8"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/outline_color"
+                    app:strokeWidth="1dp">
 
-                <RadioButton
-                    android:id="@+id/radioNoCat"
+                    <RadioButton
+                        android:id="@+id/radioTrainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:buttonTint="@color/forest_green"
+                        android:padding="@dimen/space_16"
+                        android:text="@string/category_trainer_desc"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardNewContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="16dp"
-                    android:text="@string/category_nocat_desc"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:layout_marginBottom="@dimen/space_8"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/outline_color"
+                    app:strokeWidth="1dp"
+                    android:visibility="gone">
+
+                    <RadioButton
+                        android:id="@+id/radioNew"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:buttonTint="@color/forest_green"
+                        android:padding="@dimen/space_16"
+                        android:text="@string/category_new_desc"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/text_primary"
+                        android:visibility="gone" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardNoCatContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/outline_color"
+                    app:strokeWidth="1dp">
+
+                    <RadioButton
+                        android:id="@+id/radioNoCat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:buttonTint="@color/forest_green"
+                        android:padding="@dimen/space_16"
+                        android:text="@string/category_nocat_desc"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.card.MaterialCardView>
 
             </RadioGroup>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="#FFF8E1"
-                android:padding="12dp"
+                android:layout_marginTop="@dimen/space_12"
+                android:background="@color/pale_green_container"
+                android:padding="@dimen/space_12"
                 android:text="@string/scan_tip"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="#5D4037" />
+                android:textColor="@color/forest_green_dark" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnScan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/space_24"
+                android:backgroundTint="@color/forest_green"
                 android:text="@string/scan_card"
-                app:backgroundTint="#2E7D32" />
+                android:textColor="@color/white"
+                app:icon="@android:drawable/ic_menu_camera"
+                app:iconTint="@color/white" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGallery"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/choose_from_gallery" />
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/choose_from_gallery"
+                android:textColor="@color/forest_green"
+                app:icon="@android:drawable/ic_menu_gallery"
+                app:iconTint="@color/forest_green"
+                app:strokeColor="@color/forest_green" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnContinue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:backgroundTint="@color/forest_green"
+                android:text="@string/btn_continue"
+                android:textColor="@color/white" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/space_16"
+                android:indeterminateTint="@color/forest_green"
                 android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/imagePreview"
                 android:layout_width="match_parent"
                 android:layout_height="220dp"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/space_16"
                 android:adjustViewBounds="true"
                 android:contentDescription="@string/processed_image_preview"
                 android:scaleType="fitCenter" />
@@ -135,10 +210,11 @@
                 android:id="@+id/txtProcessedUri"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="@dimen/space_8"
                 android:gravity="center"
                 android:text="@string/no_processed_image"
                 android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/text_secondary"
                 android:textIsSelectable="true" />
 
             <com.google.android.material.button.MaterialButton
