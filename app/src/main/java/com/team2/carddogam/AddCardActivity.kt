@@ -1,6 +1,7 @@
 package com.team2.carddogam
 
 import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -98,6 +99,34 @@ class AddCardActivity : AppCompatActivity() {
             launchDocumentScanner()
         }
 
+        binding.btnContinue.setOnClickListener {
+            val uri = processedImageUri
+            if (uri == null) {
+                showToast(R.string.image_required_error)
+                return@setOnClickListener
+            }
+            if (binding.radioNew.isChecked) {
+                showToast(R.string.new_category_not_available)
+                return@setOnClickListener
+            }
+            val selectedCategory = when (binding.radioGroupCategory.checkedRadioButtonId) {
+                R.id.radioTrainer -> "Trainer"
+                R.id.radioNew -> "New"
+                R.id.radioNoCat -> "NoCategory"
+                else -> "Pokemon"
+            }
+            if (!hasNavigated) {
+                hasNavigated = true
+                val readingIntent = ReadingContract.createIntent(
+                    this@AddCardActivity,
+                    ReadingActivity::class.java,
+                    uri,
+                    selectedCategory
+                )
+                startActivity(readingIntent)
+            }
+        }
+
         savedInstanceState?.getString(STATE_PROCESSED_IMAGE_URI)?.let { uriString ->
             showProcessedImage(Uri.parse(uriString))
         }
@@ -130,6 +159,13 @@ class AddCardActivity : AppCompatActivity() {
         noCatCard.strokeWidth = if (selectedId == R.id.radioNoCat) 2 else 1
         noCatCard.strokeColor = if (selectedId == R.id.radioNoCat) activeColor else inactiveColor
         noCatCard.setCardBackgroundColor(if (selectedId == R.id.radioNoCat) activeBg else inactiveBg)
+        handleSharedIntentIfNeeded(savedInstanceState == null)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleSharedIntentIfNeeded(isFirstCreate = false)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -142,6 +178,25 @@ class AddCardActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         hasNavigated = false
+    }
+
+    private fun handleSharedIntentIfNeeded(isFirstCreate: Boolean) {
+        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
+            val sharedUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            }
+            if (sharedUri != null) {
+                if (isFirstCreate || processedImageUri == null) {
+                    processSharedImage(sharedUri)
+                }
+            } else {
+                Log.e(TAG, "Shared image URI is null")
+                showToast(R.string.scanner_result_missing)
+            }
+        }
     }
 
     private fun launchDocumentScanner() {
@@ -214,6 +269,26 @@ class AddCardActivity : AppCompatActivity() {
         }
     }
 
+    private fun processSharedImage(sourceUri: Uri) {
+        lifecycleScope.launch {
+            setLoading(true)
+            try {
+                val processedUri = withContext(Dispatchers.IO) {
+                    ImageProcessor.process(this@AddCardActivity, sourceUri)
+                }
+                showProcessedImage(processedUri)
+                Log.d(TAG, "Processed shared image Uri: $processedUri")
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e(TAG, "Failed to process shared image", error)
+                showToast(R.string.image_processing_failed)
+            } finally {
+                setLoading(false)
+            }
+        }
+    }
+
     private fun setLoading(isLoading: Boolean) {
         isProcessing = isLoading
         binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
@@ -224,6 +299,7 @@ class AddCardActivity : AppCompatActivity() {
         val inputsEnabled = !isProcessing && !isScannerLaunching
         binding.btnGallery.isEnabled = inputsEnabled
         binding.btnScan.isEnabled = inputsEnabled
+        binding.btnContinue.isEnabled = inputsEnabled
     }
 
     private fun showProcessedImage(uri: Uri) {
