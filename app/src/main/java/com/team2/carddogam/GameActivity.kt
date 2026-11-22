@@ -75,7 +75,9 @@ class GameActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        cardAdapter = CardAdapter()
+        cardAdapter = CardAdapter { card ->
+            startActivity(ReviewContract.createIntentForSaved(this, card.id))
+        }
         binding.rvCards.layoutManager = GridLayoutManager(this, 3)
         binding.rvCards.adapter = cardAdapter
     }

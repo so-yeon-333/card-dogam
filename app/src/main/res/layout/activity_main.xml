@@ -133,6 +133,7 @@
 
                     <!-- Polished Empty State for Collection (No fake thumbnails/data) -->
                     <TextView
+                        android:id="@+id/txtEmptyCollection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_16"

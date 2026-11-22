@@ -8,7 +8,9 @@ import com.team2.carddogam.data.SavedCard
 import com.team2.carddogam.databinding.ItemSavedCardBinding
 import java.io.File
 
-class CardAdapter : RecyclerView.Adapter<CardAdapter.CardViewHolder>() {
+class CardAdapter(
+    private val onCardClick: (SavedCard) -> Unit
+) : RecyclerView.Adapter<CardAdapter.CardViewHolder>() {
 
     private var cards: List<SavedCard> = emptyList()
 
@@ -27,7 +29,9 @@ class CardAdapter : RecyclerView.Adapter<CardAdapter.CardViewHolder>() {
     }
 
     override fun onBindViewHolder(holder: CardViewHolder, position: Int) {
-        holder.bind(cards[position])
+        val card = cards[position]
+        holder.bind(card)
+        holder.itemView.setOnClickListener { onCardClick(card) }
     }
 
     override fun getItemCount(): Int = cards.size
