@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets can't use theme attributes (?attr/...) before Android 12, so colors come from colors.xml. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget"
+    android:orientation="vertical"
+    android:padding="@dimen/space_8">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_title"
+        android:textAppearance="@android:style/TextAppearance.Material.Small"
+        android:textColor="@color/forest_green"
+        android:textStyle="bold" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_4"
+        android:layout_weight="1">
+
+        <StackView
+            android:id="@+id/widgetStack"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:loopViews="true" />
+
+        <TextView
+            android:id="@+id/widgetEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:padding="@dimen/space_8"
+            android:text="@string/widget_no_favorites"
+            android:textAppearance="@android:style/TextAppearance.Material.Small"
+            android:textColor="@color/text_secondary" />
+    </FrameLayout>
+
+</LinearLayout>
