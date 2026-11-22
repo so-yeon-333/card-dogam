@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
-// Gives the widget's stack one view per favourite card.
+// Gives the widget's grid one view per favourite card (newest 4 only).
 class FavoriteCardsWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
         return FavoriteCardsFactory(applicationContext)
@@ -40,7 +40,7 @@ private class FavoriteCardsFactory(private val context: Context) : RemoteViewsSe
     private suspend fun loadFavoriteCards(): List<SavedCard> {
         return try {
             withTimeoutOrNull(LOAD_TIMEOUT_MS) {
-                withContext(Dispatchers.IO) { repository.getFavoriteCards("pokemon") }
+                withContext(Dispatchers.IO) { repository.getFavoriteCards("pokemon").take(MAX_CARDS) }
             } ?: cards // On timeout keep showing the old list.
         } catch (e: Exception) {
             if (e is CancellationException) throw e
@@ -97,6 +97,7 @@ private class FavoriteCardsFactory(private val context: Context) : RemoteViewsSe
     companion object {
         private const val TAG = "FavoriteCardsWidget"
         private const val LOAD_TIMEOUT_MS = 10_000L
-        private const val MAX_IMAGE_SIZE_PX = 400
+        private const val MAX_IMAGE_SIZE_PX = 300
+        private const val MAX_CARDS = 4
     }
 }

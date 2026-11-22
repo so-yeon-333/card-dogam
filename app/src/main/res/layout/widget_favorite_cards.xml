@@ -22,11 +22,14 @@
         android:layout_marginTop="@dimen/space_4"
         android:layout_weight="1">
 
-        <StackView
-            android:id="@+id/widgetStack"
+        <!-- One row of up to 4 cards. Fewer cards stay on the left. -->
+        <GridView
+            android:id="@+id/widgetGrid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:loopViews="true" />
+            android:horizontalSpacing="@dimen/space_4"
+            android:numColumns="4"
+            android:stretchMode="columnWidth" />
 
         <TextView
             android:id="@+id/widgetEmpty"

@@ -13,7 +13,7 @@ import com.google.firebase.auth.auth
 import com.team2.carddogam.R
 import com.team2.carddogam.ReviewActivity
 
-// Home screen widget that shows the user's favourite cards in a swipeable stack.
+// Home screen widget that shows up to 4 favourite cards in one row.
 class FavoriteCardsWidget : AppWidgetProvider() {
 
     override fun onUpdate(
@@ -29,15 +29,15 @@ class FavoriteCardsWidget : AppWidgetProvider() {
     private fun updateWidget(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
         val views = RemoteViews(context.packageName, R.layout.widget_favorite_cards)
 
-        // The stack gets its cards from FavoriteCardsWidgetService.
+        // The grid gets its cards from FavoriteCardsWidgetService.
         val serviceIntent = Intent(context, FavoriteCardsWidgetService::class.java).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             // A unique data Uri so every widget gets its own list.
             data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
         }
         @Suppress("DEPRECATION")
-        views.setRemoteAdapter(R.id.widgetStack, serviceIntent)
-        views.setEmptyView(R.id.widgetStack, R.id.widgetEmpty)
+        views.setRemoteAdapter(R.id.widgetGrid, serviceIntent)
+        views.setEmptyView(R.id.widgetGrid, R.id.widgetEmpty)
 
         val emptyText = if (Firebase.auth.currentUser == null) {
             R.string.widget_signed_out
@@ -55,7 +55,7 @@ class FavoriteCardsWidget : AppWidgetProvider() {
             openCardIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
-        views.setPendingIntentTemplate(R.id.widgetStack, openCardPendingIntent)
+        views.setPendingIntentTemplate(R.id.widgetGrid, openCardPendingIntent)
 
         // Tapping the empty message opens the app.
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launchIntent ->
@@ -87,7 +87,7 @@ class FavoriteCardsWidget : AppWidgetProvider() {
             }
             context.sendBroadcast(updateIntent)
             @Suppress("DEPRECATION")
-            manager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.widgetStack)
+            manager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.widgetGrid)
         }
     }
 }
