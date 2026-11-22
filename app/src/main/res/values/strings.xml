@@ -36,6 +36,10 @@
     <string name="status_reading_card">Reading card…</string>
     <string name="status_reading_failed">Failed to read card. Please try again.</string>
     <string name="review_card_title">Review card</string>
+    <string name="review_edit_card_title">Edit card</string>
+    <string name="btn_save_changes">Save changes</string>
+    <string name="review_edit_saved_hint">Tap a box to fix it.</string>
+    <string name="review_card_updated">Card updated.</string>
     <string name="label_category">Category: %1$s</string>
     <string name="btn_save">Save</string>
     <string name="toast_saving_not_connected">Saving is not connected yet</string>
@@ -121,7 +125,5 @@
     <string name="error_user_collision">This email already has an account. Sign in instead.</string>
     <string name="error_network">Network error. Please check your connection.</string>
     <string name="error_generic">Authentication failed. Please try again.</string>
-    <string name="btn_continue">Continue</string>
-    <string name="image_required_error">Please scan, choose, or share an image first.</string>
     <string name="empty_collection_message">No cards scanned yet. Tap Add Card to scan your first Pokémon card.</string>
 </resources>

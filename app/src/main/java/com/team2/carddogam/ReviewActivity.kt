@@ -7,11 +7,14 @@ import android.text.InputType
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import java.io.File
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.team2.carddogam.data.CardRepository
 import com.team2.carddogam.databinding.ActivityReviewBinding
@@ -55,6 +58,12 @@ class ReviewActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
 
+        val savedCardId = intent.getStringExtra(ReviewContract.EXTRA_CARD_ID)?.takeIf { it.isNotBlank() }
+        if (savedCardId != null) {
+            setupSavedCard(savedCardId)
+            return
+        }
+
         val imageUri: Uri? = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(ReviewContract.EXTRA_IMAGE_URI, Uri::class.java)
         } else {
@@ -87,6 +96,59 @@ class ReviewActivity : AppCompatActivity() {
 
         val info = viewModel.cardInfo ?: return
         populateUI(imageUri, category, info)
+    }
+
+    private fun setupSavedCard(cardId: String) {
+        supportActionBar?.setTitle(R.string.review_edit_card_title)
+        binding.txtEditHint.setText(R.string.review_edit_saved_hint)
+        binding.btnSave.setText(R.string.btn_save_changes)
+        binding.btnSave.isEnabled = false
+        viewModel.loadSavedCard(this, cardId)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.savedLoadState.collect { state ->
+                    when (state) {
+                        is ReviewViewModel.SavedLoadState.Loaded -> {
+                            val info = viewModel.cardInfo ?: return@collect
+                            val path = viewModel.savedImagePath ?: return@collect
+                            val cat = viewModel.savedCategory ?: "NoCategory"
+                            populateUI(Uri.fromFile(File(path)), cat, info)
+                            setupUpdateButton(cardId)
+                        }
+                        is ReviewViewModel.SavedLoadState.NotFound -> {
+                            Toast.makeText(this@ReviewActivity, R.string.card_detail_not_found, Toast.LENGTH_SHORT).show()
+                            finish()
+                        }
+                        is ReviewViewModel.SavedLoadState.Error -> {
+                            Toast.makeText(this@ReviewActivity, R.string.card_detail_load_failed, Toast.LENGTH_SHORT).show()
+                            finish()
+                        }
+                        else -> {}
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setupUpdateButton(cardId: String) {
+        // Replaces the new-card Save listener from populateUI; that block stays unchanged.
+        binding.btnSave.isEnabled = true
+        binding.btnSave.setOnClickListener {
+            val info = viewModel.cardInfo ?: return@setOnClickListener
+            binding.btnSave.isEnabled = false
+            lifecycleScope.launch {
+                try {
+                    CardRepository(this@ReviewActivity).updateCard(cardId, info)
+                    Toast.makeText(this@ReviewActivity, R.string.review_card_updated, Toast.LENGTH_SHORT).show()
+                    finish()
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.e(TAG, "Failed to update card $cardId", e)
+                    Toast.makeText(this@ReviewActivity, R.string.status_saving_failed, Toast.LENGTH_SHORT).show()
+                    binding.btnSave.isEnabled = true
+                }
+            }
+        }
     }
 
     private fun populateUI(uri: Uri, cat: String, info: CardInfo) {
