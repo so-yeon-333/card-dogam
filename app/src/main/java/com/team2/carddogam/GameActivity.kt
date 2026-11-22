@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -75,9 +76,14 @@ class GameActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        cardAdapter = CardAdapter { card ->
-            startActivity(ReviewContract.createIntentForSaved(this, card.id))
-        }
+        cardAdapter = CardAdapter(
+            onCardClick = { card ->
+                startActivity(ReviewContract.createIntentForSaved(this, card.id))
+            },
+            onCardLongClick = { card ->
+                toggleFavorite(card)
+            }
+        )
         binding.rvCards.layoutManager = GridLayoutManager(this, 3)
         binding.rvCards.adapter = cardAdapter
     }
@@ -121,6 +127,23 @@ class GameActivity : AppCompatActivity() {
             filtered.size
         )
         binding.tvEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun toggleFavorite(card: SavedCard) {
+        val newFavorite = !card.favorite
+        lifecycleScope.launch {
+            try {
+                repository.setFavorite(card.id, newFavorite)
+                allCards = allCards.map { if (it.id == card.id) it.copy(favorite = newFavorite) else it }
+                filterCards()
+                val message = if (newFavorite) R.string.favorite_added else R.string.favorite_removed
+                Toast.makeText(this@GameActivity, message, Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Failed to change favourite", e)
+                Toast.makeText(this@GameActivity, R.string.favorite_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun addDummyCard() {

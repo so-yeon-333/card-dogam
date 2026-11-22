@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Favourites (Game grid) -->
+    <string name="favorite_badge_description">Favourite</string>
+    <string name="favorite_added">Added to favourites</string>
+    <string name="favorite_removed">Removed from favourites</string>
+    <string name="favorite_failed">Could not change favourite. Please try again.</string>
+</resources>
