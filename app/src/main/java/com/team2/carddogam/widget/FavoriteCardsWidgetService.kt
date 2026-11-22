@@ -54,7 +54,8 @@ private class FavoriteCardsFactory(private val context: Context) : RemoteViewsSe
         val card = cards.getOrNull(position) ?: return views
 
         val displayName = card.nameEn?.takeIf { it.isNotBlank() } ?: card.nameKo ?: ""
-        views.setTextViewText(R.id.widgetCardName, displayName)
+        // No text on the widget, so the name is read out by TalkBack instead.
+        views.setContentDescription(R.id.widgetCardImage, displayName)
 
         val bitmap = loadSmallBitmap(card.imagePath)
         if (bitmap != null) {

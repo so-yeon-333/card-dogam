@@ -6,20 +6,11 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget"
     android:orientation="vertical"
-    android:padding="@dimen/space_8">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/widget_title"
-        android:textAppearance="@android:style/TextAppearance.Material.Small"
-        android:textColor="@color/forest_green"
-        android:textStyle="bold" />
+    android:padding="@dimen/space_4">
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/space_4"
         android:layout_weight="1">
 
         <!-- One row of up to 4 cards. Fewer cards stay on the left. -->

@@ -6,21 +6,14 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
+    <!-- Only the card image. maxHeight keeps it inside one widget row. -->
     <ImageView
         android:id="@+id/widgetCardImage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:adjustViewBounds="true"
         android:contentDescription="@null"
+        android:maxHeight="@dimen/widget_card_max_height"
         android:scaleType="fitCenter" />
-
-    <TextView
-        android:id="@+id/widgetCardName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textAppearance="@android:style/TextAppearance.Material.Small"
-        android:textColor="@color/text_primary" />
 
 </LinearLayout>
