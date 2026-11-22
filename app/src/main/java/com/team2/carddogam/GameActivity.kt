@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.team2.carddogam.data.CardRepository
 import com.team2.carddogam.data.SavedCard
 import com.team2.carddogam.databinding.ActivityGameBinding
+import com.team2.carddogam.widget.FavoriteCardsWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -136,6 +137,7 @@ class GameActivity : AppCompatActivity() {
                 repository.setFavorite(card.id, newFavorite)
                 allCards = allCards.map { if (it.id == card.id) it.copy(favorite = newFavorite) else it }
                 filterCards()
+                FavoriteCardsWidget.refreshAll(this@GameActivity)
                 val message = if (newFavorite) R.string.favorite_added else R.string.favorite_removed
                 Toast.makeText(this@GameActivity, message, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
