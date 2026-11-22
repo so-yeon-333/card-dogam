@@ -49,6 +49,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".CardDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".AddCardActivity"
             android:exported="true">
             <intent-filter>
