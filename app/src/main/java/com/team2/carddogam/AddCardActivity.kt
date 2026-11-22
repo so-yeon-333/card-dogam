@@ -135,6 +135,7 @@ class AddCardActivity : AppCompatActivity() {
             updateCategorySelectionUI()
         }
         updateCategorySelectionUI()
+        handleSharedIntentIfNeeded(savedInstanceState == null)
     }
 
     private fun updateCategorySelectionUI() {
@@ -159,7 +160,6 @@ class AddCardActivity : AppCompatActivity() {
         noCatCard.strokeWidth = if (selectedId == R.id.radioNoCat) 2 else 1
         noCatCard.strokeColor = if (selectedId == R.id.radioNoCat) activeColor else inactiveColor
         noCatCard.setCardBackgroundColor(if (selectedId == R.id.radioNoCat) activeBg else inactiveBg)
-        handleSharedIntentIfNeeded(savedInstanceState == null)
     }
 
     override fun onNewIntent(intent: Intent) {
