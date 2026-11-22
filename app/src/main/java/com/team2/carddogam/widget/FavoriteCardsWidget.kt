@@ -1,6 +1,7 @@
 package com.team2.carddogam.widget
 
 import android.app.PendingIntent
+import android.app.TaskStackBuilder
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -10,8 +11,9 @@ import android.net.Uri
 import android.widget.RemoteViews
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.team2.carddogam.CardDetailActivity
+import com.team2.carddogam.MainActivity
 import com.team2.carddogam.R
-import com.team2.carddogam.ReviewActivity
 
 // Home screen widget that shows up to 4 favourite cards in one row.
 class FavoriteCardsWidget : AppWidgetProvider() {
@@ -46,15 +48,16 @@ class FavoriteCardsWidget : AppWidgetProvider() {
         }
         views.setTextViewText(R.id.widgetEmpty, context.getString(emptyText))
 
-        // Tapping a card opens it in Review. Each item adds its card id
-        // (ReviewContract.EXTRA_CARD_ID) as a fill-in intent.
-        val openCardIntent = Intent(context, ReviewActivity::class.java)
-        val openCardPendingIntent = PendingIntent.getActivity(
-            context,
-            appWidgetId,
-            openCardIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-        )
+        // Tapping a card opens its Card info screen, with Home behind it so Back goes Home.
+        // Each item adds its card id (CardDetailContract.EXTRA_CARD_ID) as a fill-in intent,
+        // which Android applies to the last intent of the stack.
+        val openCardPendingIntent = TaskStackBuilder.create(context)
+            .addNextIntent(Intent(context, MainActivity::class.java))
+            .addNextIntent(Intent(context, CardDetailActivity::class.java))
+            .getPendingIntent(
+                appWidgetId,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            )
         views.setPendingIntentTemplate(R.id.widgetGrid, openCardPendingIntent)
 
         // Tapping the empty message opens the app.

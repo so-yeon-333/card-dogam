@@ -79,7 +79,7 @@ class GameActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         cardAdapter = CardAdapter(
             onCardClick = { card ->
-                startActivity(ReviewContract.createIntentForSaved(this, card.id))
+                startActivity(CardDetailContract.createIntent(this, card.id))
             },
             onCardLongClick = { card ->
                 toggleFavorite(card)

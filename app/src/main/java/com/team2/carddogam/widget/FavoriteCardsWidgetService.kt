@@ -7,8 +7,8 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import com.team2.carddogam.CardDetailContract
 import com.team2.carddogam.R
-import com.team2.carddogam.ReviewContract
 import com.team2.carddogam.data.CardRepository
 import com.team2.carddogam.data.SavedCard
 import kotlinx.coroutines.CancellationException
@@ -63,7 +63,7 @@ private class FavoriteCardsFactory(private val context: Context) : RemoteViewsSe
         }
 
         // Added to the template intent from FavoriteCardsWidget: opens this card.
-        val fillInIntent = Intent().putExtra(ReviewContract.EXTRA_CARD_ID, card.id)
+        val fillInIntent = Intent().putExtra(CardDetailContract.EXTRA_CARD_ID, card.id)
         views.setOnClickFillInIntent(R.id.widgetCardItem, fillInIntent)
         return views
     }
