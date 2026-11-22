@@ -7,4 +7,7 @@
     <dimen name="space_24">24dp</dimen>
     <dimen name="space_32">32dp</dimen>
     <dimen name="card_corner_radius">12dp</dimen>
+    <dimen name="widget_card_max_height">88dp</dimen>
+    <dimen name="card_detail_image_height">320dp</dimen>
+    <dimen name="card_detail_label_width">112dp</dimen>
 </resources>

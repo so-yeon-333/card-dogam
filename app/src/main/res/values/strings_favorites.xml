@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Favourites (Game grid) -->
+    <string name="favorite_badge_description">Favourite</string>
+    <string name="favorite_added">Added to favourites</string>
+    <string name="favorite_removed">Removed from favourites</string>
+    <string name="favorite_failed">Could not change favourite. Please try again.</string>
+
+    <!-- Favourite cards widget -->
+    <string name="widget_description">Shows up to 4 favourite cards</string>
+    <string name="widget_no_favorites">No favourites yet. Long-press a card in Card Dogam to add one.</string>
+    <string name="widget_signed_out">Open Card Dogam to see your favourites.</string>
+</resources>

@@ -84,6 +84,7 @@ class CardRepository(context: Context) {
             val nameKo = doc.getString("nameKo")
             val cardKind = doc.getString("cardKind")
             val createdAt = doc.getLong("createdAt") ?: 0L
+            val favorite = doc.getBoolean("favorite") ?: false
 
             SavedCard(
                 id = id,
@@ -92,7 +93,8 @@ class CardRepository(context: Context) {
                 category = category,
                 cardKind = cardKind,
                 imagePath = imagePath,
-                createdAt = createdAt
+                createdAt = createdAt,
+                favorite = favorite
             )
         }
 
@@ -118,6 +120,18 @@ class CardRepository(context: Context) {
     suspend fun updateCard(cardId: String, cardInfo: CardInfo) {
         val changes = cardInfo.toFirestoreMap() + ("updatedAt" to System.currentTimeMillis())
         cardsCollection().document(cardId).update(changes).await()
+    }
+
+    suspend fun setFavorite(cardId: String, favorite: Boolean) {
+        cardsCollection().document(cardId).update("favorite", favorite).await()
+    }
+
+    // For the widget: never signs in by itself, so it returns nothing when nobody is signed in.
+    suspend fun getFavoriteCards(gameId: String): List<SavedCard> {
+        if (Firebase.auth.currentUser == null) {
+            return emptyList()
+        }
+        return getCards(gameId).filter { it.favorite }
     }
 
     // Counts on the server, so the cards are not downloaded.

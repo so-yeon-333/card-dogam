@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card info screen (CardDetailActivity) -->
+    <string name="card_detail_title">Card info</string>
+    <string name="card_detail_edit">Edit</string>
+    <string name="card_detail_retry">Try again</string>
+    <string name="card_detail_load_failed">Could not load this card. Please check your connection.</string>
+    <string name="card_detail_not_found">This card was not found.</string>
+    <string name="card_detail_image_description">Saved card image</string>
+    <string name="card_detail_section_info">Card</string>
+    <string name="card_detail_weakness">Weakness</string>
+    <string name="card_detail_resistance">Resistance</string>
+    <string name="card_detail_attack_format">%1$s · %2$s</string>
+    <!-- Quotes keep the spaces. -->
+    <string name="card_detail_list_separator">", "</string>
+    <string name="card_detail_value_separator">" "</string>
+</resources>
