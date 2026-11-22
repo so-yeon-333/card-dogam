@@ -7,5 +7,6 @@ data class SavedCard(
     val category: String,
     val cardKind: String?,
     val imagePath: String,
-    val createdAt: Long
+    val createdAt: Long,
+    val favorite: Boolean = false
 )
