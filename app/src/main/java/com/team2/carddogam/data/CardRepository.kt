@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.firestore
 import com.team2.carddogam.CardInfo
@@ -96,6 +97,37 @@ class CardRepository(context: Context) {
         }
 
         return cards.sortedByDescending { it.createdAt }
+    }
+
+    // Returns null when the card does not exist (e.g. it was deleted).
+    suspend fun getCard(cardId: String): SavedCardDetail? {
+        val doc = cardsCollection().document(cardId).get().await()
+        val data = doc.data ?: return null
+        val imagePath = doc.getString("imagePath") ?: return null
+        val category = doc.getString("category") ?: "NoCategory"
+
+        return SavedCardDetail(
+            id = doc.id,
+            cardInfo = data.toCardInfo(),
+            imagePath = imagePath,
+            category = category
+        )
+    }
+
+    // Only the CardInfo fields change; gameId, category, imagePath and createdAt stay the same.
+    suspend fun updateCard(cardId: String, cardInfo: CardInfo) {
+        val changes = cardInfo.toFirestoreMap() + ("updatedAt" to System.currentTimeMillis())
+        cardsCollection().document(cardId).update(changes).await()
+    }
+
+    // Counts on the server, so the cards are not downloaded.
+    suspend fun getCardCount(gameId: String): Long {
+        val snapshot = cardsCollection()
+            .whereEqualTo("gameId", gameId)
+            .count()
+            .get(AggregateSource.SERVER)
+            .await()
+        return snapshot.count
     }
 
     companion object {
