@@ -217,12 +217,7 @@
                 android:textColor="@color/text_secondary"
                 android:textIsSelectable="true" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnContinue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/btn_continue" />
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
