@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.RadioButton
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
@@ -35,6 +36,7 @@ class AddCardActivity : AppCompatActivity() {
     private var lastAdjustedPoints: FloatArray? = null
     private var isCropApplied = false
     private var hasNavigated = false
+    private val categoryRadios by lazy { listOf(binding.radioPokemon, binding.radioTrainer, binding.radioNew, binding.radioNoCat) }
 
     private val galleryLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent(),
@@ -114,7 +116,7 @@ class AddCardActivity : AppCompatActivity() {
                 showToast(R.string.new_category_not_available)
                 return@setOnClickListener
             }
-            val selectedCategory = when (binding.radioGroupCategory.checkedRadioButtonId) {
+            val selectedCategory = when (selectedCategoryId()) {
                 R.id.radioTrainer -> "Trainer"
                 R.id.radioNew -> "New"
                 R.id.radioNoCat -> "NoCategory"
@@ -159,16 +161,28 @@ class AddCardActivity : AppCompatActivity() {
             showProcessedImage(Uri.parse(uriString))
         }
 
-        binding.radioGroupCategory.setOnCheckedChangeListener { _, _ ->
-            updateCategorySelectionUI()
-        }
+        binding.radioPokemon.setOnClickListener { selectCategory(binding.radioPokemon) }
+        binding.radioTrainer.setOnClickListener { selectCategory(binding.radioTrainer) }
+        binding.radioNew.setOnClickListener { selectCategory(binding.radioNew) }
+        binding.radioNoCat.setOnClickListener { selectCategory(binding.radioNoCat) }
+        binding.cardPokemonContainer.setOnClickListener { selectCategory(binding.radioPokemon) }
+        binding.cardTrainerContainer.setOnClickListener { selectCategory(binding.radioTrainer) }
+        binding.cardNewContainer.setOnClickListener { selectCategory(binding.radioNew) }
+        binding.cardNoCatContainer.setOnClickListener { selectCategory(binding.radioNoCat) }
         updateCategorySelectionUI()
         updateInputControls()
         handleSharedIntentIfNeeded(savedInstanceState == null)
     }
 
+    private fun selectedCategoryId(): Int = categoryRadios.firstOrNull { it.isChecked }?.id ?: R.id.radioPokemon
+
+    private fun selectCategory(selected: RadioButton) {
+        categoryRadios.forEach { it.isChecked = it == selected }
+        updateCategorySelectionUI()
+    }
+
     private fun updateCategorySelectionUI() {
-        val selectedId = binding.radioGroupCategory.checkedRadioButtonId
+        val selectedId = selectedCategoryId()
         val pokemonCard = binding.cardPokemonContainer
         val trainerCard = binding.cardTrainerContainer
         val noCatCard = binding.cardNoCatContainer
@@ -202,6 +216,11 @@ class AddCardActivity : AppCompatActivity() {
             outState.putString(STATE_PROCESSED_IMAGE_URI, uri.toString())
         }
         super.onSaveInstanceState(outState)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        updateCategorySelectionUI()
     }
 
     override fun onResume() {
