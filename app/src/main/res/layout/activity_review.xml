@@ -28,13 +28,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/space_16">
 
             <ImageView
                 android:id="@+id/imageViewCard"
                 android:layout_width="match_parent"
-                android:layout_height="240dp"
-                android:layout_marginBottom="16dp"
+                android:layout_height="@dimen/review_image_height"
+                android:layout_marginBottom="@dimen/space_16"
                 android:adjustViewBounds="true"
                 android:scaleType="fitCenter"
                 android:contentDescription="@string/card_image_preview"
@@ -44,7 +44,7 @@
                 android:id="@+id/txtName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="@dimen/space_8"
                 android:textAppearance="?attr/textAppearanceHeadline6"
                 tools:text="Pikachu ex" />
 
@@ -52,7 +52,7 @@
                 android:id="@+id/txtDexInfo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="@dimen/space_4"
                 android:visibility="gone"
                 android:textColor="?android:attr/textColorSecondary"
                 tools:text="No. 25 · Official name: 피카츄\nCard reading says &#34;Pikachu&#34; — please check the name." />
@@ -61,14 +61,14 @@
                 android:id="@+id/txtCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="@dimen/space_4"
                 tools:text="Category: Pokemon" />
 
             <TextView
                 android:id="@+id/txtEditHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="@dimen/space_8"
                 android:text="@string/review_tap_to_edit_hint"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
@@ -78,7 +78,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="@dimen/space_16" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"

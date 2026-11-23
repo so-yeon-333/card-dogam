@@ -4,9 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_margin="@dimen/space_4"
     android:stateListAnimator="@animator/card_press_scale"
-    app:cardCornerRadius="8dp"
+    app:cardCornerRadius="@dimen/card_corner_radius_small"
     app:cardElevation="2dp">
 
     <LinearLayout
@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:padding="6dp"
+            android:padding="@dimen/space_6"
             android:textAppearance="?attr/textAppearanceLabelMedium"
             tools:text="Pikachu ex" />
 
