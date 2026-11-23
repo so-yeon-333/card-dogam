@@ -9,6 +9,7 @@ import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.firestore
 import com.team2.carddogam.CardInfo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -120,6 +121,24 @@ class CardRepository(context: Context) {
     suspend fun updateCard(cardId: String, cardInfo: CardInfo) {
         val changes = cardInfo.toFirestoreMap() + ("updatedAt" to System.currentTimeMillis())
         cardsCollection().document(cardId).update(changes).await()
+    }
+
+    // Deletes the Firestore document first. If that fails it throws and the image is kept.
+    // A failed image delete is only logged, because the card itself is already gone.
+    suspend fun deleteCard(cardId: String, imagePath: String) {
+        cardsCollection().document(cardId).delete().await()
+
+        try {
+            withContext(Dispatchers.IO) {
+                val imageFile = File(imagePath)
+                if (imageFile.exists() && !imageFile.delete()) {
+                    Log.e(TAG, "Failed to delete image file $imagePath")
+                }
+            }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e(TAG, "Failed to delete image file $imagePath", e)
+        }
     }
 
     suspend fun setFavorite(cardId: String, favorite: Boolean) {

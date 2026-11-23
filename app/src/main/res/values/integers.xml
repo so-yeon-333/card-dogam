@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- About as long as Android's long-press time, so the shrink ends when the long-press fires. -->
+    <integer name="card_press_duration_ms">400</integer>
+    <integer name="card_release_duration_ms">200</integer>
+</resources>

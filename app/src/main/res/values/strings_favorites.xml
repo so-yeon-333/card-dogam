@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Favourites (Game grid) -->
+    <string name="game_card_hint">Tap a card to open it. Long-press to add or remove a favourite.</string>
     <string name="favorite_badge_description">Favourite</string>
     <string name="favorite_added">Added to favourites</string>
     <string name="favorite_removed">Removed from favourites</string>

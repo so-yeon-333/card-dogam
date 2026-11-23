@@ -1,5 +1,6 @@
 package com.team2.carddogam
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -8,15 +9,18 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.TaskStackBuilder
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.team2.carddogam.data.SavedCardDetail
 import com.team2.carddogam.databinding.ActivityCardDetailBinding
 import com.team2.carddogam.databinding.ItemCardDetailHeaderBinding
 import com.team2.carddogam.databinding.ItemCardDetailRowBinding
+import com.team2.carddogam.widget.FavoriteCardsWidget
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -60,13 +64,17 @@ class CardDetailActivity : AppCompatActivity() {
         binding.btnEdit.setOnClickListener {
             startActivity(ReviewContract.createIntentForSaved(this, cardId))
         }
+        binding.btnDelete.setOnClickListener {
+            showDeleteDialog()
+        }
         binding.btnRetry.setOnClickListener {
             viewModel.load(this, cardId)
         }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state -> render(state) }
+                launch { viewModel.uiState.collect { state -> render(state) } }
+                launch { viewModel.deleteState.collect { state -> renderDeleteState(state) } }
             }
         }
     }
@@ -93,6 +101,41 @@ class CardDetailActivity : AppCompatActivity() {
                 finish()
             }
             CardDetailViewModel.UiState.Loading, CardDetailViewModel.UiState.Error -> Unit
+        }
+    }
+
+    private fun showDeleteDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.card_detail_delete_title)
+            .setMessage(R.string.card_detail_delete_message)
+            .setNegativeButton(R.string.btn_cancel, null)
+            .setPositiveButton(R.string.card_detail_delete) { _, _ ->
+                viewModel.delete(this)
+            }
+            .show()
+    }
+
+    private fun renderDeleteState(state: CardDetailViewModel.DeleteState) {
+        val isDeleting = state == CardDetailViewModel.DeleteState.Deleting
+        binding.btnDelete.isEnabled = !isDeleting
+        binding.btnEdit.isEnabled = !isDeleting
+
+        when (state) {
+            CardDetailViewModel.DeleteState.Deleted -> {
+                Toast.makeText(this, R.string.card_detail_deleted, Toast.LENGTH_SHORT).show()
+                FavoriteCardsWidget.refreshAll(this)
+                // Go to Game (with Home behind it), also when this screen was opened from the widget.
+                TaskStackBuilder.create(this)
+                    .addNextIntent(Intent(this, MainActivity::class.java))
+                    .addNextIntent(GameContract.createIntent(this, "pokemon"))
+                    .startActivities()
+                finish()
+            }
+            CardDetailViewModel.DeleteState.Failed -> {
+                Toast.makeText(this, R.string.card_detail_delete_failed, Toast.LENGTH_SHORT).show()
+                viewModel.onDeleteFailedShown()
+            }
+            CardDetailViewModel.DeleteState.Idle, CardDetailViewModel.DeleteState.Deleting -> Unit
         }
     }
 

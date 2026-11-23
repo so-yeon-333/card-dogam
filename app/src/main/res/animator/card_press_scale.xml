@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- While a card is held down it slowly shrinks, so the user can see the long-press "charging".
+     It springs back when the finger is lifted. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <set>
+            <objectAnimator
+                android:duration="@integer/card_press_duration_ms"
+                android:propertyName="scaleX"
+                android:valueTo="0.94"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="@integer/card_press_duration_ms"
+                android:propertyName="scaleY"
+                android:valueTo="0.94"
+                android:valueType="floatType" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator
+                android:duration="@integer/card_release_duration_ms"
+                android:interpolator="@android:anim/overshoot_interpolator"
+                android:propertyName="scaleX"
+                android:valueTo="1"
+                android:valueType="floatType" />
+            <objectAnimator
+                android:duration="@integer/card_release_duration_ms"
+                android:interpolator="@android:anim/overshoot_interpolator"
+                android:propertyName="scaleY"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </set>
+    </item>
+</selector>
