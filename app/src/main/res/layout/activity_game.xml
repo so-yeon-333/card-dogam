@@ -82,6 +82,13 @@
                     android:text="@string/chip_all" />
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFavorites"
+                    style="@style/Widget.CardDogam.FilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chip_favorites" />
+
+                <com.google.android.material.chip.Chip
                     android:id="@+id/chipPokemon"
                     style="@style/Widget.CardDogam.FilterChip"
                     android:layout_width="wrap_content"

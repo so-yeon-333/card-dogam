@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Favourites (Game grid) -->
-    <string name="game_card_hint">Tap a card to open it. Long-press to add or remove a favourite.</string>
-    <string name="favorite_badge_description">Favourite</string>
-    <string name="favorite_added">Added to favourites</string>
-    <string name="favorite_removed">Removed from favourites</string>
-    <string name="favorite_failed">Could not change favourite. Please try again.</string>
+    <!-- Favorites (Game grid) -->
+    <string name="game_card_hint">Tap a card to open it. Long-press to add or remove a favorite.</string>
+    <string name="favorite_badge_description">Favorite</string>
+    <string name="favorite_added">Added to favorites</string>
+    <string name="favorite_removed">Removed from favorites</string>
+    <string name="favorite_failed">Could not change favorite. Please try again.</string>
+    <string name="chip_favorites">Favorites</string>
+    <string name="favorites_empty">No favorites yet. Long-press a card to add one.</string>
 
-    <!-- Favourite cards widget -->
-    <string name="widget_description">Shows up to 4 favourite cards</string>
-    <string name="widget_no_favorites">No favourites yet. Long-press a card in Card Dogam to add one.</string>
-    <string name="widget_signed_out">Open Card Dogam to see your favourites.</string>
+    <!-- Favorite cards widget -->
+    <string name="widget_description">Shows up to 4 favorite cards</string>
+    <string name="widget_no_favorites">No favorites yet. Long-press a card in Card Dogam to add one.</string>
+    <string name="widget_signed_out">Open Card Dogam to see your favorites.</string>
 </resources>
