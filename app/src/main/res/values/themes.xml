@@ -5,7 +5,13 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.CardDogam" parent="Base.Theme.CardDogam" />
+    <style name="Theme.CardDogam" parent="Base.Theme.CardDogam">
+        <item name="colorPrimary">@color/forest_green</item>
+        <item name="colorSecondary">@color/citrus_yellow</item>
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOutline">@color/outline_color</item>
+    </style>
 
     <style name="Widget.CardDogam.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="titleTextColor">@color/white</item>
@@ -18,5 +24,92 @@
     <style name="Widget.CardDogam.RadioButton" parent="Widget.Material3.CompoundButton.RadioButton">
         <item name="colorSecondary">@color/forest_green</item>
         <item name="colorControlActivated">@color/forest_green</item>
+    </style>
+
+    <style name="Widget.CardDogam.PrimaryButton" parent="Widget.Material3.Button">
+        <item name="android:fontFamily">@font/hanken_grotesk</item>
+        <item name="backgroundTint">@color/forest_green</item>
+        <item name="cornerRadius">@dimen/card_corner_radius</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Widget.CardDogam.SecondaryButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/hanken_grotesk</item>
+        <item name="cornerRadius">@dimen/card_corner_radius</item>
+        <item name="strokeColor">@color/forest_green</item>
+        <item name="android:textColor">@color/forest_green</item>
+    </style>
+
+    <style name="Widget.CardDogam.TextButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:fontFamily">@font/hanken_grotesk</item>
+        <item name="android:textColor">@color/forest_green</item>
+    </style>
+
+    <style name="Widget.CardDogam.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusBottomEnd">@dimen/card_corner_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/card_corner_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/card_corner_radius</item>
+        <item name="boxCornerRadiusTopStart">@dimen/card_corner_radius</item>
+        <item name="boxStrokeColor">@color/forest_green</item>
+        <item name="endIconTint">@color/forest_green</item>
+        <item name="hintTextColor">@color/forest_green</item>
+    </style>
+
+    <style name="Widget.CardDogam.SurfaceCard" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="cardCornerRadius">@dimen/card_corner_radius</item>
+        <item name="strokeColor">@color/outline_color</item>
+        <item name="strokeWidth">@dimen/stroke_width_1</item>
+    </style>
+
+    <style name="Widget.CardDogam.FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:fontFamily">@font/manrope</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/hanken_grotesk</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/hanken_grotesk</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.BodyLarge.Secondary">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.BodyMedium.Secondary">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.BodySmall.Secondary">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.CardDogam.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/text_secondary</item>
     </style>
 </resources>

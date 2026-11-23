@@ -333,6 +333,7 @@ class AddCardActivity : AppCompatActivity() {
                         }
                         showProcessedImage(newProcessedUri)
                     } catch (e: Exception) {
+                        if (e is CancellationException) throw e
                         Log.e(TAG, "Failed to save adjusted crop", e)
                         showToast(R.string.image_processing_failed)
                     } finally {

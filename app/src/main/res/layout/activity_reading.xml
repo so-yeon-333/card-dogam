@@ -5,6 +5,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
+    tools:ignore="Overdraw"
     tools:context=".ReadingActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -13,8 +15,10 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.CardDogam.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:background="@color/forest_green"
             app:title="@string/reading_card_title" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -23,13 +27,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:padding="16dp">
+        android:padding="@dimen/space_16">
 
         <ImageView
             android:id="@+id/imageViewCard"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="@dimen/space_16"
+            android:background="@color/white"
             android:contentDescription="@string/card_image_preview"
             app:layout_constraintBottom_toTopOf="@id/progressBar"
             app:layout_constraintEnd_toEndOf="parent"
@@ -43,6 +48,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:indeterminate="true"
+            android:indeterminateTint="@color/forest_green"
             android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/txtStatus"
             app:layout_constraintEnd_toEndOf="parent"
@@ -52,9 +58,10 @@
             android:id="@+id/txtStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_16"
             android:text="@string/preparing_to_read"
             android:textAlignment="center"
+            android:textAppearance="@style/TextAppearance.CardDogam.Title"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/progressBar" />
@@ -63,7 +70,7 @@
             android:id="@+id/scrollOcrResult"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/space_16"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -79,14 +86,17 @@
                     android:id="@+id/txtOcrResult"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:background="@color/white"
+                    android:padding="@dimen/space_16"
+                    android:textAppearance="@style/TextAppearance.CardDogam.BodyLarge"
                     tools:text="Korean text\n→ English translation" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRetryGemini"
+                    style="@style/Widget.CardDogam.PrimaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="@dimen/space_16"
                     android:text="@string/button_retry_gemini" />
 
             </LinearLayout>

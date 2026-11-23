@@ -5,6 +5,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
+    tools:ignore="Overdraw"
     tools:context=".ReviewActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -13,8 +15,10 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.CardDogam.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:background="@color/forest_green"
             app:title="@string/review_card_title" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -28,14 +32,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/space_16">
 
             <ImageView
                 android:id="@+id/imageViewCard"
                 android:layout_width="match_parent"
-                android:layout_height="240dp"
-                android:layout_marginBottom="16dp"
+                android:layout_height="@dimen/review_image_height"
+                android:layout_marginBottom="@dimen/space_16"
                 android:adjustViewBounds="true"
+                android:background="@color/white"
                 android:scaleType="fitCenter"
                 android:contentDescription="@string/card_image_preview"
                 tools:src="@tools:sample/avatars" />
@@ -44,44 +49,45 @@
                 android:id="@+id/txtName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:textAppearance="?attr/textAppearanceHeadline6"
+                android:layout_marginBottom="@dimen/space_8"
+                android:textAppearance="@style/TextAppearance.CardDogam.Headline"
                 tools:text="Pikachu ex" />
 
             <TextView
                 android:id="@+id/txtDexInfo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="@dimen/space_4"
                 android:visibility="gone"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary"
                 tools:text="No. 25 · Official name: 피카츄\nCard reading says &#34;Pikachu&#34; — please check the name." />
 
             <TextView
                 android:id="@+id/txtCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="@dimen/space_4"
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium"
                 tools:text="Category: Pokemon" />
 
             <TextView
                 android:id="@+id/txtEditHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="@dimen/space_8"
                 android:text="@string/review_tap_to_edit_hint"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary" />
 
             <LinearLayout
                 android:id="@+id/fieldContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="@dimen/space_16" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
+                style="@style/Widget.CardDogam.PrimaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/btn_save" />

@@ -10,8 +10,7 @@
         android:id="@+id/txtLabel"
         android:layout_width="@dimen/card_detail_label_width"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceLabelLarge"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textAppearance="@style/TextAppearance.CardDogam.LabelLarge"
         tools:text="Weakness" />
 
     <TextView
@@ -19,8 +18,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSurface"
+        android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium"
         tools:text="Fighting ×2" />
 
 </LinearLayout>

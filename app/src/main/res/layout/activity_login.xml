@@ -5,6 +5,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
+    tools:ignore="Overdraw"
     tools:context=".LoginActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -13,8 +15,10 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.CardDogam.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:background="@color/forest_green"
             app:title="@string/login_title" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -36,6 +40,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_16"
                 android:indeterminate="true"
+                app:indicatorColor="@color/forest_green"
+                app:trackColor="@color/surface_variant"
                 android:visibility="gone" />
 
             <TextView
@@ -43,7 +49,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_16"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium"
                 android:textColor="?attr/colorError"
                 android:visibility="gone"
                 tools:text="Error message" />
@@ -55,8 +61,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_16"
                 android:text="@string/guest_account_note"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary"
                 android:visibility="gone" />
 
             <!-- Auth Form Container -->
@@ -68,7 +73,7 @@
                 android:visibility="gone">
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CardDogam.TextInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_12"
@@ -78,13 +83,15 @@
                         android:id="@+id/editEmail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/manrope"
                         android:inputType="textEmailAddress"
-                        android:maxLines="1" />
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.CardDogam.TextInput"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_16"
@@ -95,13 +102,16 @@
                         android:id="@+id/editPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/manrope"
                         android:inputType="textPassword"
-                        android:maxLines="1" />
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSignIn"
+                    style="@style/Widget.CardDogam.PrimaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_8"
@@ -109,7 +119,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCreateAccount"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.CardDogam.SecondaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_8"
@@ -117,7 +127,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGoogle"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.CardDogam.SecondaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_16"
@@ -125,7 +135,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnContinueAsGuest"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.CardDogam.TextButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/btn_continue_as_guest" />
@@ -145,11 +155,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_16"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textAppearance="@style/TextAppearance.CardDogam.BodyLarge"
                     tools:text="Signed in as test@example.com" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSignOut"
+                    style="@style/Widget.CardDogam.PrimaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_8"
@@ -157,7 +168,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBackToHome"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.CardDogam.TextButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/btn_back_to_home" />

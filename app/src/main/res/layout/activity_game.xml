@@ -5,13 +5,17 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
     android:orientation="vertical"
+    tools:ignore="Overdraw"
     tools:context=".GameActivity">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CardDogam.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:background="@color/forest_green"
         app:navigationIcon="?attr/homeAsUpIndicator"
         app:title="@string/collection_pokemon_title" />
 
@@ -19,15 +23,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="8dp">
+        android:paddingHorizontal="@dimen/space_16"
+        android:paddingTop="@dimen/space_8">
 
         <TextView
             android:id="@+id/tvCardCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textAppearance="@style/TextAppearance.CardDogam.Title"
             tools:text="0 cards" />
 
         <TextView
@@ -36,13 +39,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_4"
             android:text="@string/game_card_hint"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:textAppearance="@style/TextAppearance.CardDogam.BodySmall.Secondary" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/space_8"
             android:scrollbars="none">
 
             <com.google.android.material.chip.ChipGroup
@@ -55,7 +57,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipAll"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.CardDogam.FilterChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -63,21 +65,21 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipPokemon"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.CardDogam.FilterChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/chip_pokemon" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipTrainer"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.CardDogam.FilterChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/chip_trainer" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipNoCategory"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.CardDogam.FilterChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/chip_no_category" />
@@ -92,7 +94,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:padding="8dp">
+        android:padding="@dimen/space_8">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvCards"
@@ -108,7 +110,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="@string/empty_card_list"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textAppearance="@style/TextAppearance.CardDogam.BodyLarge.Secondary"
             android:visibility="gone" />
 
         <ProgressBar
@@ -116,16 +118,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:indeterminateTint="@color/forest_green"
             android:visibility="gone" />
 
     </FrameLayout>
-
-    <Button
-        android:id="@+id/btnAddDummyCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:text="@string/btn_add_dummy_card"
-        android:visibility="gone" />
 
 </LinearLayout>

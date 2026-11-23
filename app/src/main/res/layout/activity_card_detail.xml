@@ -5,13 +5,17 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
     android:orientation="vertical"
+    tools:ignore="Overdraw"
     tools:context=".CardDetailActivity">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CardDogam.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:background="@color/forest_green"
         app:navigationIcon="?attr/homeAsUpIndicator"
         app:title="@string/card_detail_title" />
 
@@ -25,6 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:indeterminateTint="@color/forest_green"
             android:visibility="gone" />
 
         <LinearLayout
@@ -42,12 +47,11 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:text="@string/card_detail_load_failed"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyLarge.Secondary" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRetry"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.CardDogam.SecondaryButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_12"
@@ -70,6 +74,7 @@
                     android:id="@+id/imageCard"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/card_detail_image_height"
+                    android:background="@color/white"
                     android:contentDescription="@string/card_detail_image_description"
                     android:scaleType="fitCenter" />
 
@@ -78,8 +83,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_16"
-                    android:textAppearance="?attr/textAppearanceHeadlineMedium"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textAppearance="@style/TextAppearance.CardDogam.Headline"
                     tools:text="Pikachu ex" />
 
                 <TextView
@@ -87,13 +91,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textAppearance="@style/TextAppearance.CardDogam.BodyLarge.Secondary"
                     tools:text="피카츄 ex" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEdit"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.CardDogam.SecondaryButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_12"
@@ -109,7 +112,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnDelete"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.CardDogam.SecondaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_24"
