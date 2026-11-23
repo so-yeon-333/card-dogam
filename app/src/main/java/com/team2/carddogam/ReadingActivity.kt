@@ -1,7 +1,5 @@
 package com.team2.carddogam
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -14,11 +12,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.team2.carddogam.databinding.ActivityReadingBinding
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class ReadingActivity : AppCompatActivity() {
 
@@ -73,9 +68,6 @@ class ReadingActivity : AppCompatActivity() {
 
         binding.btnRetryGemini.setOnClickListener {
             viewModel.retry(applicationContext)
-        }
-        binding.btnSelectRegion.setOnClickListener {
-            showDragBoxDialog(imageUri, category)
         }
 
         // Start reading via ViewModel if not already started
@@ -133,91 +125,6 @@ class ReadingActivity : AppCompatActivity() {
                         }
                     }
                 }
-            }
-        }
-    }
-
-    private fun showDragBoxDialog(imageUri: Uri, category: String) {
-        val cropView = DragBoxCropView(this).apply {
-            layoutParams = android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                800
-            )
-        }
-
-        lifecycleScope.launch {
-            val bitmap = withContext(Dispatchers.IO) {
-                contentResolver.openInputStream(imageUri)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)
-                }
-            }
-            if (bitmap != null) {
-                cropView.setImageBitmap(bitmap)
-            }
-        }
-
-        val container = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 32)
-            addView(cropView)
-        }
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_select_region_title)
-            .setView(container)
-            .setPositiveButton(R.string.btn_run_ocr_crop) { _, _ ->
-                val cropped = cropView.getCroppedBitmap()
-                if (cropped == null) {
-                    Toast.makeText(this, R.string.error_select_valid_region, Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                runManualOcr(cropped, imageUri, category)
-            }
-            .setNegativeButton(R.string.btn_cancel, null)
-            .show()
-    }
-
-    private fun runManualOcr(croppedBitmap: Bitmap, imageUri: Uri, category: String) {
-        binding.progressBar.visibility = View.VISIBLE
-        binding.txtStatus.text = getString(R.string.status_running_manual_ocr)
-
-        lifecycleScope.launch {
-            try {
-                val blocks = withContext(Dispatchers.IO) {
-                    OcrFallback.readKoreanBlocks(croppedBitmap)
-                }
-                val translated = withContext(Dispatchers.IO) {
-                    OcrFallback.translateBlocks(blocks)
-                }
-
-                if (!croppedBitmap.isRecycled) {
-                    croppedBitmap.recycle()
-                }
-
-                val recognizedText = translated.joinToString("\n") { block ->
-                    if (block.textEn != null) "${block.textKo} (${block.textEn})" else block.textKo
-                }
-
-                val rawJson = """
-                    {
-                        "cardKind": "Pokemon",
-                        "nameKo": "$recognizedText",
-                        "notes": "Manual Drag-box OCR:\n$recognizedText"
-                    }
-                """.trimIndent()
-
-                val reviewIntent = ReviewContract.createIntent(
-                    this@ReadingActivity,
-                    imageUri,
-                    category,
-                    rawJson
-                )
-                startActivity(reviewIntent)
-                finish()
-            } catch (error: Exception) {
-                Log.e(TAG, "Manual OCR failed", error)
-                Toast.makeText(this@ReadingActivity, getString(R.string.error_manual_ocr_failed, error.message ?: ""), Toast.LENGTH_SHORT).show()
-                binding.progressBar.visibility = View.GONE
             }
         }
     }
