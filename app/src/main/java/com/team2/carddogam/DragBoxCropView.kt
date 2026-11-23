@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -34,50 +35,49 @@ class DragBoxCropView @JvmOverloads constructor(
 
     private val touchRadius = 60f * resources.displayMetrics.density
 
-    private val boxPaint = Paint().apply {
-        color = 0xFF245C48.toInt() // Forest Green
-        style = Paint.Style.STROKE
-        strokeWidth = 4f
-        isAntiAlias = true
-    }
+    private val boxPaint = Paint()
+    private val fillPaint = Paint()
+    private val handlePaint = Paint()
+    private val handleBorderPaint = Paint()
+    private val magnifierPaint = Paint()
+    private val magnifierBorderPaint = Paint()
+    private val crosshairPaint = Paint()
 
-    private val fillPaint = Paint().apply {
-        color = 0x33245C48.toInt()
-        style = Paint.Style.FILL
-        isAntiAlias = true
-    }
+    init {
+        val forestGreen = context.getColor(R.color.forest_green)
+        val white = context.getColor(R.color.white)
 
-    private val handlePaint = Paint().apply {
-        color = 0xFF245C48.toInt()
-        style = Paint.Style.FILL
-        isAntiAlias = true
-    }
+        boxPaint.color = forestGreen
+        boxPaint.style = Paint.Style.STROKE
+        boxPaint.strokeWidth = 4f // Original pixel unit
+        boxPaint.isAntiAlias = true
 
-    private val handleBorderPaint = Paint().apply {
-        color = 0xFFFFFFFF.toInt()
-        style = Paint.Style.STROKE
-        strokeWidth = 3f
-        isAntiAlias = true
-    }
+        fillPaint.color = ColorUtils.setAlphaComponent(forestGreen, 51)
+        fillPaint.style = Paint.Style.FILL
+        fillPaint.isAntiAlias = true
 
-    private val magnifierPaint = Paint().apply {
-        color = 0xFFFFFFFF.toInt()
-        style = Paint.Style.FILL
-        isAntiAlias = true
-    }
+        handlePaint.color = forestGreen
+        handlePaint.style = Paint.Style.FILL
+        handlePaint.isAntiAlias = true
 
-    private val magnifierBorderPaint = Paint().apply {
-        color = 0xFF245C48.toInt()
-        style = Paint.Style.STROKE
-        strokeWidth = 4f
-        isAntiAlias = true
-    }
+        handleBorderPaint.color = white
+        handleBorderPaint.style = Paint.Style.STROKE
+        handleBorderPaint.strokeWidth = 3f // Original pixel unit
+        handleBorderPaint.isAntiAlias = true
 
-    private val crosshairPaint = Paint().apply {
-        color = 0xFFFF0000.toInt()
-        style = Paint.Style.STROKE
-        strokeWidth = 2f
-        isAntiAlias = true
+        magnifierPaint.color = white
+        magnifierPaint.style = Paint.Style.FILL
+        magnifierPaint.isAntiAlias = true
+
+        magnifierBorderPaint.color = forestGreen
+        magnifierBorderPaint.style = Paint.Style.STROKE
+        magnifierBorderPaint.strokeWidth = 4f // Original pixel unit
+        magnifierBorderPaint.isAntiAlias = true
+
+        crosshairPaint.color = android.graphics.Color.RED
+        crosshairPaint.style = Paint.Style.STROKE
+        crosshairPaint.strokeWidth = 2f // Original pixel unit
+        crosshairPaint.isAntiAlias = true
     }
 
     private val destRect = RectF()

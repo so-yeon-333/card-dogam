@@ -5,7 +5,13 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.CardDogam" parent="Base.Theme.CardDogam" />
+    <style name="Theme.CardDogam" parent="Base.Theme.CardDogam">
+        <item name="colorPrimary">@color/forest_green</item>
+        <item name="colorSecondary">@color/citrus_yellow</item>
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOutline">@color/outline_color</item>
+    </style>
 
     <style name="Widget.CardDogam.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="titleTextColor">@color/white</item>

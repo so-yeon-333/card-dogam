@@ -139,4 +139,5 @@
     <string name="dialog_adjust_area_title">Adjust Card Area</string>
     <string name="btn_apply_crop">Apply Crop</string>
     <string name="scan_preview_instruction">Check the card image before recognition. Adjust the area if needed.</string>
+    <string name="content_desc_collection_thumbnail">Collection thumbnail</string>
 </resources>
