@@ -9,11 +9,12 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
+        style="@style/Widget.CardDogam.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/forest_green"
         app:navigationIcon="@android:drawable/ic_menu_close_clear_cancel"
-        app:navigationIconTint="@color/white" />
+        app:title="@string/add_card_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -30,6 +31,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/hanken_grotesk"
                 android:text="@string/add_card_header"
                 android:textAppearance="?attr/textAppearanceHeadlineMedium"
                 android:textColor="@color/text_primary"
@@ -38,6 +40,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/manrope"
                 android:layout_marginTop="4dp"
                 android:text="@string/add_card_subtitle"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -63,11 +66,12 @@
 
                     <RadioButton
                         android:id="@+id/radioPokemon"
+                        style="@style/Widget.CardDogam.RadioButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
-                        android:buttonTint="@color/forest_green"
                         android:checked="true"
+                        android:fontFamily="@font/manrope"
                         android:padding="@dimen/space_16"
                         android:text="@string/category_pokemon_desc"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -87,10 +91,11 @@
 
                     <RadioButton
                         android:id="@+id/radioTrainer"
+                        style="@style/Widget.CardDogam.RadioButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
-                        android:buttonTint="@color/forest_green"
+                        android:fontFamily="@font/manrope"
                         android:padding="@dimen/space_16"
                         android:text="@string/category_trainer_desc"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -111,10 +116,11 @@
 
                     <RadioButton
                         android:id="@+id/radioNew"
+                        style="@style/Widget.CardDogam.RadioButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
-                        android:buttonTint="@color/forest_green"
+                        android:fontFamily="@font/manrope"
                         android:padding="@dimen/space_16"
                         android:text="@string/category_new_desc"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -134,10 +140,11 @@
 
                     <RadioButton
                         android:id="@+id/radioNoCat"
+                        style="@style/Widget.CardDogam.RadioButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
-                        android:buttonTint="@color/forest_green"
+                        android:fontFamily="@font/manrope"
                         android:padding="@dimen/space_16"
                         android:text="@string/category_nocat_desc"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -149,6 +156,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/manrope"
                 android:layout_marginTop="@dimen/space_12"
                 android:background="@color/pale_green_container"
                 android:padding="@dimen/space_12"
@@ -162,6 +170,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_24"
                 android:backgroundTint="@color/forest_green"
+                android:fontFamily="@font/hanken_grotesk"
                 android:text="@string/scan_card"
                 android:textColor="@color/white"
                 app:icon="@android:drawable/ic_menu_camera"
@@ -173,6 +182,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_8"
+                android:fontFamily="@font/hanken_grotesk"
                 android:text="@string/choose_from_gallery"
                 android:textColor="@color/forest_green"
                 app:icon="@android:drawable/ic_menu_gallery"
@@ -181,12 +191,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinue"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_16"
-                android:backgroundTint="@color/forest_green"
+                android:layout_marginTop="@dimen/space_12"
+                android:fontFamily="@font/hanken_grotesk"
                 android:text="@string/btn_continue"
-                android:textColor="@color/white" />
+                android:textColor="@color/forest_green"
+                app:strokeColor="@color/forest_green" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
@@ -210,14 +222,13 @@
                 android:id="@+id/txtProcessedUri"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/manrope"
                 android:layout_marginTop="@dimen/space_8"
                 android:gravity="center"
                 android:text="@string/no_processed_image"
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="@color/text_secondary"
                 android:textIsSelectable="true" />
-
-
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
