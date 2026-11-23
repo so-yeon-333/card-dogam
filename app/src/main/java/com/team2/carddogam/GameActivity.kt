@@ -112,6 +112,7 @@ class GameActivity : AppCompatActivity() {
 
     private fun filterCards() {
         val filtered = when (binding.chipGroupCategory.checkedChipId) {
+            R.id.chipFavorites -> allCards.filter { it.favorite }
             R.id.chipPokemon -> allCards.filter { it.category == "Pokemon" || it.cardKind == "Pokemon" }
             R.id.chipTrainer -> allCards.filter { it.category == "Trainer" }
             R.id.chipNoCategory -> allCards.filter {
@@ -131,7 +132,13 @@ class GameActivity : AppCompatActivity() {
         )
         binding.tvEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
         binding.tvCardHint.visibility = if (shown.isEmpty()) View.GONE else View.VISIBLE
-        binding.tvEmpty.text = getString(if (allCards.isEmpty()) R.string.empty_card_list else R.string.search_no_results)
+        binding.tvEmpty.text = getString(
+            when {
+                allCards.isEmpty() -> R.string.empty_card_list
+                binding.chipGroupCategory.checkedChipId == R.id.chipFavorites && query.isBlank() -> R.string.favorites_empty
+                else -> R.string.search_no_results
+            }
+        )
     }
 
     private fun toggleFavorite(card: SavedCard) {
