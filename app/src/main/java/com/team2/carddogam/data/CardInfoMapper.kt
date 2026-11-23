@@ -26,7 +26,8 @@ fun CardInfo.toFirestoreMap(): Map<String, Any?> {
         "abilities" to abilities.map { it.toFirestoreMap() },
         "attacks" to attacks.map { it.toFirestoreMap() },
         "effectEn" to effectEn,
-        "energyType" to energyType
+        "energyType" to energyType,
+        "dexNumber" to dexNumber
     )
 }
 
@@ -76,7 +77,8 @@ fun Map<String, Any?>.toCardInfo(): CardInfo {
         abilities = mapList(this["abilities"]).map { it.toAbility() },
         attacks = mapList(this["attacks"]).map { it.toAttack() },
         effectEn = this["effectEn"] as? String,
-        energyType = this["energyType"] as? String
+        energyType = this["energyType"] as? String,
+        dexNumber = (this["dexNumber"] as? Number)?.toInt()
     )
 }
 

@@ -8,5 +8,6 @@ data class SavedCard(
     val cardKind: String?,
     val imagePath: String,
     val createdAt: Long,
-    val favorite: Boolean = false
+    val favorite: Boolean = false,
+    val dexNumber: Int? = null
 )

@@ -204,6 +204,7 @@ class ReviewActivity : AppCompatActivity() {
             val nameEn = info.nameEn
             lifecycleScope.launch {
                 val entry = PokemonNameDictionary.lookup(nameEn)
+                viewModel.setDexNumber(entry?.dexNumber)
                 if (entry != null) {
                     val line1 = getString(R.string.dex_info_format, entry.dexNumber, entry.nameKo)
                     val cardNameKo = info.nameKo
@@ -222,6 +223,8 @@ class ReviewActivity : AppCompatActivity() {
                     binding.txtDexInfo.visibility = View.VISIBLE
                 }
             }
+        } else {
+            viewModel.setDexNumber(null)
         }
     }
 
