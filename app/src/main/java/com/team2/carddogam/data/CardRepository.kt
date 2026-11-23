@@ -86,6 +86,7 @@ class CardRepository(context: Context) {
             val cardKind = doc.getString("cardKind")
             val createdAt = doc.getLong("createdAt") ?: 0L
             val favorite = doc.getBoolean("favorite") ?: false
+            val dexNumber = doc.getLong("dexNumber")?.toInt()
 
             SavedCard(
                 id = id,
@@ -95,7 +96,8 @@ class CardRepository(context: Context) {
                 cardKind = cardKind,
                 imagePath = imagePath,
                 createdAt = createdAt,
-                favorite = favorite
+                favorite = favorite,
+                dexNumber = dexNumber
             )
         }
 

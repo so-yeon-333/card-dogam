@@ -55,6 +55,11 @@ class ReviewViewModel : ViewModel() {
         }
     }
 
+    fun setDexNumber(dexNumber: Int?) {
+        val current = cardInfo ?: return
+        cardInfo = current.copy(dexNumber = dexNumber)
+    }
+
     fun applyEdit(key: String, newText: String) {
         val current = cardInfo ?: return
         cardInfo = CardInfoEditor.apply(current, key, newText)

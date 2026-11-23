@@ -22,7 +22,8 @@ data class CardInfo(
     val attacks: List<Attack>,
     // Trainer / Energy only
     val effectEn: String?,
-    val energyType: String?
+    val energyType: String?,
+    val dexNumber: Int? = null   // Pokédex number from PokéAPI, filled on Review
 )
 
 data class Attack(

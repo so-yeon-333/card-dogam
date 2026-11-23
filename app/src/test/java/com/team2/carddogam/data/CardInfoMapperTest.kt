@@ -40,7 +40,8 @@ class CardInfoMapperTest {
             )
         ),
         effectEn = null,
-        energyType = null
+        energyType = null,
+        dexNumber = 25
     )
 
     @Test
@@ -72,6 +73,7 @@ class CardInfoMapperTest {
 
         assertNull(result.nameEn)
         assertNull(result.hp)
+        assertNull(result.dexNumber)
         assertFalse(result.aceSpec)
         assertTrue(result.special.isEmpty())
         assertTrue(result.attacks.isEmpty())

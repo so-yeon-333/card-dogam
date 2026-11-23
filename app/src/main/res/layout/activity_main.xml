@@ -58,10 +58,12 @@
                 app:startIconTint="@color/text_secondary">
 
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editSearch"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:fontFamily="@font/manrope"
                     android:hint="@string/search_collections_hint"
+                    android:imeOptions="actionSearch"
                     android:inputType="text"
                     android:paddingTop="8dp"
                     android:paddingBottom="8dp"

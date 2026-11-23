@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.team2.carddogam.data.CardRepository
@@ -52,6 +53,15 @@ class GameActivity : AppCompatActivity() {
         setupToolbar()
         setupRecyclerView()
         setupCategoryChips()
+
+        if (savedInstanceState == null) {
+            intent.getStringExtra(GameContract.EXTRA_QUERY)?.let { query ->
+                binding.editGameSearch.setText(query)
+            }
+        }
+        binding.editGameSearch.doAfterTextChanged {
+            filterCards()
+        }
     }
 
     override fun onResume() {
@@ -110,14 +120,18 @@ class GameActivity : AppCompatActivity() {
             else -> allCards
         }
 
-        cardAdapter.submitList(filtered)
+        val query = binding.editGameSearch.text?.toString().orEmpty()
+        val shown = filtered.filter { CardSearch.matches(it, query) }
+
+        cardAdapter.submitList(shown)
         binding.tvCardCount.text = resources.getQuantityString(
             R.plurals.card_count,
-            filtered.size,
-            filtered.size
+            shown.size,
+            shown.size
         )
-        binding.tvEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
-        binding.tvCardHint.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvCardHint.visibility = if (shown.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvEmpty.text = getString(if (allCards.isEmpty()) R.string.empty_card_list else R.string.search_no_results)
     }
 
     private fun toggleFavorite(card: SavedCard) {

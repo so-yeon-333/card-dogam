@@ -41,6 +41,14 @@ class MainActivity : AppCompatActivity() {
         binding.cardPokemonCollection.setOnClickListener {
             startActivity(GameContract.createIntent(this, "pokemon"))
         }
+        binding.editSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                startActivity(GameContract.createIntent(this, "pokemon", binding.editSearch.text?.toString()?.trim()))
+                true
+            } else {
+                false
+            }
+        }
     }
 
     override fun onResume() {
