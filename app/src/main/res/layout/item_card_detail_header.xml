@@ -6,6 +6,6 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/space_16"
     android:layout_marginBottom="@dimen/space_4"
-    android:textAppearance="?attr/textAppearanceTitleMedium"
-    android:textColor="?attr/colorPrimary"
+    android:textAppearance="@style/TextAppearance.CardDogam.Title"
+    android:textColor="@color/forest_green"
     tools:text="Thunderbolt · 120" />

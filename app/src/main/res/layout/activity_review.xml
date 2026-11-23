@@ -5,6 +5,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_background"
+    tools:ignore="Overdraw"
     tools:context=".ReviewActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -13,8 +15,10 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.CardDogam.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:background="@color/forest_green"
             app:title="@string/review_card_title" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -36,6 +40,7 @@
                 android:layout_height="@dimen/review_image_height"
                 android:layout_marginBottom="@dimen/space_16"
                 android:adjustViewBounds="true"
+                android:background="@color/white"
                 android:scaleType="fitCenter"
                 android:contentDescription="@string/card_image_preview"
                 tools:src="@tools:sample/avatars" />
@@ -45,7 +50,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_8"
-                android:textAppearance="?attr/textAppearanceHeadline6"
+                android:textAppearance="@style/TextAppearance.CardDogam.Headline"
                 tools:text="Pikachu ex" />
 
             <TextView
@@ -54,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_4"
                 android:visibility="gone"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary"
                 tools:text="No. 25 · Official name: 피카츄\nCard reading says &#34;Pikachu&#34; — please check the name." />
 
             <TextView
@@ -62,6 +67,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_4"
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium"
                 tools:text="Category: Pokemon" />
 
             <TextView
@@ -70,8 +76,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/space_8"
                 android:text="@string/review_tap_to_edit_hint"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary" />
 
             <LinearLayout
                 android:id="@+id/fieldContainer"
@@ -82,6 +87,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
+                style="@style/Widget.CardDogam.PrimaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/btn_save" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Widget.Material3.CardView.Outlined"
+    style="@style/Widget.CardDogam.SurfaceCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/space_8"
@@ -23,8 +23,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textAppearance="@style/TextAppearance.CardDogam.LabelMedium" />
 
             <TextView
                 android:id="@+id/txtFieldEdited"
@@ -32,8 +31,8 @@
                 android:layout_height="wrap_content"
                 android:visibility="gone"
                 android:text="@string/review_field_edited"
-                android:textAppearance="?attr/textAppearanceLabelMedium"
-                android:textColor="?attr/colorPrimary" />
+                android:textAppearance="@style/TextAppearance.CardDogam.LabelMedium"
+                android:textColor="@color/forest_green" />
 
         </LinearLayout>
 
@@ -42,7 +41,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_4"
-            android:textAppearance="?attr/textAppearanceBodyLarge" />
+            android:textAppearance="@style/TextAppearance.CardDogam.BodyLarge" />
 
     </LinearLayout>
 
