@@ -17,7 +17,7 @@
 
 ## 2. Approved Visual Direction & Typography
 
-**Theme:** Light, restrained, clean, approachable Material 3-inspired interface with Forest Green as the dominant brand color and Citrus Yellow as a small accent. Large content surfaces remain light.
+**Theme:** Light mode is the official design standard. Restrained, clean, approachable Material 3-inspired interface with Forest Green as the dominant brand color and Citrus Yellow as a small accent. Large content surfaces remain light. (Dark mode support is out of scope for this release).
 
 ### Color tokens
 
@@ -52,8 +52,8 @@ To match the authentic Stitch brand identity, we bundle open-source OFL-licensed
 - **Cards**: Surface white background (`#FFFFFF`), outline variant border (`#C8D1CC`), 12dp corner radius (`@dimen/card_corner_radius`).
 - **Selection States**: Selected category cards in Add Card feature a distinct pale green container background (`#D7ECE3`) and 2dp Forest Green border (`#245C48`), accompanied by matching Forest Green radio button selection styling.
 
-## 5. Screen Scope & Scope Restrictions
+## 5. Screen Scope & Future Application
 
-- **Home & Add Card**: Fully styled according to Stitch references and Forest Green & Citrus direction.
-- **Reading, Review, Game, Database**: Maintained without modification (teammate-owned code).
+- **Approved Baseline**: Home and Add Card screens currently implement the approved visual system.
+- **Future Application**: The same design system tokens, typography, and component styling will be systematically applied to Reading, Review, Game, and Database screens in subsequent integration steps without altering underlying functionality or feature scope.
 - **Edge-to-Edge & WindowInsets**: Consistent handling via `ViewCompat.setOnApplyWindowInsetsListener` across Activities.

@@ -31,6 +31,18 @@ Home → Add card (category, scan or gallery) → Reading (Gemini reads the phot
 - minSdk 26: version checks for newer APIs (e.g. `getParcelableExtra`).
 - Design: follow `DESIGN.md` (tokens, spacing, edge-to-edge insets on every screen).
 
+## Design System & Integration Rules (Step 1/5)
+
+- Use `DESIGN.md` as the official design standard for the app (light mode is the official design standard; dark mode support is out of scope for now).
+- Protect the currently implemented Home and Add Card colors, typography, spacing, layout, and component styling as approved baseline screens.
+- Apply the same design system to Reading, Review, Game, Database, etc., in future steps.
+- Design system application and screen redesign are separate tasks.
+- Changing hardcoded values to resources or theme attributes must not alter actual screen appearance and behavior.
+- User-facing text must go to `strings.xml`, common spacing to `dimens.xml`, and theme-dependent colors to appropriate theme attributes.
+- Do not mechanically replace layout special values like `0dp` or logical constants needed for calculation.
+- Perform diff, build, test, and required screen comparisons before/after edits.
+- Teammate-owned files can be included in integration cleanup scope where necessary, while preserving ownership boundaries and collaboration rules.
+
 ## Owners — do not edit another member's files unless the user says so
 
 - Seoha: `AddCardActivity`, `ImageProcessor`, `ImageSizeCalculator`, `ReadingContract`, `MainActivity` (Home), `ScanCardTileService`, `DESIGN.md`
