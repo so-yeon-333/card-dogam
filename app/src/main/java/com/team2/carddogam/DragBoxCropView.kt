@@ -237,6 +237,8 @@ class DragBoxCropView @JvmOverloads constructor(
             canvas.drawBitmap(bmp, polyMatrix, paint)
             outputBmp
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            android.util.Log.e(TAG, "Failed to create cropped bitmap", e)
             null
         }
     }
@@ -440,5 +442,9 @@ class DragBoxCropView @JvmOverloads constructor(
     override fun performClick(): Boolean {
         super.performClick()
         return true
+    }
+
+    companion object {
+        private const val TAG = "DragBoxCropView"
     }
 }

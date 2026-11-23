@@ -120,12 +120,4 @@
 
     </FrameLayout>
 
-    <Button
-        android:id="@+id/btnAddDummyCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_16"
-        android:text="@string/btn_add_dummy_card"
-        android:visibility="gone" />
-
 </LinearLayout>

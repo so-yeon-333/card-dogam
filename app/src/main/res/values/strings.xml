@@ -80,7 +80,6 @@
     <string name="field_energy_type">Energy type</string>
     <string name="field_notes">Notes</string>
 
-    <string name="btn_add_dummy_card">Add dummy card</string>
     <plurals name="card_count">
         <item quantity="one">%1$d card</item>
         <item quantity="other">%1$d cards</item>
