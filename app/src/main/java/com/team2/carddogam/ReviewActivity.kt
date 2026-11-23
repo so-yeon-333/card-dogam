@@ -161,7 +161,7 @@ class ReviewActivity : AppCompatActivity() {
 
         updateDexInfo(info)
 
-        binding.txtCategory.text = getString(R.string.label_category, cat)
+        binding.txtCategory.text = getString(R.string.label_category, categoryLabel(cat))
 
         renderFields(info)
 
@@ -188,6 +188,14 @@ class ReviewActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun categoryLabel(category: String): String = getString(
+        when (category) {
+            "Pokemon" -> R.string.chip_pokemon
+            "Trainer" -> R.string.chip_trainer
+            else -> R.string.chip_no_category
+        }
+    )
 
     private fun updateDexInfo(info: CardInfo) {
         binding.txtDexInfo.visibility = View.GONE
