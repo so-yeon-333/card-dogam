@@ -2,7 +2,6 @@ package com.team2.carddogam
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -16,7 +15,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -31,10 +29,7 @@ class AddCardActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAddCardBinding
     private var isProcessing = false
     private var isScannerLaunching = false
-    private var originalImageUri: Uri? = null
     private var processedImageUri: Uri? = null
-    private var lastAdjustedPoints: FloatArray? = null
-    private var isCropApplied = false
     private var hasNavigated = false
     private val categoryRadios by lazy { listOf(binding.radioPokemon, binding.radioTrainer, binding.radioNew, binding.radioNoCat) }
 
@@ -134,24 +129,8 @@ class AddCardActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnAdjustRegion.setOnClickListener {
-            showAdjustRegionDialog()
-        }
-
-        binding.btnResetCrop.setOnClickListener {
-            val orig = originalImageUri
-            if (orig != null) {
-                lastAdjustedPoints = null
-                isCropApplied = false
-                handleImageSource(orig)
-            }
-        }
-
         binding.btnRetake.setOnClickListener {
-            originalImageUri = null
             processedImageUri = null
-            lastAdjustedPoints = null
-            isCropApplied = false
             binding.imagePreview.setImageURI(null)
             binding.txtProcessedUri.text = getString(R.string.no_processed_image)
             updateInputControls()
@@ -279,9 +258,6 @@ class AddCardActivity : AppCompatActivity() {
     }
 
     private fun handleImageSource(sourceUri: Uri) {
-        originalImageUri = sourceUri
-        lastAdjustedPoints = null
-        isCropApplied = false
         lifecycleScope.launch {
             setLoading(true)
             try {
@@ -301,72 +277,6 @@ class AddCardActivity : AppCompatActivity() {
         }
     }
 
-    private fun showAdjustRegionDialog() {
-        val origUri = originalImageUri ?: processedImageUri ?: return
-        val cropView = DragBoxCropView(this).apply {
-            layoutParams = android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                800
-            )
-        }
-
-        lifecycleScope.launch {
-            val bitmap = withContext(Dispatchers.IO) {
-                contentResolver.openInputStream(origUri)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)
-                }
-            }
-            if (bitmap != null) {
-                cropView.setImageBitmap(bitmap)
-                val pts = lastAdjustedPoints
-                if (pts != null) {
-                    cropView.setNormalizedPoints(pts)
-                } else {
-                    cropView.initDefaultSelection()
-                }
-            }
-        }
-
-        val container = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 32)
-            addView(cropView)
-        }
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_adjust_region_title)
-            .setView(container)
-            .setPositiveButton(R.string.btn_apply_crop) { _, _ ->
-                val cropped = cropView.getCroppedBitmap()
-                if (cropped == null) {
-                    Toast.makeText(this, R.string.error_select_valid_region, Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                lastAdjustedPoints = cropView.getNormalizedPoints()
-                isCropApplied = true
-                lifecycleScope.launch {
-                    setLoading(true)
-                    try {
-                        val newProcessedUri = withContext(Dispatchers.IO) {
-                            ImageProcessor.saveBitmapToCache(this@AddCardActivity, cropped)
-                        }
-                        showProcessedImage(newProcessedUri)
-                    } catch (e: Exception) {
-                        if (e is CancellationException) throw e
-                        Log.e(TAG, "Failed to save adjusted crop", e)
-                        showToast(R.string.image_processing_failed)
-                    } finally {
-                        setLoading(false)
-                        if (!cropped.isRecycled) {
-                            cropped.recycle()
-                        }
-                    }
-                }
-            }
-            .setNegativeButton(R.string.btn_cancel, null)
-            .show()
-    }
-
     private fun setLoading(isLoading: Boolean) {
         isProcessing = isLoading
         binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
@@ -383,13 +293,8 @@ class AddCardActivity : AppCompatActivity() {
 
         binding.btnContinue.isEnabled = inputsEnabled && hasImage
         binding.btnContinue.visibility = if (hasImage) View.VISIBLE else View.GONE
-        binding.btnAdjustRegion.isEnabled = inputsEnabled && hasImage
-        binding.btnAdjustRegion.visibility = if (hasImage) View.VISIBLE else View.GONE
-        binding.btnResetCrop.isEnabled = inputsEnabled && hasImage && isCropApplied
-        binding.btnResetCrop.visibility = if (hasImage && isCropApplied) View.VISIBLE else View.GONE
         binding.btnRetake.isEnabled = inputsEnabled && hasImage
         binding.btnRetake.visibility = if (hasImage) View.VISIBLE else View.GONE
-        binding.txtPreviewInstruction.visibility = if (hasImage) View.VISIBLE else View.GONE
     }
 
     private fun showProcessedImage(uri: Uri) {

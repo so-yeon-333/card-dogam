@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..800;1,400..800&amp;family=Manrope:wght@400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#F7F8F2;color:#1E3028;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-container": "#EAECE4", "secondary-fixed": "#D3E9DC", "outline-variant": "#C8D1C9", "on-error-container": "#93000a", "primary": "#245C48", "on-tertiary-container": "#3D2E00", "on-error": "#ffffff", "surface-variant": "#E4E8DF", "surface-container-low": "#F0F2EB", "tertiary-fixed": "#FDE68A", "surface-dim": "#DDE2D8", "on-surface-variant": "#4E6157", "on-primary-fixed": "#0B221A", "on-secondary-container": "#184435", "tertiary-fixed-dim": "#FCD34D", "on-primary-fixed-variant": "#1A4636", "background": "#F7F8F2", "secondary": "#2D6D57", "outline": "#78877E", "on-secondary-fixed-variant": "#225443", "on-primary": "#ffffff", "secondary-fixed-dim": "#A3D1BF", "error-container": "#ffdad6", "secondary-container": "#D7EFE4", "surface": "#F7F8F2", "on-tertiary": "#3D2E00", "surface-container-highest": "#DEE3D7", "error": "#ba1a1a", "on-secondary": "#ffffff", "on-tertiary-fixed-variant": "#6B5100", "on-tertiary-fixed": "#322500", "tertiary-container": "#FEF3C7", "primary-container": "#1B4737", "surface-container-high": "#E5E9DF", "primary-fixed": "#D1E7DC", "surface-bright": "#F7F8F2", "tertiary": "#F2C94C", "surface-tint": "#245C48", "inverse-surface": "#1E3028", "inverse-on-surface": "#F0F4ED", "on-primary-container": "#ffffff", "inverse-primary": "#8FC9B3", "on-background": "#1E3028", "on-surface": "#1E3028", "primary-fixed-dim": "#A5D6C1", "on-secondary-fixed": "#09241B", "surface-container-lowest": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "gutter": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "space-2xl": "2rem", "space-lg": "1rem", "gutter-sm": "0.5rem", "margin-lg": "1.5rem", "margin": "1rem", "space-xs": "0.25rem" }, fontFamily: { "label-sm": ["Hanken Grotesk"], "body-md": ["Manrope"], "headline-md": ["Hanken Grotesk"], "display-md": ["Hanken Grotesk"], "label-lg": ["Hanken Grotesk"], "code-sm": ["Manrope"], "body-sm": ["Manrope"], "display-lg": ["Hanken Grotesk"], "headline-sm": ["Hanken Grotesk"], "body-lg": ["Manrope"], "headline-lg": ["Hanken Grotesk"], "label-md": ["Hanken Grotesk"] }, fontSize: { "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.04em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "headline-md": ["20px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "display-md": ["28px", { lineHeight: "34px", letterSpacing: "-0.015em", fontWeight: "700" }], "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" }], "code-sm": ["12px", { lineHeight: "16px", fontWeight: "500" }], "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }], "display-lg": ["34px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "headline-lg": ["24px", { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(30,48,40,0.05)] pt-safe"><div class="px-gutter h-6 flex items-center justify-between text-on-surface-variant font-label-md text-label-md select-none"><span>9:41</span><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span><span class="material-symbols-outlined text-[16px]">wifi</span><span class="material-symbols-outlined text-[16px]">battery_full</span></div></div><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0 flex-1"><button aria-label="Go Back" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high transition-colors flex-shrink-0" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Card Dogam Emblem" class="h-8 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1UV3BpJAAXY7b9CeIr1XpaLf4IWVLNogx9Uia7lh3NwbKoDbemddEVe408rG4mJOKHcYDzrRjaaXx4sf8q80I0G6EqtiVE63KcZ3avIBSZmF5gzas7glz5MPPy0zVdDeoOYGCOKsobSXut6to4zrEt5_hZW_74x8YsS27e7eYQkjcNV_6FN7w10xhMdYMUKC3T1x39FlzqMKq0MnMLMAoClrDOylH-ukPvRUQoHhS0p"/><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm uppercase text-primary tracking-wider">Vault Card</span><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Card Inspection</h1></div></div><div class="flex items-center gap-space-xs flex-shrink-0"><button aria-label="Card Actions" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[22px]">bookmark</span></button><button aria-label="Share Card" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[22px]">share</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-safe">
+<!-- Subtle Top Banner Notification / Review Step Flow -->
+<section class="px-margin pt-space-md">
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center justify-between border border-outline-variant/30">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="min-w-0">
+<p class="font-label-sm text-label-sm uppercase text-primary font-bold tracking-wider">AI Recognition Complete</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">High confidence match (98.4%)</p>
+</div>
+</div>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-container-lowest text-on-surface rounded-full shadow-sm active:scale-95 transition-transform flex-shrink-0 border border-outline-variant/40" id="viewRawPhotoBtn">
+<span class="material-symbols-outlined text-[16px] text-primary">photo_camera</span>
+<span class="font-label-md text-label-md">Original Photo</span>
+</button>
+</div>
+</section>
+<!-- Interactive Card Inspector Preview -->
+<section class="px-margin pt-space-md">
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-space-md flex flex-col gap-space-md border border-outline-variant/30">
+<!-- Card Image & OCR Scan Highlights Overlay -->
+<div class="relative w-full aspect-[2.5/3.5] max-h-72 rounded-xl overflow-hidden bg-surface-container mx-auto flex items-center justify-center shadow-inner group">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A pristine Japanese holographic Pokémon card of Pikachu ex displayed inside a crystal clear acrylic collector slab, with soft studio daylight highlighting rich golden lightning accents and authentic textured foil reflections on clean archival velvet." id="previewCardImg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADlysp4_RKBXaWWLUpFXkBMpbtR_REXTCMhKbFdpYw0fNS9XcRZ5i1lzVXJV0u-zhNRnYOPaXxQ020pAyPTdViq4YHIEi50Na5tsGuZnDtDkh65qWbRYMxHbxoyr_987nD-K41JZJVRK_jRhkgNWB3omOJ29DLSSzMw_-7rhCLETQWsf554pO5mZ7yEcrZjTF_6nfNSkeYZfeXIt2BLIa_lmv_7o9D8Kf3IEtzsNo"/>
+<!-- Bounding Box Visualizer Overlay -->
+<div class="absolute inset-0 bg-on-surface/10 pointer-events-none">
+<!-- Title Box -->
+<div class="absolute top-[8%] left-[12%] right-[12%] h-[11%] rounded bg-primary/20 shadow-[0_0_0_1.5px_#245C48] flex items-center justify-between px-2">
+<span class="bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow">Name: 99%</span>
+<span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span>
+</div>
+<!-- Attack Box -->
+<div class="absolute bottom-[24%] left-[10%] right-[10%] h-[26%] rounded bg-secondary/20 shadow-[0_0_0_1.5px_#245C48] flex items-start justify-end p-1.5">
+<span class="bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow">Attack &amp; Effect</span>
+</div>
+</div>
+<!-- Mode Indicator Chip -->
+<div class="absolute bottom-space-sm left-space-sm bg-inverse-surface/85 backdrop-blur-md text-inverse-on-surface px-space-sm py-1 rounded-full flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-tertiary">document_scanner</span>
+<span class="font-label-sm text-label-sm">Active OCR Grid</span>
+</div>
+</div>
+<!-- Card Title & Metadata Bar -->
+<div class="flex items-start justify-between gap-space-md pt-space-xs">
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-space-xs mb-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Recognized Card</span>
+<span class="inline-flex items-center gap-1 bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+              Matched
+            </span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface truncate tracking-tight">Pikachu ex</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs mt-0.5">
+<span class="font-medium text-on-surface">피카츄 ex</span>
+<span>•</span>
+<span>Korean → English</span>
+</p>
+</div>
+<div class="flex flex-col items-end flex-shrink-0">
+<span class="bg-primary text-on-primary font-headline-sm text-headline-sm px-2.5 py-1 rounded-lg shadow-sm">
+            HP 200
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1">Basic Stage</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Physical Attributes Grid -->
+<section class="px-margin pt-space-md">
+<div class="grid grid-cols-3 gap-space-sm">
+<!-- Type Slot -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col border border-outline-variant/30">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Type</span>
+<div class="flex items-center gap-1.5 mt-1">
+<div class="w-5 h-5 rounded-full bg-tertiary-container text-[#604900] flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface truncate">Lightning</span>
+</div>
+</div>
+<!-- Weakness Slot -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col border border-outline-variant/30">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Weakness</span>
+<div class="flex items-center gap-1.5 mt-1">
+<div class="w-5 h-5 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">sports_martial_arts</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface">Fighting ×2</span>
+</div>
+</div>
+<!-- Retreat Slot -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col border border-outline-variant/30">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Retreat</span>
+<div class="flex items-center gap-1.5 mt-1">
+<div class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">remove_circle</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface">1 Energy</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Attacks & Effects Review Module -->
+<section class="px-margin pt-space-md">
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-space-md flex flex-col gap-space-md border border-outline-variant/30">
+<!-- Section Header with Quick Edit Action -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">swords</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Attacks &amp; Effects</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded-full">1 of 1 Attack</span>
+</div>
+<!-- Attack Card Details -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded uppercase font-bold tracking-wider">Attack 1</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Thunder Attack</span>
+</div>
+<div class="flex items-baseline gap-1 bg-surface-container-lowest px-2 py-1 rounded-lg shadow-sm border border-outline-variant/20">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">DMG</span>
+<span class="font-display-md text-display-md text-primary leading-none">30</span>
+</div>
+</div>
+<!-- Korean Source Text Extraction -->
+<div class="bg-surface-container-lowest rounded-lg p-space-sm mt-1 border border-outline-variant/20">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm uppercase font-bold text-on-surface-variant flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+              Original Korean (Raw OCR)
+            </span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Conf: 99.1%</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface select-all leading-relaxed">
+            상대의 포켓몬 1마리에게 30데미지를 준다. 동전을 던져 앞면이 나오면, 상대 포켓몬을 마비시킨다.
+          </p>
+</div>
+<!-- AI English Translation with In-Place Edit Trigger -->
+<div class="bg-surface-container-lowest rounded-lg p-space-sm border border-outline-variant/20">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm uppercase font-bold text-primary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              Translation • AI Localized
+            </span>
+<button class="flex items-center gap-1 font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors py-0.5 px-2 rounded bg-tertiary-container/80 font-semibold" id="inlineEditBtn">
+<span class="material-symbols-outlined text-[13px]">edit</span>
+<span>Edit</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed" id="translatedEffectText">
+            Does 30 damage to 1 of your opponent's Pokémon. Flip a coin. If heads, the Defending Pokémon is now Paralyzed.
+          </p>
+</div>
+</div>
+<!-- Quick Text Area Calibration Prompt -->
+<a class="w-full bg-surface-container hover:bg-surface-container-high transition-colors rounded-xl py-space-sm px-space-md flex items-center justify-between text-on-surface" href="#adjust-boxes">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] text-primary">crop_free</span>
+</div>
+<span class="font-label-md text-label-md">Missed some text? Adjust bounding boxes</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">arrow_forward_ios</span>
+</a>
+</div>
+</section>
+<!-- Collection / Vault Metadata Pill Group -->
+<section class="px-margin pt-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between border border-outline-variant/30">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center flex-shrink-0 text-primary">
+<span class="material-symbols-outlined text-[20px]">folder_special</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-bold">Target Album</span>
+<p class="font-label-lg text-label-lg text-on-surface truncate">Scarlet &amp; Violet • Main Binder</p>
+</div>
+</div>
+<button class="px-space-md py-1 bg-surface-container text-on-surface font-label-md text-label-md rounded-full hover:bg-surface-container-high transition-colors">
+        Change
+      </button>
+</div>
+</section>
+<!-- Primary Sticky Bottom Action Surface -->
+<section class="mt-space-xl px-margin pb-space-lg flex flex-col gap-space-sm">
+<!-- Save to Vault (Primary Filled) -->
+<button class="w-full h-12 bg-primary hover:bg-primary-container active:scale-[0.98] transition-all rounded-full flex items-center justify-center gap-space-xs text-on-primary shadow-md" id="saveCardBtn">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">cloud_done</span>
+<span class="font-label-lg text-label-lg">Save Card to Vault</span>
+</button>
+<!-- Scan Another (Secondary Ghost) -->
+<button class="w-full h-12 bg-surface-container-lowest hover:bg-surface-container active:scale-[0.98] transition-all rounded-full flex items-center justify-center gap-space-xs text-on-surface shadow-sm border border-outline-variant/30" id="scanAnotherBtn">
+<span class="material-symbols-outlined text-[20px]">center_focus_strong</span>
+<span class="font-label-lg text-label-lg">Scan Another Card</span>
+</button>
+</section>
+<!-- Delight Interactive Micro-modal for In-line Translation Correction -->
+<div class="hidden fixed inset-0 z-50 bg-inverse-surface/50 backdrop-blur-sm flex items-end justify-center" id="quickEditModal">
+<div class="w-full max-w-lg bg-surface-container-lowest rounded-t-3xl p-margin shadow-2xl flex flex-col gap-space-md transform transition-transform border-t border-outline-variant/20">
+<div class="w-10 h-1 bg-surface-variant rounded-full mx-auto"></div>
+<div class="flex items-center justify-between">
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Edit AI Translation</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Update the parsed English card effect</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" id="closeModalBtn">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm uppercase font-bold text-on-surface-variant" for="editEffectInput">Attack Effect</label>
+<textarea class="w-full bg-surface-container-low rounded-xl p-space-sm font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container transition-colors resize-none border border-outline-variant/30" id="editEffectInput" rows="3">Does 30 damage to 1 of your opponent's Pokémon. Flip a coin. If heads, the Defending Pokémon is now Paralyzed.</textarea>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 h-11 bg-surface-container text-on-surface rounded-full font-label-lg text-label-lg" id="cancelModalBtn">
+          Cancel
+        </button>
+<button class="flex-1 h-11 bg-primary text-on-primary rounded-full font-label-lg text-label-lg" id="confirmModalBtn">
+          Apply Update
+        </button>
+</div>
+</div>
+</div>
+<!-- Toast Notification for Collector Feedback -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-16 opacity-0 transition-all duration-300 pointer-events-none z-50 bg-inverse-surface text-inverse-on-surface px-space-lg py-space-sm rounded-full shadow-lg flex items-center gap-space-sm" id="saveToast">
+<span class="material-symbols-outlined text-tertiary text-[20px]">verified</span>
+<span class="font-label-md text-label-md">Pikachu ex saved to your Vault!</span>
+</div>
+</div>
+<script>
+  (function() {
+    const editBtn = document.getElementById('inlineEditBtn');
+    const modal = document.getElementById('quickEditModal');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const cancelBtn = document.getElementById('cancelModalBtn');
+    const confirmBtn = document.getElementById('confirmModalBtn');
+    const effectInput = document.getElementById('editEffectInput');
+    const effectText = document.getElementById('translatedEffectText');
+    const saveBtn = document.getElementById('saveCardBtn');
+    const toast = document.getElementById('saveToast');
+    const viewRawBtn = document.getElementById('viewRawPhotoBtn');
+
+    function openModal() {
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      if (modal) modal.classList.add('hidden');
+    }
+
+    if (editBtn) editBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+    if (confirmBtn && effectInput && effectText) {
+      confirmBtn.addEventListener('click', () => {
+        effectText.textContent = effectInput.value.trim();
+        closeModal();
+      });
+    }
+
+    if (saveBtn && toast) {
+      saveBtn.addEventListener('click', () => {
+        toast.classList.remove('translate-y-16', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('translate-y-16', 'opacity-0');
+        }, 2400);
+      });
+    }
+
+    if (viewRawBtn) {
+      viewRawBtn.addEventListener('click', () => {
+        const preview = document.getElementById('previewCardImg');
+        if (preview) {
+          preview.classList.toggle('brightness-125');
+        }
+      });
+    }
+  })();
+</script></main></body></html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..800;1,400..800&amp;family=Manrope:wght@400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#f8f9fd;color:#191c1f;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-container": "#eceef2", "secondary-fixed": "#9df2e2", "outline-variant": "#dbc2b0", "on-error-container": "#93000a", "primary": "#8d4b00", "on-tertiary-container": "#fefcff", "on-error": "#ffffff", "surface-variant": "#e1e2e6", "surface-container-low": "#f2f3f8", "tertiary-fixed": "#dbe1ff", "surface-dim": "#d8dade", "on-surface-variant": "#554336", "on-primary-fixed": "#2f1500", "on-secondary-container": "#016f62", "tertiary-fixed-dim": "#b4c5ff", "on-primary-fixed-variant": "#6e3900", "background": "#f8f9fd", "secondary": "#006b5e", "outline": "#887364", "on-secondary-fixed-variant": "#005047", "on-primary": "#ffffff", "secondary-fixed-dim": "#81d6c6", "error-container": "#ffdad6", "secondary-container": "#9aefdf", "surface": "#f8f9fd", "on-tertiary": "#ffffff", "surface-container-highest": "#e1e2e6", "error": "#ba1a1a", "on-secondary": "#ffffff", "on-tertiary-fixed-variant": "#003ea8", "on-tertiary-fixed": "#00174b", "tertiary-container": "#316bf3", "primary-container": "#b15f00", "surface-container-high": "#e7e8ec", "primary-fixed": "ffdcc3", "surface-bright": "#f8f9fd", "tertiary": "#0051d5", "surface-tint": "#904d00", "inverse-surface": "#2e3134", "inverse-on-surface": "#eff1f5", "on-primary-container": "#fffbff", "inverse-primary": "#ffb77d", "on-background": "#191c1f", "on-surface": "#191c1f", "primary-fixed-dim": "#ffb77d", "on-secondary-fixed": "#00201b", "surface-container-lowest": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "gutter": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "space-2xl": "2rem", "space-lg": "1rem", "gutter-sm": "0.5rem", "margin-lg": "1.5rem", "margin": "1rem", "space-xs": "0.25rem" }, fontFamily: { "label-sm": ["Hanken Grotesk"], "body-md": ["Manrope"], "headline-md": ["Hanken Grotesk"], "display-md": ["Hanken Grotesk"], "label-lg": ["Hanken Grotesk"], "code-sm": ["Manrope"], "body-sm": ["Manrope"], "display-lg": ["Hanken Grotesk"], "headline-sm": ["Hanken Grotesk"], "body-lg": ["Manrope"], "headline-lg": ["Hanken Grotesk"], "label-md": ["Hanken Grotesk"] }, fontSize: { "label-sm": ["10px", { lineHeight: "12px", letterSpacing: "0.04em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "headline-md": ["20px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "display-md": ["28px", { lineHeight: "34px", letterSpacing: "-0.015em", fontWeight: "700" }], "label-lg": ["14px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" }], "code-sm": ["12px", { lineHeight: "16px", fontWeight: "500" }], "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }], "display-lg": ["34px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "headline-lg": ["24px", { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="px-gutter h-6 flex items-center justify-between text-on-surface-variant font-label-md text-label-md select-none"><span>9:41</span><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span><span class="material-symbols-outlined text-[16px]">wifi</span><span class="material-symbols-outlined text-[16px]">battery_full</span></div></div><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0 flex-1"><button aria-label="Go Back" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high transition-colors flex-shrink-0" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Card Dogam Emblem" class="h-8 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1UV3BpJAAXY7b9CeIr1XpaLf4IWVLNogx9Uia7lh3NwbKoDbemddEVe408rG4mJOKHcYDzrRjaaXx4sf8q80I0G6EqtiVE63KcZ3avIBSZmF5gzas7glz5MPPy0zVdDeoOYGCOKsobSXut6to4zrEt5_hZW_74x8YsS27e7eYQkjcNV_6FN7w10xhMdYMUKC3T1x39FlzqMKq0MnMLMAoClrDOylH-ukPvRUQoHhS0p"/><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm uppercase text-primary tracking-wider">Vault Card</span><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Scan Card</h1></div></div><div class="flex items-center gap-space-xs flex-shrink-0"><button aria-label="Card Actions" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[22px]">bookmark</span></button><button aria-label="Share Card" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[22px]">share</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs" style="background-color: #245C48;"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Backdrop / Background Game Deck Gallery View -->
+<div class="flex flex-col w-full px-gutter pt-space-md opacity-45 pointer-events-none select-none filter blur-[1px]">
+<!-- Category Tabs Filter Strip -->
+<div class="flex items-center gap-space-xs overflow-x-hidden pb-space-sm">
+<div class="h-8 px-space-md rounded-full bg-secondary text-on-secondary flex items-center gap-space-xs shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span class="font-label-md text-label-md">All 43</span>
+</div>
+<div class="h-8 px-space-md rounded-full bg-surface-container-high text-on-surface-variant flex items-center">
+<span class="font-label-md text-label-md">Pokémon cards 31</span>
+</div>
+<div class="h-8 px-space-md rounded-full bg-surface-container-high text-on-surface-variant flex items-center">
+<span class="font-label-md text-label-md">Trainer 9</span>
+</div>
+</div>
+<!-- Sub-heading Deck Category -->
+<div class="flex items-center justify-between mt-space-sm mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Uncategorized (3)</span>
+<span class="material-symbols-outlined text-[20px] text-outline">tune</span>
+</div>
+<!-- 2-Column Binder Grid Simulation -->
+<div class="grid grid-cols-2 gap-space-md pb-space-2xl">
+<!-- Card Slab 1 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl p-space-sm shadow-sm">
+<div class="w-full aspect-[2.5/3.5] rounded-lg overflow-hidden bg-surface-container-high mb-space-xs relative">
+<img class="w-full h-full object-cover" data-alt="Japanese holographic electric monster card encased in transparent collector slab resting under daylight illumination" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTzQ7OC4kL26rHS6JV7NAVV96xzZ95GkDZcMY9nxT0zIJh-xM_dle5hwc2EnVtXHZixYifFrQ9LC1_mUrMtfPMxYXYk1bOeADy2pBSI1on1vBv5F-suVRmk7NaLwNzdWhrlkC0K0oWJgY-hlXwZ98oAnm-m4an5opNeMRxRyamIBklomfQ3StIs84eOf0Vnn76kOXOiM3f5FX5JrjBIIX6aGLgSN98OGfu3doglj8"/>
+<div class="absolute top-1.5 right-1.5 bg-surface-dim/90 backdrop-blur-md px-1.5 py-0.5 rounded-full flex items-center gap-1 text-[10px] font-bold">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span>200 HP</span>
+</div>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface truncate">Pikachu ex</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">피카츄 ex · Holo</span>
+</div>
+<!-- Card Slab 2 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl p-space-sm shadow-sm">
+<div class="w-full aspect-[2.5/3.5] rounded-lg overflow-hidden bg-surface-container-high mb-space-xs relative">
+<img class="w-full h-full object-cover" data-alt="Blue water penguin creature trading card inside a matte archival binder sleeve with crisp gold accents" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBhXEXqx08Lj9zaDZ4-9BVPgCWB4BHgs6zxMoN85ZXSly90XlvYH6Uo-Sewz7Kkg-zQHNKAMb2cWcmAoA9rQrJ0cgJn8qj0fuJCPFjZWto7qo98LY2_DZeqe1VjenbV_iC6eO0wGWwEKri6bLm3JCRRJTbApiIyMu-tAOixJYogz3TFI2sUeVal6clQLbj3Brhbcj8KNwChvbsjkuzuQB7H590w4FKZ9B2sD2-0VQ"/>
+<div class="absolute top-1.5 right-1.5 bg-surface-dim/90 backdrop-blur-md px-1.5 py-0.5 rounded-full flex items-center gap-1 text-[10px] font-bold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>60 HP</span>
+</div>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface truncate">Piplup</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">팽도리 · Basic</span>
+</div>
+<!-- Card Slab 3 -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl p-space-sm shadow-sm">
+<div class="w-full aspect-[2.5/3.5] rounded-lg overflow-hidden bg-surface-container-high mb-space-xs relative">
+<img class="w-full h-full object-cover" data-alt="Reptilian electric lizard monster collector card with warm amber gradient border" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdOvI5qrka03Hbo3ecJckV7Fb81eALVkrDBhcb6E4Zu7SMmWWExERIWpqllPZv9hwurjYbUATvGUD3Zd_ahjltdk7mzgB54oJ7_tQruUbaFADGYIldOMlkFkE-vHdDsqS7AVlYkNsBgXz25ai-BRfd6FnW7QCFZz2kQNsou08JYxTVWttueHgpXSvN6LPztMeWuaYAc6Fbt95aMl8fDx1G8zkdckMHp1uXRmWQNiM"/>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface truncate">Helioptile</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">목도리키텔</span>
+</div>
+<!-- Card Slab 4 (Placeholder Grid Item) -->
+<div class="flex flex-col items-center justify-center aspect-[2.5/3.5] bg-surface-container-low rounded-xl p-space-sm">
+<span class="material-symbols-outlined text-[32px] text-outline">add_box</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-space-xs text-center">Add to collection</span>
+</div>
+</div>
+</div>
+<!-- Modal Scrim Overlay -->
+<div class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-[2px] z-40 transition-opacity"></div>
+<!-- Material 3 Elevated Calibration Bottom Sheet -->
+<div class="fixed bottom-0 inset-x-0 z-50 flex flex-col bg-surface-container-lowest rounded-t-[28px] shadow-[0_-8px_32px_rgba(25,28,31,0.18)] max-w-lg mx-auto pb-safe" style="background-color: #F7F8F2;">
+<!-- Drag Handle Indicator -->
+<div class="w-full flex items-center justify-center pt-space-md pb-space-xs cursor-grab active:cursor-grabbing">
+<div class="w-10 h-1.5 bg-surface-variant rounded-full"></div>
+</div>
+<!-- Sheet Header Section -->
+<div class="px-gutter pt-space-xs pb-space-sm">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight" style="color: #1E3028;">Add a card</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Which category is it?</p>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">category</span>
+</div>
+</div>
+</div>
+<!-- Interactive Category Radio Selector Group -->
+<div aria-label="Select card category" class="px-gutter flex flex-col gap-space-sm py-space-xs" id="categoryGroup" role="radiogroup">
+<!-- Option 1: Pokémon cards (Default Selected) -->
+<label class="group relative flex items-center justify-between p-space-md rounded-xl bg-surface-container-low cursor-pointer transition-all hover:bg-surface-container" id="opt-pokemon">
+<div class="flex items-center gap-space-md min-w-0 pr-space-sm">
+<div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0" style="background-color: rgba(36, 92, 72, 0.12); color: #245C48;">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">20mp</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface group-hover:text-primary transition-colors">Pokémon cards</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">AI reads card, HP, and attacks after scan</span>
+</div>
+</div>
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0 shadow-sm" id="radio-indicator-pokemon" style="background-color: #245C48;">
+<div class="w-2.5 h-2.5 rounded-full bg-on-primary"></div>
+</div>
+<input checked="" class="sr-only" name="card_category" onchange="selectCategory('pokemon')" type="radio" value="pokemon"/>
+</label>
+<!-- Option 2: Trainer cards -->
+<label class="group relative flex items-center justify-between p-space-md rounded-xl bg-surface-bright cursor-pointer transition-all hover:bg-surface-container-low" id="opt-trainer">
+<div class="flex items-center gap-space-md min-w-0 pr-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">school</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface group-hover:text-primary transition-colors">Trainer cards</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Items, Supporters, and Stadium rules</span>
+</div>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0" id="radio-indicator-trainer">
+<div class="w-2.5 h-2.5 rounded-full bg-surface-bright"></div>
+</div>
+<input class="sr-only" name="card_category" onchange="selectCategory('trainer')" type="radio" value="trainer"/>
+</label>
+<!-- Option 3: New category -->
+<label class="group relative flex items-center justify-between p-space-md rounded-xl bg-surface-bright cursor-pointer transition-all hover:bg-surface-container-low" id="opt-new">
+<div class="flex items-center gap-space-md min-w-0 pr-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">create_new_folder</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface group-hover:text-primary transition-colors">New category...</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Name it when you save</span>
+</div>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0" id="radio-indicator-new">
+<div class="w-2.5 h-2.5 rounded-full bg-surface-bright"></div>
+</div>
+<input class="sr-only" name="card_category" onchange="selectCategory('new')" type="radio" value="new"/>
+</label>
+<!-- Option 4: No category -->
+<label class="group relative flex items-center justify-between p-space-md rounded-xl bg-surface-bright cursor-pointer transition-all hover:bg-surface-container-low" id="opt-none">
+<div class="flex items-center gap-space-md min-w-0 pr-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">folder_off</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface group-hover:text-primary transition-colors">No category</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Saved directly as Uncategorized</span>
+</div>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0" id="radio-indicator-none">
+<div class="w-2.5 h-2.5 rounded-full bg-surface-bright"></div>
+</div>
+<input class="sr-only" name="card_category" onchange="selectCategory('none')" type="radio" value="none"/>
+</label>
+</div>
+<!-- Collector Delight Tip Banner -->
+<div class="px-gutter pt-space-sm pb-space-xs">
+<div class="flex items-start gap-space-sm p-space-md rounded-xl bg-secondary-fixed/30 text-on-secondary-fixed-variant" style="background-color: #EBF4F0; border-left: 3px solid #F2C94C;">
+<span class="material-symbols-outlined text-[20px] text-secondary flex-shrink-0 mt-0.5" style="color: #245C48;">tips_and_updates</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold" style="color: #245C48;">Scanning Advice</span>
+<p class="font-body-sm text-body-sm leading-snug mt-0.5 text-on-surface-variant">
+            Avoid glare and remove cards from top-loaders for 100% OCR accuracy. You can also import images directly from your gallery inside the camera viewfinder.
+          </p>
+</div>
+</div>
+</div>
+<!-- Actions & Calibration Buttons -->
+<div class="px-gutter pt-space-md pb-space-lg flex flex-col gap-space-sm">
+<!-- Primary Scan Button -->
+<button class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-space-xs shadow-md active:bg-primary-container transition-transform active:scale-[0.99]" style="background-color: #245C48; color: #ffffff;" type="button">
+<span class="material-symbols-outlined text-[22px]">document_scanner</span>
+<span>Scan Card</span>
+</button>
+<!-- Secondary Quick Import Row -->
+<div class="flex items-center justify-center gap-space-md py-space-xs">
+<button class="flex items-center gap-1.5 font-label-md text-label-md text-secondary hover:text-on-secondary-container transition-colors py-1 px-2 rounded-lg" style="color: #245C48;" type="button">
+<span class="material-symbols-outlined text-[18px]">photo_library</span>
+<span>Import from Photos</span>
+</button>
+<div class="w-1 h-1 rounded-full bg-surface-variant"></div>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors py-1 px-2 rounded-lg" type="button">
+          Cancel
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function selectCategory(selectedKey) {
+    const keys = ['pokemon', 'trainer', 'new', 'none'];
+    keys.forEach(key => {
+      const card = document.getElementById('opt-' + key);
+      const indicator = document.getElementById('radio-indicator-' + key);
+      if (!card || !indicator) return;
+
+      if (key === selectedKey) {
+        card.className = "group relative flex items-center justify-between p-space-md rounded-xl bg-surface-container-low cursor-pointer transition-all hover:bg-surface-container";
+        indicator.className = "w-6 h-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0 shadow-sm";
+        indicator.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-on-primary"></div>';
+      } else {
+        card.className = "group relative flex items-center justify-between p-space-md rounded-xl bg-surface-bright cursor-pointer transition-all hover:bg-surface-container-low";
+        indicator.className = "w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0";
+        indicator.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-surface-bright"></div>';
+      }
+    });
+  }
+</script></main></body></html>
