@@ -107,6 +107,16 @@
                     android:layout_marginTop="@dimen/space_8"
                     android:orientation="vertical" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDelete"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_24"
+                    android:text="@string/card_detail_delete"
+                    android:textColor="?attr/colorError"
+                    app:strokeColor="?attr/colorError" />
+
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </FrameLayout>

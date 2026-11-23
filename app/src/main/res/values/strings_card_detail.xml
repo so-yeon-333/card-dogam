@@ -11,6 +11,11 @@
     <string name="card_detail_weakness">Weakness</string>
     <string name="card_detail_resistance">Resistance</string>
     <string name="card_detail_attack_format">%1$s · %2$s</string>
+    <string name="card_detail_delete">Delete</string>
+    <string name="card_detail_delete_title">Delete this card?</string>
+    <string name="card_detail_delete_message">This can\'t be undone.</string>
+    <string name="card_detail_deleted">Card deleted</string>
+    <string name="card_detail_delete_failed">Could not delete this card. Please try again.</string>
     <!-- Quotes keep the spaces. -->
     <string name="card_detail_list_separator">", "</string>
     <string name="card_detail_value_separator">" "</string>
