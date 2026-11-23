@@ -117,6 +117,7 @@ class GameActivity : AppCompatActivity() {
             filtered.size
         )
         binding.tvEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvCardHint.visibility = if (filtered.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun toggleFavorite(card: SavedCard) {

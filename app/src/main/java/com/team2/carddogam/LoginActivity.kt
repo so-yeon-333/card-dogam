@@ -91,6 +91,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.btnGoogle.setOnClickListener {
+            binding.btnGoogle.isEnabled = false
             lifecycleScope.launch {
                 try {
                     val credentialManager = CredentialManager.create(this@LoginActivity)
@@ -129,6 +130,8 @@ class LoginActivity : AppCompatActivity() {
                     Log.e(TAG, "Unexpected Google sign in error", e)
                     binding.txtError.text = getString(R.string.error_google_sign_in_failed)
                     binding.txtError.visibility = View.VISIBLE
+                } finally {
+                    binding.btnGoogle.isEnabled = viewModel.uiState.value !is LoginViewModel.UiState.Loading
                 }
             }
         }
