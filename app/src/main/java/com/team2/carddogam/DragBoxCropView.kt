@@ -89,6 +89,41 @@ class DragBoxCropView @JvmOverloads constructor(
         invalidate()
     }
 
+    fun initDefaultSelection() {
+        val bmp = bitmap ?: return
+        val viewW = width.toFloat()
+        val viewH = height.toFloat()
+        val bmpW = bmp.width.toFloat()
+        val bmpH = bmp.height.toFloat()
+
+        if (viewW <= 0f || viewH <= 0f || bmpW <= 0f || bmpH <= 0f) return
+
+        val scale = min(viewW / bmpW, viewH / bmpH)
+        val renderedW = bmpW * scale
+        val renderedH = bmpH * scale
+        val offsetX = (viewW - renderedW) / 2f
+        val offsetY = (viewH - renderedH) / 2f
+
+        val left = offsetX + renderedW * 0.1f
+        val top = offsetY + renderedH * 0.1f
+        val right = offsetX + renderedW * 0.9f
+        val bottom = offsetY + renderedH * 0.9f
+
+        setInitialRect(left, top, right, bottom)
+        hasSelection = true
+        invalidate()
+    }
+
+    fun getPoints(): FloatArray = pts.clone()
+
+    fun setPoints(newPts: FloatArray) {
+        if (newPts.size == 8) {
+            newPts.copyInto(pts)
+            hasSelection = true
+            invalidate()
+        }
+    }
+
     fun getCroppedBitmap(): Bitmap? {
         val bmp = bitmap ?: return null
         if (!hasSelection) return null

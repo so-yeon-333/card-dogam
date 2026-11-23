@@ -191,14 +191,50 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnContinue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:backgroundTint="@color/forest_green"
+                android:fontFamily="@font/hanken_grotesk"
+                android:text="@string/btn_recognize_card"
+                android:textColor="@color/white"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAdjustRegion"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
+                android:layout_marginTop="@dimen/space_8"
                 android:fontFamily="@font/hanken_grotesk"
-                android:text="@string/btn_continue"
+                android:text="@string/btn_adjust_card_area"
                 android:textColor="@color/forest_green"
-                app:strokeColor="@color/forest_green" />
+                app:icon="@android:drawable/ic_menu_crop"
+                app:iconTint="@color/forest_green"
+                app:strokeColor="@color/forest_green"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnResetCrop"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:fontFamily="@font/hanken_grotesk"
+                android:text="@string/btn_restore_original"
+                android:textColor="@color/text_secondary"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetake"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:fontFamily="@font/hanken_grotesk"
+                android:text="@string/btn_choose_another"
+                android:textColor="@color/text_secondary"
+                android:visibility="gone" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
@@ -209,11 +245,23 @@
                 android:indeterminateTint="@color/forest_green"
                 android:visibility="gone" />
 
+            <TextView
+                android:id="@+id/txtPreviewInstruction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/manrope"
+                android:layout_marginTop="@dimen/space_16"
+                android:gravity="center"
+                android:text="@string/scan_preview_instruction"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/text_secondary"
+                android:visibility="gone" />
+
             <ImageView
                 android:id="@+id/imagePreview"
                 android:layout_width="match_parent"
                 android:layout_height="220dp"
-                android:layout_marginTop="@dimen/space_16"
+                android:layout_marginTop="@dimen/space_8"
                 android:adjustViewBounds="true"
                 android:contentDescription="@string/processed_image_preview"
                 android:scaleType="fitCenter" />

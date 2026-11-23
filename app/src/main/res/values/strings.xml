@@ -132,4 +132,16 @@
     <string name="error_select_valid_region">Please select a valid region first.</string>
     <string name="status_running_manual_ocr">Running manual OCR…</string>
     <string name="error_manual_ocr_failed">Manual OCR failed: %1$s</string>
+    <string name="btn_use_image">Use This Image</string>
+    <string name="btn_adjust_region">Adjust Region</string>
+    <string name="btn_reset_crop">Reset Crop</string>
+    <string name="btn_retake">Retake / Choose Another</string>
+    <string name="dialog_adjust_region_title">Adjust Card Region</string>
+    <string name="btn_recognize_card">Recognize This Card</string>
+    <string name="btn_adjust_card_area">Adjust Card Area</string>
+    <string name="btn_restore_original">Restore Original</string>
+    <string name="btn_choose_another">Choose Another Photo</string>
+    <string name="dialog_adjust_area_title">Adjust Card Area</string>
+    <string name="btn_apply_crop">Apply Crop</string>
+    <string name="scan_preview_instruction">Check the card image before recognition. Adjust the area if needed.</string>
 </resources>
