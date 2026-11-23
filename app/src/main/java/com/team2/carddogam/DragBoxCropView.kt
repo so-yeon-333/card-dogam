@@ -24,6 +24,7 @@ class DragBoxCropView @JvmOverloads constructor(
 
     // 4 corners in view coordinates: [tl_x, tl_y, tr_x, tr_y, br_x, br_y, bl_x, bl_y]
     private val pts = FloatArray(8)
+    private var normalizedPts: FloatArray? = null // [0..1] relative to actual displayed image bounds
     private var hasSelection = false
     private var isCreating = false
     private var activeCornerIndex = -1 // 0: TL, 1: TR, 2: BR, 3: BL, -1: none
@@ -86,7 +87,61 @@ class DragBoxCropView @JvmOverloads constructor(
         hasSelection = false
         isCreating = false
         activeCornerIndex = -1
+        if (bitmap != null && width > 0 && height > 0 && normalizedPts != null) {
+            updatePtsFromNormalized()
+        }
         invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (bitmap != null && normalizedPts != null) {
+            updatePtsFromNormalized()
+        }
+    }
+
+    private fun updatePtsFromNormalized() {
+        val nPts = normalizedPts ?: return
+        val bmp = bitmap ?: return
+        val viewW = width.toFloat()
+        val viewH = height.toFloat()
+        val bmpW = bmp.width.toFloat()
+        val bmpH = bmp.height.toFloat()
+        if (viewW <= 0f || viewH <= 0f || bmpW <= 0f || bmpH <= 0f) return
+
+        val scale = min(viewW / bmpW, viewH / bmpH)
+        val renderedW = bmpW * scale
+        val renderedH = bmpH * scale
+        val offsetX = (viewW - renderedW) / 2f
+        val offsetY = (viewH - renderedH) / 2f
+
+        for (i in 0 until 4) {
+            pts[i * 2] = offsetX + nPts[i * 2] * renderedW
+            pts[i * 2 + 1] = offsetY + nPts[i * 2 + 1] * renderedH
+        }
+        hasSelection = true
+    }
+
+    private fun updateNormalizedFromPts() {
+        val bmp = bitmap ?: return
+        val viewW = width.toFloat()
+        val viewH = height.toFloat()
+        val bmpW = bmp.width.toFloat()
+        val bmpH = bmp.height.toFloat()
+        if (viewW <= 0f || viewH <= 0f || bmpW <= 0f || bmpH <= 0f) return
+
+        val scale = min(viewW / bmpW, viewH / bmpH)
+        val renderedW = bmpW * scale
+        val renderedH = bmpH * scale
+        val offsetX = (viewW - renderedW) / 2f
+        val offsetY = (viewH - renderedH) / 2f
+
+        val nPts = FloatArray(8)
+        for (i in 0 until 4) {
+            nPts[i * 2] = (pts[i * 2] - offsetX) / renderedW
+            nPts[i * 2 + 1] = (pts[i * 2 + 1] - offsetY) / renderedH
+        }
+        normalizedPts = nPts
     }
 
     fun initDefaultSelection() {
@@ -95,7 +150,6 @@ class DragBoxCropView @JvmOverloads constructor(
         val viewH = height.toFloat()
         val bmpW = bmp.width.toFloat()
         val bmpH = bmp.height.toFloat()
-
         if (viewW <= 0f || viewH <= 0f || bmpW <= 0f || bmpH <= 0f) return
 
         val scale = min(viewW / bmpW, viewH / bmpH)
@@ -111,16 +165,19 @@ class DragBoxCropView @JvmOverloads constructor(
 
         setInitialRect(left, top, right, bottom)
         hasSelection = true
+        updateNormalizedFromPts()
         invalidate()
     }
 
-    fun getPoints(): FloatArray = pts.clone()
+    fun getNormalizedPoints(): FloatArray? {
+        updateNormalizedFromPts()
+        return normalizedPts?.clone()
+    }
 
-    fun setPoints(newPts: FloatArray) {
-        if (newPts.size == 8) {
-            newPts.copyInto(pts)
-            hasSelection = true
-            invalidate()
+    fun setNormalizedPoints(newNormalizedPts: FloatArray?) {
+        normalizedPts = newNormalizedPts?.clone()
+        if (bitmap != null && width > 0 && height > 0 && normalizedPts != null) {
+            updatePtsFromNormalized()
         }
     }
 
@@ -210,7 +267,7 @@ class DragBoxCropView @JvmOverloads constructor(
                         invalidate()
                         return true
                     } else {
-                        // Touched outside corner handles when selection exists -> keep selection (Adjustment 1)
+                        // Touched outside corner handles when selection exists -> keep selection
                         return false
                     }
                 } else {
@@ -228,6 +285,7 @@ class DragBoxCropView @JvmOverloads constructor(
                     pts[activeCornerIndex * 2] = event.x
                     pts[activeCornerIndex * 2 + 1] = event.y
                     clampPointsToImageBounds()
+                    updateNormalizedFromPts()
                     invalidate()
                     return true
                 } else if (isCreating) {
@@ -239,6 +297,7 @@ class DragBoxCropView @JvmOverloads constructor(
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (activeCornerIndex != -1) {
                     activeCornerIndex = -1
+                    updateNormalizedFromPts()
                     invalidate()
                     return true
                 } else if (isCreating) {
@@ -246,6 +305,9 @@ class DragBoxCropView @JvmOverloads constructor(
                     val w = kotlin.math.abs(pts[2] - pts[0])
                     val h = kotlin.math.abs(pts[5] - pts[1])
                     hasSelection = (w > 20f && h > 20f)
+                    if (hasSelection) {
+                        updateNormalizedFromPts()
+                    }
                     invalidate()
                     return true
                 }

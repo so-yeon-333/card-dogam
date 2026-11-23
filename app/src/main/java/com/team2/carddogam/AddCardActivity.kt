@@ -301,7 +301,7 @@ class AddCardActivity : AppCompatActivity() {
                 cropView.setImageBitmap(bitmap)
                 val pts = lastAdjustedPoints
                 if (pts != null) {
-                    cropView.setPoints(pts)
+                    cropView.setNormalizedPoints(pts)
                 } else {
                     cropView.initDefaultSelection()
                 }
@@ -323,7 +323,7 @@ class AddCardActivity : AppCompatActivity() {
                     Toast.makeText(this, R.string.error_select_valid_region, Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                lastAdjustedPoints = cropView.getPoints()
+                lastAdjustedPoints = cropView.getNormalizedPoints()
                 isCropApplied = true
                 lifecycleScope.launch {
                     setLoading(true)
