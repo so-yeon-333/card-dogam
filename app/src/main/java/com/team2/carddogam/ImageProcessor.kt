@@ -130,6 +130,10 @@ object ImageProcessor {
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
+    fun saveBitmapToCache(context: Context, bitmap: Bitmap): Uri {
+        return saveToCache(context, bitmap)
+    }
+
     private fun saveToCache(context: Context, bitmap: Bitmap): Uri {
         val outputDirectory = File(context.cacheDir, "processed_cards")
         if (!outputDirectory.exists() && !outputDirectory.mkdirs()) {

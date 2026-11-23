@@ -2,6 +2,7 @@ package com.team2.carddogam
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -14,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -28,13 +30,16 @@ class AddCardActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAddCardBinding
     private var isProcessing = false
     private var isScannerLaunching = false
+    private var originalImageUri: Uri? = null
     private var processedImageUri: Uri? = null
+    private var lastAdjustedPoints: FloatArray? = null
+    private var isCropApplied = false
     private var hasNavigated = false
 
     private val galleryLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent(),
     ) { uri ->
-        uri?.let(::processImage)
+        uri?.let(::handleImageSource)
     }
 
     private val scannerLauncher = registerForActivityResult(
@@ -53,7 +58,7 @@ class AddCardActivity : AppCompatActivity() {
             Log.e(TAG, "Document scanner returned no image", error)
             showToast(R.string.scanner_result_missing)
         } else {
-            processImage(imageUri)
+            handleImageSource(imageUri)
         }
     }
 
@@ -127,6 +132,29 @@ class AddCardActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnAdjustRegion.setOnClickListener {
+            showAdjustRegionDialog()
+        }
+
+        binding.btnResetCrop.setOnClickListener {
+            val orig = originalImageUri
+            if (orig != null) {
+                lastAdjustedPoints = null
+                isCropApplied = false
+                handleImageSource(orig)
+            }
+        }
+
+        binding.btnRetake.setOnClickListener {
+            originalImageUri = null
+            processedImageUri = null
+            lastAdjustedPoints = null
+            isCropApplied = false
+            binding.imagePreview.setImageURI(null)
+            binding.txtProcessedUri.text = getString(R.string.no_processed_image)
+            updateInputControls()
+        }
+
         savedInstanceState?.getString(STATE_PROCESSED_IMAGE_URI)?.let { uriString ->
             showProcessedImage(Uri.parse(uriString))
         }
@@ -135,6 +163,7 @@ class AddCardActivity : AppCompatActivity() {
             updateCategorySelectionUI()
         }
         updateCategorySelectionUI()
+        updateInputControls()
         handleSharedIntentIfNeeded(savedInstanceState == null)
     }
 
@@ -190,7 +219,7 @@ class AddCardActivity : AppCompatActivity() {
             }
             if (sharedUri != null) {
                 if (isFirstCreate || processedImageUri == null) {
-                    processSharedImage(sharedUri)
+                    handleImageSource(sharedUri)
                 }
             } else {
                 Log.e(TAG, "Shared image URI is null")
@@ -230,15 +259,10 @@ class AddCardActivity : AppCompatActivity() {
             }
     }
 
-    private fun processImage(sourceUri: Uri) {
-        val selectedCategory = when (binding.radioGroupCategory.checkedRadioButtonId) {
-            R.id.radioTrainer -> "Trainer"
-            R.id.radioNew -> "New"
-            R.id.radioNoCat -> "NoCategory"
-            else -> "Pokemon"
-        }
-        Log.d(TAG, "Selected category: $selectedCategory")
-
+    private fun handleImageSource(sourceUri: Uri) {
+        originalImageUri = sourceUri
+        lastAdjustedPoints = null
+        isCropApplied = false
         lifecycleScope.launch {
             setLoading(true)
             try {
@@ -246,22 +270,11 @@ class AddCardActivity : AppCompatActivity() {
                     ImageProcessor.process(this@AddCardActivity, sourceUri)
                 }
                 showProcessedImage(processedUri)
-                Log.d(TAG, "Processed image Uri ($selectedCategory): $processedUri")
-
-                if (!hasNavigated) {
-                    hasNavigated = true
-                    val intent = ReadingContract.createIntent(
-                        this@AddCardActivity,
-                        ReadingActivity::class.java,
-                        processedUri,
-                        selectedCategory
-                    )
-                    startActivity(intent)
-                }
+                Log.d(TAG, "Processed image Uri: $processedUri")
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                Log.e(TAG, "Failed to process selected image", error)
+                Log.e(TAG, "Failed to process image", error)
                 showToast(R.string.image_processing_failed)
             } finally {
                 setLoading(false)
@@ -269,24 +282,69 @@ class AddCardActivity : AppCompatActivity() {
         }
     }
 
-    private fun processSharedImage(sourceUri: Uri) {
+    private fun showAdjustRegionDialog() {
+        val origUri = originalImageUri ?: processedImageUri ?: return
+        val cropView = DragBoxCropView(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                800
+            )
+        }
+
         lifecycleScope.launch {
-            setLoading(true)
-            try {
-                val processedUri = withContext(Dispatchers.IO) {
-                    ImageProcessor.process(this@AddCardActivity, sourceUri)
+            val bitmap = withContext(Dispatchers.IO) {
+                contentResolver.openInputStream(origUri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream)
                 }
-                showProcessedImage(processedUri)
-                Log.d(TAG, "Processed shared image Uri: $processedUri")
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Log.e(TAG, "Failed to process shared image", error)
-                showToast(R.string.image_processing_failed)
-            } finally {
-                setLoading(false)
+            }
+            if (bitmap != null) {
+                cropView.setImageBitmap(bitmap)
+                val pts = lastAdjustedPoints
+                if (pts != null) {
+                    cropView.setPoints(pts)
+                } else {
+                    cropView.initDefaultSelection()
+                }
             }
         }
+
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(32, 32, 32, 32)
+            addView(cropView)
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_adjust_region_title)
+            .setView(container)
+            .setPositiveButton(R.string.btn_apply_crop) { _, _ ->
+                val cropped = cropView.getCroppedBitmap()
+                if (cropped == null) {
+                    Toast.makeText(this, R.string.error_select_valid_region, Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                lastAdjustedPoints = cropView.getPoints()
+                isCropApplied = true
+                lifecycleScope.launch {
+                    setLoading(true)
+                    try {
+                        val newProcessedUri = withContext(Dispatchers.IO) {
+                            ImageProcessor.saveBitmapToCache(this@AddCardActivity, cropped)
+                        }
+                        showProcessedImage(newProcessedUri)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to save adjusted crop", e)
+                        showToast(R.string.image_processing_failed)
+                    } finally {
+                        setLoading(false)
+                        if (!cropped.isRecycled) {
+                            cropped.recycle()
+                        }
+                    }
+                }
+            }
+            .setNegativeButton(R.string.btn_cancel, null)
+            .show()
     }
 
     private fun setLoading(isLoading: Boolean) {
@@ -297,15 +355,28 @@ class AddCardActivity : AppCompatActivity() {
 
     private fun updateInputControls() {
         val inputsEnabled = !isProcessing && !isScannerLaunching
+        val hasImage = processedImageUri != null
         binding.btnGallery.isEnabled = inputsEnabled
+        binding.btnGallery.visibility = if (hasImage) View.GONE else View.VISIBLE
         binding.btnScan.isEnabled = inputsEnabled
-        binding.btnContinue.isEnabled = inputsEnabled
+        binding.btnScan.visibility = if (hasImage) View.GONE else View.VISIBLE
+
+        binding.btnContinue.isEnabled = inputsEnabled && hasImage
+        binding.btnContinue.visibility = if (hasImage) View.VISIBLE else View.GONE
+        binding.btnAdjustRegion.isEnabled = inputsEnabled && hasImage
+        binding.btnAdjustRegion.visibility = if (hasImage) View.VISIBLE else View.GONE
+        binding.btnResetCrop.isEnabled = inputsEnabled && hasImage && isCropApplied
+        binding.btnResetCrop.visibility = if (hasImage && isCropApplied) View.VISIBLE else View.GONE
+        binding.btnRetake.isEnabled = inputsEnabled && hasImage
+        binding.btnRetake.visibility = if (hasImage) View.VISIBLE else View.GONE
+        binding.txtPreviewInstruction.visibility = if (hasImage) View.VISIBLE else View.GONE
     }
 
     private fun showProcessedImage(uri: Uri) {
         processedImageUri = uri
         binding.imagePreview.setImageURI(uri)
         binding.txtProcessedUri.text = uri.toString()
+        updateInputControls()
     }
 
     private fun showToast(messageRes: Int) {
