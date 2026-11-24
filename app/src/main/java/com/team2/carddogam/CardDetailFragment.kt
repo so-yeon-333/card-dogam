@@ -28,6 +28,7 @@ class CardDetailFragment : Fragment() {
     private var _binding: FragmentCardDetailBinding? = null
     private val viewModel: CardDetailViewModel by viewModels()
     private var cardId: String = ""
+    private var tiltController: CardTiltController? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +57,11 @@ class CardDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val binding = _binding ?: return
 
+        val tilt = CardTiltController(view.context, binding.imageCard)
+        tiltController = tilt
+        // Only promise the tilt when it can actually happen.
+        binding.txtTiltHint.visibility = if (tilt.isAvailable) View.VISIBLE else View.GONE
+
         binding.btnEdit.setOnClickListener {
             (activity as? MainActivity)?.openScreen(ReviewFragment.newInstanceForSaved(cardId))
         }
@@ -78,6 +84,7 @@ class CardDetailFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         (activity as? AppCompatActivity)?.supportActionBar?.title = getString(R.string.card_detail_title)
+        tiltController?.start()
         val ctx = context ?: return
         if (cardId.isNotEmpty()) {
             viewModel.load(ctx, cardId)
@@ -211,8 +218,15 @@ class CardDetailFragment : Fragment() {
         row.txtValue.text = value
     }
 
+    override fun onPause() {
+        super.onPause()
+        tiltController?.stop()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        tiltController?.stop()
+        tiltController = null
         _binding = null
     }
 
