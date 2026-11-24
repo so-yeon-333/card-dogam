@@ -78,7 +78,7 @@ class CollectionFragment : Fragment() {
                 toggleFavorite(card)
             }
         )
-        binding.rvCards.layoutManager = GridLayoutManager(requireContext(), 3)
+        binding.rvCards.layoutManager = GridLayoutManager(requireContext(), resources.getInteger(R.integer.card_grid_columns))
         binding.rvCards.adapter = cardAdapter
     }
 

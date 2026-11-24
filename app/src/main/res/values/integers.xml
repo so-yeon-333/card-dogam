@@ -3,4 +3,5 @@
     <!-- About as long as Android's long-press time, so the shrink ends when the long-press fires. -->
     <integer name="card_press_duration_ms">400</integer>
     <integer name="card_release_duration_ms">200</integer>
+    <integer name="card_grid_columns">3</integer>
 </resources>
