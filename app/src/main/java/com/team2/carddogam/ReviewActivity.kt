@@ -172,12 +172,7 @@ class ReviewActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     repository.saveCard(infoToSave, uri, cat)
-                    val mainIntent = Intent(this@ReviewActivity, MainActivity::class.java)
-                    val gameIntent = GameContract.createIntent(this@ReviewActivity, "pokemon")
-                    androidx.core.app.TaskStackBuilder.create(this@ReviewActivity)
-                        .addNextIntent(mainIntent)
-                        .addNextIntent(gameIntent)
-                        .startActivities()
+                    startActivity(MainContract.createIntent(this@ReviewActivity, MainContract.TAB_COLLECTION))
                     finish()
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e

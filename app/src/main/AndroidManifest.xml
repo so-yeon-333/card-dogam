@@ -44,9 +44,7 @@
             android:name=".ReadingActivity"
             android:exported="false" />
 
-        <activity
-            android:name=".GameActivity"
-            android:exported="false" />
+
 
         <activity
             android:name=".CardDetailActivity"

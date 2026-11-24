@@ -2,63 +2,61 @@ package com.team2.carddogam
 
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.team2.carddogam.data.CardRepository
 import com.team2.carddogam.data.SavedCard
-import com.team2.carddogam.databinding.ActivityGameBinding
+import com.team2.carddogam.databinding.FragmentCollectionBinding
 import com.team2.carddogam.widget.FavoriteCardsWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-class GameActivity : AppCompatActivity() {
+class CollectionFragment : Fragment() {
 
-    private lateinit var binding: ActivityGameBinding
-    private lateinit var repository: CardRepository
+    private var _binding: FragmentCollectionBinding? = null
+
+    private lateinit var cardRepository: CardRepository
     private lateinit var cardAdapter: CardAdapter
 
     private var gameId: String = "pokemon"
     private var allCards: List<SavedCard> = emptyList()
+    private var initialQuery: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityGameBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        initialQuery = arguments?.getString(ARG_QUERY)
+    }
 
-        val initialLeft = binding.main.paddingLeft
-        val initialTop = binding.main.paddingTop
-        val initialRight = binding.main.paddingRight
-        val initialBottom = binding.main.paddingBottom
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val binding = FragmentCollectionBinding.inflate(inflater, container, false)
+        _binding = binding
+        return binding.root
+    }
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
-                initialLeft + systemBars.left,
-                initialTop + systemBars.top,
-                initialRight + systemBars.right,
-                initialBottom + systemBars.bottom
-            )
-            insets
-        }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val binding = _binding ?: return
+        cardRepository = CardRepository(requireContext())
 
-        gameId = intent.getStringExtra(GameContract.EXTRA_GAME_ID) ?: "pokemon"
-        repository = CardRepository(this)
-
-        setupToolbar()
         setupRecyclerView()
         setupCategoryChips()
 
         if (savedInstanceState == null) {
-            intent.getStringExtra(GameContract.EXTRA_QUERY)?.let { query ->
+            initialQuery?.let { query ->
                 binding.editGameSearch.setText(query)
             }
         }
+
         binding.editGameSearch.doAfterTextChanged {
             filterCards()
         }
@@ -69,48 +67,47 @@ class GameActivity : AppCompatActivity() {
         loadCards()
     }
 
-    private fun setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener {
-            finish()
-        }
-    }
-
     private fun setupRecyclerView() {
+        val binding = _binding ?: return
         cardAdapter = CardAdapter(
             onCardClick = { card ->
-                startActivity(CardDetailContract.createIntent(this, card.id))
+                val intent = CardDetailContract.createIntent(requireContext(), card.id)
+                startActivity(intent)
             },
             onCardLongClick = { card ->
                 toggleFavorite(card)
             }
         )
-        binding.rvCards.layoutManager = GridLayoutManager(this, 3)
+        binding.rvCards.layoutManager = GridLayoutManager(requireContext(), 3)
         binding.rvCards.adapter = cardAdapter
     }
 
     private fun setupCategoryChips() {
+        val binding = _binding ?: return
         binding.chipGroupCategory.setOnCheckedStateChangeListener { _, _ ->
             filterCards()
         }
     }
 
     private fun loadCards() {
+        val binding = _binding ?: return
         binding.progressBar.visibility = View.VISIBLE
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
-                allCards = repository.getCards(gameId)
+                allCards = cardRepository.getCards(gameId)
                 filterCards()
                 Log.d(TAG, "Loaded ${allCards.size} cards from repository")
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e(TAG, "Failed to load cards", e)
             } finally {
-                binding.progressBar.visibility = View.GONE
+                _binding?.progressBar?.visibility = View.GONE
             }
         }
     }
 
     private fun filterCards() {
+        val binding = _binding ?: return
         val filtered = when (binding.chipGroupCategory.checkedChipId) {
             R.id.chipFavorites -> allCards.filter { it.favorite }
             R.id.chipPokemon -> allCards.filter { it.category == "Pokemon" || it.cardKind == "Pokemon" }
@@ -125,14 +122,15 @@ class GameActivity : AppCompatActivity() {
         val shown = filtered.filter { CardSearch.matches(it, query) }
 
         cardAdapter.submitList(shown)
-        binding.tvCardCount.text = resources.getQuantityString(
+        val ctx = context ?: return
+        binding.tvCardCount.text = ctx.resources.getQuantityString(
             R.plurals.card_count,
             shown.size,
             shown.size
         )
         binding.tvEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
         binding.tvCardHint.visibility = if (shown.isEmpty()) View.GONE else View.VISIBLE
-        binding.tvEmpty.text = getString(
+        binding.tvEmpty.text = ctx.getString(
             when {
                 allCards.isEmpty() -> R.string.empty_card_list
                 binding.chipGroupCategory.checkedChipId == R.id.chipFavorites && query.isBlank() -> R.string.favorites_empty
@@ -143,23 +141,38 @@ class GameActivity : AppCompatActivity() {
 
     private fun toggleFavorite(card: SavedCard) {
         val newFavorite = !card.favorite
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
             try {
-                repository.setFavorite(card.id, newFavorite)
+                cardRepository.setFavorite(card.id, newFavorite)
                 allCards = allCards.map { if (it.id == card.id) it.copy(favorite = newFavorite) else it }
                 filterCards()
-                FavoriteCardsWidget.refreshAll(this@GameActivity)
+                FavoriteCardsWidget.refreshAll(ctx)
                 val message = if (newFavorite) R.string.favorite_added else R.string.favorite_removed
-                Toast.makeText(this@GameActivity, message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e(TAG, "Failed to change favourite", e)
-                Toast.makeText(this@GameActivity, R.string.favorite_failed, Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, R.string.favorite_failed, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
     companion object {
-        private const val TAG = "GameActivity"
+        private const val TAG = "CollectionFragment"
+        private const val ARG_QUERY = "arg_query"
+
+        fun newInstance(query: String?): CollectionFragment {
+            return CollectionFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_QUERY, query)
+                }
+            }
+        }
     }
 }

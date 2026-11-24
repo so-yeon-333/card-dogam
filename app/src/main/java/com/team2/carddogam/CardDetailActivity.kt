@@ -124,11 +124,8 @@ class CardDetailActivity : AppCompatActivity() {
             CardDetailViewModel.DeleteState.Deleted -> {
                 Toast.makeText(this, R.string.card_detail_deleted, Toast.LENGTH_SHORT).show()
                 FavoriteCardsWidget.refreshAll(this)
-                // Go to Game (with Home behind it), also when this screen was opened from the widget.
-                TaskStackBuilder.create(this)
-                    .addNextIntent(Intent(this, MainActivity::class.java))
-                    .addNextIntent(GameContract.createIntent(this, "pokemon"))
-                    .startActivities()
+                // Go to Collection tab (with Home behind it), also when this screen was opened from the widget.
+                startActivity(MainContract.createIntent(this, MainContract.TAB_COLLECTION))
                 finish()
             }
             CardDetailViewModel.DeleteState.Failed -> {

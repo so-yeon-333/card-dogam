@@ -131,4 +131,8 @@
     <string name="content_desc_collection_thumbnail">Collection thumbnail</string>
     <string name="game_search_hint">Search by name or Pokédex no.</string>
     <string name="search_no_results">No cards match.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_collection">Collection</string>
+    <string name="nav_pet">Pet</string>
+    <string name="pet_placeholder">Your Pokémon partner will live here.</string>
 </resources>
