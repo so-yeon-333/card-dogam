@@ -135,4 +135,7 @@
     <string name="nav_collection">Collection</string>
     <string name="nav_pet">Pet</string>
     <string name="pet_placeholder">Your Pokémon partner will live here.</string>
+    <string name="notification_channel_name">Card Translation</string>
+    <string name="notification_title">Card translation completed</string>
+    <string name="notification_text">Your scanned card has been translated.</string>
 </resources>
