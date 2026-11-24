@@ -7,11 +7,13 @@ description: Use when adding or changing code that saves cards, reads saved card
 
 Flow: **Card Review** has a `CardInfo` + image `Uri` + category → `CardRepository.saveCard(...)` stores it in **Firestore** → **GameActivity** shows all saved cards in a grid.
 
+> Screens are moving to Fragments (see `AGENTS.md`). The Game screen becomes the **Collection** tab: read `GameActivity` as `CollectionFragment` and `GameContract.createIntent` as "open `MainActivity` on the Collection tab" once it is converted. Card info becomes `CardDetailFragment` the same way.
+
 > We use **Cloud Firestore**, not Room (team decision, Nov 7). `AGENTS.md` still says "Room" — ignore that line.
 
 ## Before you start
 
-- Read `AGENTS.md`. Follow its rules (main tabs are Fragments, other screens are Activities, coroutines, `Log.e`, strings in `strings.xml`, simple code).
+- Read `AGENTS.md`. Follow its rules (single Activity: every screen becomes a Fragment in `MainActivity`, coroutines, `Log.e`, strings in `strings.xml`, simple code).
 - Explain your plan and list the files you will change. Wait for "go" before editing.
 - Only edit Michael's files (below). `CardInfo.kt`, Review, Reading, Home and Add card belong to others — ask first.
 - Do not touch App Check files (`src/debug/`, `src/release/`, `CardDogamApplication`).

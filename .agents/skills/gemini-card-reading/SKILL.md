@@ -7,9 +7,11 @@ description: Use when adding or changing code that sends a card photo to Gemini 
 
 Flow: Add card gives an image `Uri` → **ReadingActivity** sends the photo to Gemini → the JSON reply becomes a `CardInfo` → **Card Review** shows it.
 
+> Screens are moving to Fragments (see `AGENTS.md`). When Reading / Review are converted, read `ReadingActivity` as `ReadingFragment`, `ReviewActivity` as `ReviewFragment`, and `XxxContract.EXTRA_*` / `createIntent` as the Fragment's `arguments` / `newInstance`.
+
 ## Before you start
 
-- Read `AGENTS.md`. Follow its rules (main tabs are Fragments, other screens are Activities, coroutines, `Log.e`, simple code).
+- Read `AGENTS.md`. Follow its rules (single Activity: every screen becomes a Fragment in `MainActivity`, coroutines, `Log.e`, simple code).
 - Explain your plan and list the files you will change. Wait for approval before editing.
 - Only edit Soyeon's files (Reading, Card Review, Gemini, CardInfo). Ask before touching anyone else's file.
 

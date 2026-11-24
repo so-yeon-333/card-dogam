@@ -5,7 +5,7 @@ Android app that reads Korean Pokémon TCG cards and shows the game information 
 ## MUST (check every one before you finish)
 
 1. Plan first, then STOP and wait for "go". Edit only the files in the plan.
-2. Edit the CURRENT file. Never rewrite a whole file from memory or from an old version. Keep code you were not asked to change exactly as it is (especially other members' code, e.g. the Save button in `ReviewActivity`).
+2. Edit the CURRENT file. Never rewrite a whole file from memory or from an old version. Keep code you were not asked to change exactly as it is (especially other members' code, e.g. the Save button in `ReviewActivity` — keep it exactly when Review becomes `ReviewFragment`).
 3. No `!!`. Use `?: return`, `?.let`, or a null check.
 4. No hardcoded text, colors or sizes in code or layouts: text → `strings.xml`, sizes → `dimens.xml` (`space_4/8/12/16`), colors → theme attributes (`?attr/colorPrimary`, `?attr/colorOnSurfaceVariant`).
 5. Every `catch`: rethrow `CancellationException` first, then `Log.e(TAG, "...", e)`. Never swallow exceptions. For timeouts use `withTimeoutOrNull`, not `withTimeout`.
@@ -16,10 +16,15 @@ Android app that reads Korean Pokémon TCG cards and shows the game information 
 
 Home → Add card (category, scan or gallery) → Reading (Gemini reads the photo) → Card Review (check / edit) → Save → Game (card list)
 
-Home and the other main tabs are Fragments inside `MainActivity` (bottom navigation).
+Bottom navigation tabs: Home · Collection (was Game) · Pet. Other screens open on top of the tabs: Add card → Reading → Review, Card info → Edit, Login.
 
-- Main tabs use a bottom navigation bar: `MainActivity` hosts the tab Fragments with a `BottomNavigationView` and `supportFragmentManager` transactions. No Navigation component, no Compose.
-- Every other screen (Add card, Reading, Review, Card info, Login) stays one Activity, opened with `Intent` and a `*Contract` object (`ReadingContract`, `ReviewContract`, `GameContract`).
+- Single Activity: `MainActivity` is the only Activity. Every screen is a Fragment shown with `supportFragmentManager`. No Navigation component, no Compose.
+- We are moving screens from Activities to Fragments step by step. A screen not converted yet is still an Activity with its `*Contract` — do NOT convert a screen unless the prompt asks for it.
+- Tabs: switch with `replace` and NO back stack. Other screens: `replace` + `addToBackStack(null)`, and hide the bottom bar while they are shown.
+- Open a screen with its `XxxFragment.newInstance(...)` (values in `arguments`), not with an `Intent`.
+- One shared toolbar in `MainActivity`: each Fragment sets its title; show the Up arrow when the back stack is not empty. The account icon stays in the toolbar menu.
+- One Add card FAB in `MainActivity`: shown on Home and Collection, hidden everywhere else.
+- Outside entry points (share-to, Quick Settings tile, home screen widget, after login) open `MainActivity` with `MainContract` extras that say which screen to show. Handle them in `onCreate` (only when `savedInstanceState == null`) and in `onNewIntent`.
 - Fragment rules:
   - View Binding: create it in `onViewCreated` with `XxxBinding.bind(view)`. If you keep it in a field, make the field nullable and set it to `null` in `onDestroyView`. Never write `_binding!!` (MUST 3).
   - Collect flows with `viewLifecycleOwner.lifecycleScope` + `viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED)`, not the Fragment's own `lifecycleScope`.
@@ -58,6 +63,7 @@ Home and the other main tabs are Fragments inside `MainActivity` (bottom navigat
 - Seoha: `AddCardActivity`, `ImageProcessor`, `ImageSizeCalculator`, `ReadingContract`, `MainActivity` (Home), `ScanCardTileService`, `DESIGN.md`
 - Soyeon: `ReadingActivity`, `ReadingViewModel`, `CardPrompt`, `CardInfo`, `CardInfoParser`, `OcrFallback`, Review files (`ReviewActivity`, `ReviewViewModel`, `ReviewField`, `ReviewContract`), `dictionary/`
 - Michael: `data/` (`CardRepository`, `CardInfoMapper`, `SavedCard`), `GameActivity`, `GameContract`, `CardAdapter`
+- A screen keeps its owner when it becomes a Fragment (e.g. `ReadingFragment` is Soyeon's, `CollectionFragment` is Michael's).
 - Shared code inside someone else's file (e.g. Michael's save call inside `ReviewActivity`) belongs to that person.
 
 ## Don't touch
