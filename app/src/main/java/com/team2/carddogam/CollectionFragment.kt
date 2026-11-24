@@ -71,8 +71,7 @@ class CollectionFragment : Fragment() {
         val binding = _binding ?: return
         cardAdapter = CardAdapter(
             onCardClick = { card ->
-                val intent = CardDetailContract.createIntent(requireContext(), card.id)
-                startActivity(intent)
+                (activity as? MainActivity)?.openScreen(CardDetailFragment.newInstance(card.id))
             },
             onCardLongClick = { card ->
                 toggleFavorite(card)

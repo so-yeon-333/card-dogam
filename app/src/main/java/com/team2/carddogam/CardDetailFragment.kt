@@ -1,78 +1,75 @@
 package com.team2.carddogam
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.TaskStackBuilder
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.team2.carddogam.data.SavedCardDetail
-import com.team2.carddogam.databinding.ActivityCardDetailBinding
+import com.team2.carddogam.databinding.FragmentCardDetailBinding
 import com.team2.carddogam.databinding.ItemCardDetailHeaderBinding
 import com.team2.carddogam.databinding.ItemCardDetailRowBinding
 import com.team2.carddogam.widget.FavoriteCardsWidget
 import kotlinx.coroutines.launch
 import java.io.File
 
-// Read-only screen that shows the English information of a saved card.
-class CardDetailActivity : AppCompatActivity() {
+class CardDetailFragment : Fragment() {
 
-    private lateinit var binding: ActivityCardDetailBinding
+    private var _binding: FragmentCardDetailBinding? = null
     private val viewModel: CardDetailViewModel by viewModels()
     private var cardId: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityCardDetailBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val initialLeft = binding.main.paddingLeft
-        val initialTop = binding.main.paddingTop
-        val initialRight = binding.main.paddingRight
-        val initialBottom = binding.main.paddingBottom
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
-                initialLeft + systemBars.left,
-                initialTop + systemBars.top,
-                initialRight + systemBars.right,
-                initialBottom + systemBars.bottom
-            )
-            insets
+        cardId = arguments?.getString(CardDetailContract.EXTRA_CARD_ID) ?: run {
+            Log.e(TAG, "EXTRA_CARD_ID missing from arguments")
+            val ctx = context
+            if (ctx != null) {
+                Toast.makeText(ctx, R.string.card_detail_not_found, Toast.LENGTH_SHORT).show()
+            }
+            parentFragmentManager.popBackStack()
+            ""
         }
+    }
 
-        binding.toolbar.setNavigationOnClickListener { finish() }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val binding = FragmentCardDetailBinding.inflate(inflater, container, false)
+        _binding = binding
+        return binding.root
+    }
 
-        cardId = intent.getStringExtra(CardDetailContract.EXTRA_CARD_ID) ?: run {
-            Log.e(TAG, "EXTRA_CARD_ID missing from intent")
-            Toast.makeText(this, R.string.card_detail_not_found, Toast.LENGTH_SHORT).show()
-            finish()
-            return
-        }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val binding = _binding ?: return
 
         binding.btnEdit.setOnClickListener {
-            startActivity(ReviewContract.createIntentForSaved(this, cardId))
+            val ctx = context ?: return@setOnClickListener
+            startActivity(ReviewContract.createIntentForSaved(ctx, cardId))
         }
         binding.btnDelete.setOnClickListener {
             showDeleteDialog()
         }
         binding.btnRetry.setOnClickListener {
-            viewModel.load(this, cardId)
+            val ctx = context ?: return@setOnClickListener
+            viewModel.load(ctx, cardId)
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.uiState.collect { state -> render(state) } }
                 launch { viewModel.deleteState.collect { state -> renderDeleteState(state) } }
             }
@@ -81,12 +78,15 @@ class CardDetailActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        (activity as? AppCompatActivity)?.supportActionBar?.title = getString(R.string.card_detail_title)
+        val ctx = context ?: return
         if (cardId.isNotEmpty()) {
-            viewModel.load(this, cardId)
+            viewModel.load(ctx, cardId)
         }
     }
 
     private fun render(state: CardDetailViewModel.UiState) {
+        val binding = _binding ?: return
         binding.progressBar.visibility =
             if (state is CardDetailViewModel.UiState.Loading) View.VISIBLE else View.GONE
         binding.layoutError.visibility =
@@ -97,39 +97,42 @@ class CardDetailActivity : AppCompatActivity() {
         when (state) {
             is CardDetailViewModel.UiState.Loaded -> showCard(state.card)
             CardDetailViewModel.UiState.NotFound -> {
-                Toast.makeText(this, R.string.card_detail_not_found, Toast.LENGTH_SHORT).show()
-                finish()
+                val ctx = context ?: return
+                Toast.makeText(ctx, R.string.card_detail_not_found, Toast.LENGTH_SHORT).show()
+                parentFragmentManager.popBackStack()
             }
             CardDetailViewModel.UiState.Loading, CardDetailViewModel.UiState.Error -> Unit
         }
     }
 
     private fun showDeleteDialog() {
-        MaterialAlertDialogBuilder(this)
+        val ctx = context ?: return
+        MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.card_detail_delete_title)
             .setMessage(R.string.card_detail_delete_message)
             .setNegativeButton(R.string.btn_cancel, null)
             .setPositiveButton(R.string.card_detail_delete) { _, _ ->
-                viewModel.delete(this)
+                viewModel.delete(ctx)
             }
             .show()
     }
 
     private fun renderDeleteState(state: CardDetailViewModel.DeleteState) {
+        val binding = _binding ?: return
         val isDeleting = state == CardDetailViewModel.DeleteState.Deleting
         binding.btnDelete.isEnabled = !isDeleting
         binding.btnEdit.isEnabled = !isDeleting
 
         when (state) {
             CardDetailViewModel.DeleteState.Deleted -> {
-                Toast.makeText(this, R.string.card_detail_deleted, Toast.LENGTH_SHORT).show()
-                FavoriteCardsWidget.refreshAll(this)
-                // Go to Collection tab (with Home behind it), also when this screen was opened from the widget.
-                startActivity(MainContract.createIntent(this, MainContract.TAB_COLLECTION))
-                finish()
+                val ctx = context ?: return
+                Toast.makeText(ctx, R.string.card_detail_deleted, Toast.LENGTH_SHORT).show()
+                FavoriteCardsWidget.refreshAll(ctx)
+                (activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)
             }
             CardDetailViewModel.DeleteState.Failed -> {
-                Toast.makeText(this, R.string.card_detail_delete_failed, Toast.LENGTH_SHORT).show()
+                val ctx = context ?: return
+                Toast.makeText(ctx, R.string.card_detail_delete_failed, Toast.LENGTH_SHORT).show()
                 viewModel.onDeleteFailedShown()
             }
             CardDetailViewModel.DeleteState.Idle, CardDetailViewModel.DeleteState.Deleting -> Unit
@@ -137,6 +140,7 @@ class CardDetailActivity : AppCompatActivity() {
     }
 
     private fun showCard(card: SavedCardDetail) {
+        val binding = _binding ?: return
         val info = card.cardInfo
 
         binding.imageCard.setImageURI(null)
@@ -152,7 +156,6 @@ class CardDetailActivity : AppCompatActivity() {
         val container = binding.layoutDetails
         container.removeAllViews()
 
-        // Basic information (empty values are skipped).
         addHeader(getString(R.string.card_detail_section_info))
         addRow(R.string.field_card_kind, info.cardKind)
         addRow(R.string.field_stage, info.stage)
@@ -190,25 +193,39 @@ class CardDetailActivity : AppCompatActivity() {
         }
     }
 
-    // "Fighting" + "×2" -> "Fighting ×2". Returns null when both are empty.
     private fun joinValues(first: String?, second: String?): String? {
         val parts = listOfNotNull(first, second).filter { it.isNotBlank() }
         return if (parts.isEmpty()) null else parts.joinToString(getString(R.string.card_detail_value_separator))
     }
 
     private fun addHeader(text: String) {
+        val binding = _binding ?: return
         val header = ItemCardDetailHeaderBinding.inflate(layoutInflater, binding.layoutDetails, true)
         header.txtHeader.text = text
     }
 
     private fun addRow(@StringRes labelRes: Int, value: String?) {
+        val binding = _binding ?: return
         if (value.isNullOrBlank()) return
         val row = ItemCardDetailRowBinding.inflate(layoutInflater, binding.layoutDetails, true)
         row.txtLabel.setText(labelRes)
         row.txtValue.text = value
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
     companion object {
-        private const val TAG = "CardDetailActivity"
+        private const val TAG = "CardDetailFragment"
+
+        fun newInstance(cardId: String): CardDetailFragment {
+            return CardDetailFragment().apply {
+                arguments = Bundle().apply {
+                    putString(CardDetailContract.EXTRA_CARD_ID, cardId)
+                }
+            }
+        }
     }
 }

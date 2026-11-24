@@ -9,6 +9,9 @@ object MainContract {
     const val TAB_COLLECTION = "collection"
     const val TAB_PET = "pet"
     const val EXTRA_QUERY = "com.team2.carddogam.extra.QUERY"
+    const val EXTRA_SCREEN = "com.team2.carddogam.extra.SCREEN"
+    const val SCREEN_ADD_CARD = "add_card"
+    const val SCREEN_CARD_DETAIL = "card_detail"
 
     fun createIntent(context: Context, tab: String = TAB_HOME, query: String? = null): Intent {
         return Intent(context, MainActivity::class.java).apply {

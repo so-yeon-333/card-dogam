@@ -5,33 +5,38 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.RadioButton
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
-import com.team2.carddogam.databinding.ActivityAddCardBinding
+import com.team2.carddogam.databinding.FragmentAddCardBinding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class AddCardActivity : AppCompatActivity() {
+class AddCardFragment : Fragment() {
 
-    private lateinit var binding: ActivityAddCardBinding
+    private var _binding: FragmentAddCardBinding? = null
     private var isProcessing = false
     private var isScannerLaunching = false
     private var processedImageUri: Uri? = null
     private var hasNavigated = false
-    private val categoryRadios by lazy { listOf(binding.radioPokemon, binding.radioTrainer, binding.radioNew, binding.radioNoCat) }
+    private var sharedImageUriArg: Uri? = null
+
+    private fun categoryRadios(binding: FragmentAddCardBinding): List<RadioButton> {
+        return listOf(binding.radioPokemon, binding.radioTrainer, binding.radioNew, binding.radioNoCat)
+    }
 
     private val galleryLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent(),
@@ -43,6 +48,7 @@ class AddCardActivity : AppCompatActivity() {
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { activityResult ->
         isScannerLaunching = false
+        val binding = _binding ?: return@registerForActivityResult
         updateInputControls()
         if (activityResult.resultCode != Activity.RESULT_OK) {
             return@registerForActivityResult
@@ -61,30 +67,27 @@ class AddCardActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
-        binding = ActivityAddCardBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val initialLeft = binding.main.paddingLeft
-        val initialTop = binding.main.paddingTop
-        val initialRight = binding.main.paddingRight
-        val initialBottom = binding.main.paddingBottom
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
-                initialLeft + systemBars.left,
-                initialTop + systemBars.top,
-                initialRight + systemBars.right,
-                initialBottom + systemBars.bottom
-            )
-            insets
+        sharedImageUriArg = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            arguments?.getParcelable(ARG_SHARED_URI, Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            arguments?.getParcelable(ARG_SHARED_URI)
         }
+    }
 
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val binding = FragmentAddCardBinding.inflate(inflater, container, false)
+        _binding = binding
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val binding = _binding ?: return
 
         binding.btnGallery.setOnClickListener {
             if (binding.radioNew.isChecked) {
@@ -103,6 +106,7 @@ class AddCardActivity : AppCompatActivity() {
 
         binding.btnContinue.setOnClickListener {
             val uri = processedImageUri
+            val ctx = context ?: return@setOnClickListener
             if (uri == null) {
                 showToast(R.string.image_required_error)
                 return@setOnClickListener
@@ -120,7 +124,7 @@ class AddCardActivity : AppCompatActivity() {
             if (!hasNavigated) {
                 hasNavigated = true
                 val readingIntent = ReadingContract.createIntent(
-                    this@AddCardActivity,
+                    ctx,
                     ReadingActivity::class.java,
                     uri,
                     selectedCategory
@@ -148,28 +152,43 @@ class AddCardActivity : AppCompatActivity() {
         binding.cardTrainerContainer.setOnClickListener { selectCategory(binding.radioTrainer) }
         binding.cardNewContainer.setOnClickListener { selectCategory(binding.radioNew) }
         binding.cardNoCatContainer.setOnClickListener { selectCategory(binding.radioNoCat) }
-        updateCategorySelectionUI()
+
         updateInputControls()
-        handleSharedIntentIfNeeded(savedInstanceState == null)
+
+        if (savedInstanceState == null && sharedImageUriArg != null) {
+            sharedImageUriArg?.let { handleImageSource(it) }
+            sharedImageUriArg = null
+        }
     }
 
-    private fun selectedCategoryId(): Int = categoryRadios.firstOrNull { it.isChecked }?.id ?: R.id.radioPokemon
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        updateCategorySelectionUI()
+    }
+
+    private fun selectedCategoryId(): Int {
+        val binding = _binding ?: return R.id.radioPokemon
+        return categoryRadios(binding).firstOrNull { it.isChecked }?.id ?: R.id.radioPokemon
+    }
 
     private fun selectCategory(selected: RadioButton) {
-        categoryRadios.forEach { it.isChecked = it == selected }
+        val binding = _binding ?: return
+        categoryRadios(binding).forEach { it.isChecked = it == selected }
         updateCategorySelectionUI()
     }
 
     private fun updateCategorySelectionUI() {
+        val binding = _binding ?: return
         val selectedId = selectedCategoryId()
         val pokemonCard = binding.cardPokemonContainer
         val trainerCard = binding.cardTrainerContainer
         val noCatCard = binding.cardNoCatContainer
+        val ctx = context ?: return
 
-        val activeColor = getColor(R.color.forest_green)
-        val inactiveColor = getColor(R.color.outline_color)
-        val activeBg = getColor(R.color.pale_green_container)
-        val inactiveBg = getColor(R.color.white)
+        val activeColor = ContextCompat.getColor(ctx, R.color.forest_green)
+        val inactiveColor = ContextCompat.getColor(ctx, R.color.outline_color)
+        val activeBg = ContextCompat.getColor(ctx, R.color.pale_green_container)
+        val inactiveBg = ContextCompat.getColor(ctx, R.color.white)
 
         pokemonCard.strokeWidth = if (selectedId == R.id.radioPokemon) 2 else 1
         pokemonCard.strokeColor = if (selectedId == R.id.radioPokemon) activeColor else inactiveColor
@@ -184,12 +203,6 @@ class AddCardActivity : AppCompatActivity() {
         noCatCard.setCardBackgroundColor(if (selectedId == R.id.radioNoCat) activeBg else inactiveBg)
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleSharedIntentIfNeeded(isFirstCreate = false)
-    }
-
     override fun onSaveInstanceState(outState: Bundle) {
         processedImageUri?.let { uri ->
             outState.putString(STATE_PROCESSED_IMAGE_URI, uri.toString())
@@ -197,33 +210,10 @@ class AddCardActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
-        super.onRestoreInstanceState(savedInstanceState)
-        updateCategorySelectionUI()
-    }
-
     override fun onResume() {
         super.onResume()
         hasNavigated = false
-    }
-
-    private fun handleSharedIntentIfNeeded(isFirstCreate: Boolean) {
-        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) {
-            val sharedUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableExtra(Intent.EXTRA_STREAM)
-            }
-            if (sharedUri != null) {
-                if (isFirstCreate || processedImageUri == null) {
-                    handleImageSource(sharedUri)
-                }
-            } else {
-                Log.e(TAG, "Shared image URI is null")
-                showToast(R.string.scanner_result_missing)
-            }
-        }
+        (activity as? AppCompatActivity)?.supportActionBar?.title = getString(R.string.add_card_title)
     }
 
     private fun launchDocumentScanner() {
@@ -233,6 +223,7 @@ class AddCardActivity : AppCompatActivity() {
         isScannerLaunching = true
         updateInputControls()
 
+        val act = activity ?: return
         val options = GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(false)
             .setPageLimit(1)
@@ -241,29 +232,33 @@ class AddCardActivity : AppCompatActivity() {
             .build()
 
         GmsDocumentScanning.getClient(options)
-            .getStartScanIntent(this)
+            .getStartScanIntent(act)
             .addOnSuccessListener { intentSender ->
                 scannerLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
             }
             .addOnFailureListener { error ->
                 isScannerLaunching = false
+                val binding = _binding ?: return@addOnFailureListener
                 updateInputControls()
                 Log.e(TAG, "Failed to start document scanner", error)
                 showToast(R.string.scanner_start_failed)
             }
             .addOnCanceledListener {
                 isScannerLaunching = false
+                val binding = _binding ?: return@addOnCanceledListener
                 updateInputControls()
             }
     }
 
     private fun handleImageSource(sourceUri: Uri) {
-        lifecycleScope.launch {
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
             setLoading(true)
             try {
                 val processedUri = withContext(Dispatchers.IO) {
-                    ImageProcessor.process(this@AddCardActivity, sourceUri)
+                    ImageProcessor.process(appContext, sourceUri)
                 }
+                val binding = _binding ?: return@launch
                 showProcessedImage(processedUri)
                 Log.d(TAG, "Processed image Uri: $processedUri")
             } catch (error: CancellationException) {
@@ -279,11 +274,13 @@ class AddCardActivity : AppCompatActivity() {
 
     private fun setLoading(isLoading: Boolean) {
         isProcessing = isLoading
+        val binding = _binding ?: return
         binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
         updateInputControls()
     }
 
     private fun updateInputControls() {
+        val binding = _binding ?: return
         val inputsEnabled = !isProcessing && !isScannerLaunching
         val hasImage = processedImageUri != null
         binding.btnGallery.isEnabled = inputsEnabled
@@ -298,6 +295,7 @@ class AddCardActivity : AppCompatActivity() {
     }
 
     private fun showProcessedImage(uri: Uri) {
+        val binding = _binding ?: return
         processedImageUri = uri
         binding.imagePreview.setImageURI(uri)
         binding.txtProcessedUri.text = uri.toString()
@@ -305,11 +303,26 @@ class AddCardActivity : AppCompatActivity() {
     }
 
     private fun showToast(messageRes: Int) {
-        Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show()
+        val ctx = context ?: return
+        Toast.makeText(ctx, messageRes, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     companion object {
-        private const val TAG = "AddCardActivity"
+        private const val TAG = "AddCardFragment"
         private const val STATE_PROCESSED_IMAGE_URI = "processed_image_uri"
+        private const val ARG_SHARED_URI = "arg_shared_uri"
+
+        fun newInstance(sharedImageUri: Uri?): AddCardFragment {
+            return AddCardFragment().apply {
+                arguments = Bundle().apply {
+                    putParcelable(ARG_SHARED_URI, sharedImageUri)
+                }
+            }
+        }
     }
 }

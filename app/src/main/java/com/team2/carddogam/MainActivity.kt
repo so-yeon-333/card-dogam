@@ -1,15 +1,20 @@
 package com.team2.carddogam
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import com.team2.carddogam.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -31,7 +36,7 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
 
         binding.btnAddCard.setOnClickListener {
-            startActivity(Intent(this, AddCardActivity::class.java))
+            openScreen(AddCardFragment.newInstance(null))
         }
 
         binding.bottomNav.setOnItemSelectedListener { item ->
@@ -52,22 +57,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        supportFragmentManager.addOnBackStackChangedListener {
+            refreshChrome()
+        }
+
         if (savedInstanceState == null) {
-            val tab = intent.getStringExtra(MainContract.EXTRA_TAB) ?: MainContract.TAB_HOME
-            val query = intent.getStringExtra(MainContract.EXTRA_QUERY)
-            showTab(tab, query)
+            handleEntryIntent(intent)
         } else {
-            val itemId = when (supportFragmentManager.findFragmentById(R.id.fragmentContainer)) {
-                is CollectionFragment -> R.id.nav_collection
-                is PetFragment -> R.id.nav_pet
-                else -> R.id.nav_home
-            }
-            updateChrome(itemId)
+            refreshChrome()
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (binding.bottomNav.selectedItemId != R.id.nav_home) {
+                if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                } else if (binding.bottomNav.selectedItemId != R.id.nav_home) {
                     showTab(MainContract.TAB_HOME, null)
                 } else {
                     isEnabled = false
@@ -81,12 +85,41 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val tab = intent.getStringExtra(MainContract.EXTRA_TAB) ?: MainContract.TAB_HOME
-        val query = intent.getStringExtra(MainContract.EXTRA_QUERY)
-        showTab(tab, query)
+        handleEntryIntent(intent)
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
+    }
+
+    fun openScreen(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
+
+    fun refreshChrome() {
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            binding.bottomNav.visibility = View.GONE
+            binding.btnAddCard.visibility = View.GONE
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        } else {
+            binding.bottomNav.visibility = View.VISIBLE
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
+            val itemId = when (supportFragmentManager.findFragmentById(R.id.fragmentContainer)) {
+                is CollectionFragment -> R.id.nav_collection
+                is PetFragment -> R.id.nav_pet
+                else -> R.id.nav_home
+            }
+            updateChrome(itemId)
+        }
     }
 
     fun showTab(tab: String, query: String?) {
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
         val (fragment, itemId) = when (tab) {
             MainContract.TAB_COLLECTION -> Pair(CollectionFragment.newInstance(query), R.id.nav_collection)
             MainContract.TAB_PET -> Pair(PetFragment(), R.id.nav_pet)
@@ -102,6 +135,49 @@ class MainActivity : AppCompatActivity() {
         }
 
         updateChrome(itemId)
+    }
+
+    fun handleEntryIntent(intent: Intent) {
+        val action = intent.action
+        val type = intent.type
+        val screen = intent.getStringExtra(MainContract.EXTRA_SCREEN)
+
+        if (action == Intent.ACTION_SEND && type?.startsWith("image/") == true) {
+            val sharedUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            }
+            if (sharedUri != null) {
+                showTab(MainContract.TAB_HOME, null)
+                openScreen(AddCardFragment.newInstance(sharedUri))
+            } else {
+                Log.e(TAG, "Shared image URI is null")
+                Toast.makeText(this, R.string.scanner_result_missing, Toast.LENGTH_SHORT).show()
+                showTab(MainContract.TAB_HOME, null)
+            }
+            return
+        }
+
+        if (screen == MainContract.SCREEN_ADD_CARD) {
+            showTab(MainContract.TAB_HOME, null)
+            openScreen(AddCardFragment.newInstance(null))
+            return
+        }
+
+        if (screen == MainContract.SCREEN_CARD_DETAIL) {
+            val cardId = intent.getStringExtra(CardDetailContract.EXTRA_CARD_ID)
+            if (!cardId.isNullOrBlank()) {
+                showTab(MainContract.TAB_HOME, null)
+                openScreen(CardDetailFragment.newInstance(cardId))
+                return
+            }
+        }
+
+        val tab = intent.getStringExtra(MainContract.EXTRA_TAB) ?: MainContract.TAB_HOME
+        val query = intent.getStringExtra(MainContract.EXTRA_QUERY)
+        showTab(tab, query)
     }
 
     private fun updateChrome(itemId: Int) {

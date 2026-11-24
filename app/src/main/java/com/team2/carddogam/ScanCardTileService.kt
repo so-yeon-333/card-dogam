@@ -11,8 +11,9 @@ class ScanCardTileService : TileService() {
     override fun onClick() {
         super.onClick()
 
-        val intent = Intent(this, AddCardActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        val intent = Intent(this, MainActivity::class.java).apply {
+            putExtra(MainContract.EXTRA_SCREEN, MainContract.SCREEN_ADD_CARD)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
 
         val launchAction = Runnable {
