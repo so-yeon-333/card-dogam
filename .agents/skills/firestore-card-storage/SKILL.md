@@ -1,19 +1,19 @@
 ---
 name: firestore-card-storage
-description: Use when adding or changing code that saves cards, reads saved cards, or shows the Game (card list) screen in Card Dogam — CardRepository, Firestore, Anonymous Auth, the saved image files, or GameActivity.
+description: Use when adding or changing code that saves cards, reads saved cards, or shows the Collection tab (card list) or Card info in Card Dogam — CardRepository, Firestore, Anonymous Auth, the saved image files, CollectionFragment or CardDetailFragment.
 ---
 
-# Saving cards and the Game screen (Michael's part)
+# Saving cards, the Collection tab and Card info (Michael's part)
 
-Flow: **Card Review** has a `CardInfo` + image `Uri` + category → `CardRepository.saveCard(...)` stores it in **Firestore** → **GameActivity** shows all saved cards in a grid.
+Flow: **Card Review** has a `CardInfo` + image `Uri` + category → `CardRepository.saveCard(...)` stores it in **Firestore** → the **Collection** tab (`CollectionFragment`) shows all saved cards in a grid → tapping a card opens **Card info** (`CardDetailFragment`).
 
-> Screens are moving to Fragments (see `AGENTS.md`). The Game screen becomes the **Collection** tab: read `GameActivity` as `CollectionFragment` and `GameContract.createIntent` as "open `MainActivity` on the Collection tab" once it is converted. Card info becomes `CardDetailFragment` the same way.
+> All screens are Fragments inside `MainActivity` (see `AGENTS.md`). The old `GameActivity` / `GameContract` are gone: open the Collection tab with `(activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, query)`, Card info with `openScreen(CardDetailFragment.newInstance(cardId))`.
 
-> We use **Cloud Firestore**, not Room (team decision, Nov 7). `AGENTS.md` still says "Room" — ignore that line.
+> Cards are saved in **Cloud Firestore** (team decision, Nov 7). After the 2nd WIP we decided to **add Room** for offline saving (Michael). Until that work is merged, keep using `CardRepository` with Firestore and do not add Room code unless the prompt asks for it.
 
 ## Before you start
 
-- Read `AGENTS.md`. Follow its rules (single Activity: every screen becomes a Fragment in `MainActivity`, coroutines, `Log.e`, strings in `strings.xml`, simple code).
+- Read `AGENTS.md`. Follow its rules (single Activity: every screen is a Fragment in `MainActivity`, coroutines, `Log.e`, strings in `strings.xml`, simple code).
 - Explain your plan and list the files you will change. Wait for "go" before editing.
 - Only edit Michael's files (below). `CardInfo.kt`, Review, Reading, Home and Add card belong to others — ask first.
 - Do not touch App Check files (`src/debug/`, `src/release/`, `CardDogamApplication`).
@@ -23,11 +23,13 @@ Flow: **Card Review** has a `CardInfo` + image `Uri` + category → `CardReposit
 | File | What |
 | --- | --- |
 | `data/CardRepository.kt` | The only class that talks to Firestore and Firebase Auth |
-| `data/SavedCard.kt` | Small data class for the Game screen list |
+| `data/SavedCard.kt` | Small data class for the Collection list |
 | `data/CardInfoMapper.kt` | `CardInfo` → `Map` for Firestore |
-| `GameActivity.kt`, `GameContract.kt` | Game screen + its `createIntent` |
+| `CollectionFragment.kt` | Collection tab (was `GameActivity`) |
+| `CardDetailFragment.kt`, `CardDetailViewModel.kt`, `CardDetailContract.kt` | Card info screen |
 | `CardAdapter.kt` | RecyclerView adapter for the grid |
-| `activity_game.xml`, `item_saved_card.xml` | Layouts |
+| `fragment_collection.xml`, `fragment_card_detail.xml`, `item_saved_card.xml` | Layouts |
+| `widget/` | Favorite cards home screen widget |
 
 Package for data files: `com.team2.carddogam.data`.
 
@@ -80,37 +82,37 @@ class CardRepository(context: Context) {
 - **Sign-in:** private `suspend fun cardsCollection()`: `Firebase.auth.currentUser ?: Firebase.auth.signInAnonymously().await().user`, then `users/{uid}/cards`. Sign in here, not in `CardDogamApplication`.
 - **Image:** Seoha's images are in `cacheDir`, which Android can delete. In `saveCard`, copy the `Uri` (via `contentResolver.openInputStream`) to `filesDir/cards/{cardId}.jpg` on `Dispatchers.IO`, then save the document. If saving fails: delete the copied file, `Log.e`, rethrow.
 - **Read:** `whereEqualTo("gameId", gameId).get().await()`, build `SavedCard` with `doc.getString(...)` / `doc.getLong(...)`, sort by `createdAt` in Kotlin (`sortedByDescending`). Do not use `orderBy` together with `whereEqualTo` — that needs a composite index.
-- Use `applicationContext`. Don't catch exceptions in the repository except to clean up — the Activity logs and shows a message.
+- Use `applicationContext`. Don't catch exceptions in the repository except to clean up — the Fragment logs and shows a message.
 - `set(...).await()` waits for the server. Offline it waits until online — OK for the WIP demo.
 
 `SavedCard(id, nameEn, nameKo, category, cardKind, imagePath, createdAt)` — only what the list needs.
 
-## Game screen (`GameActivity`)
+## Collection tab (`CollectionFragment`)
 
-- `GameContract.createIntent(context, gameId)` with `EXTRA_GAME_ID`. Register the Activity in `AndroidManifest.xml`.
-- Toolbar with back arrow, title "Pokémon".
+- A bottom navigation tab: `MainActivity.showTab(MainContract.TAB_COLLECTION, query)`; `CollectionFragment.newInstance(query)` puts the search text in `arguments`. `gameId` is `"pokemon"`.
+- The shared toolbar in `MainActivity` shows the title "Pokémon" (no back arrow — it is a tab).
 - Header: card count with a plurals string (`1 card` / `N cards`).
 - Material `ChipGroup` (single selection, selection required): **All / Pokémon / Trainer / No category**. Filter the loaded list in Kotlin; don't query Firestore again.
-- `RecyclerView` + `GridLayoutManager(this, 3)`. Item: image (card ratio `63:88`, `centerCrop`) + `nameEn` (fallback `nameKo`).
+- `RecyclerView` + `GridLayoutManager(requireContext(), resources.getInteger(R.integer.card_grid_columns))` (3 columns, 6 in landscape). Item: image (card ratio `63:88`, `centerCrop`) + `nameEn` (fallback `nameKo`).
 - Image: `setImageURI(null)` then `setImageURI(Uri.fromFile(File(card.imagePath)))`.
 - Empty text when there are no cards, `ProgressBar` while loading.
-- Load in `onResume()` with `lifecycleScope.launch`, so a newly saved card shows when coming back.
+- Load in `onResume()` with `viewLifecycleOwner.lifecycleScope.launch`, so a newly saved card shows when coming back.
 - **Debug only** (`BuildConfig.DEBUG`): an "Add dummy card" button that saves a test card (yellow `Bitmap` → JPEG in `cacheDir` → `Uri.fromFile`) with a fake `CardInfo` (Pikachu ex, HP 200, Lightning). This is the insert/read test.
 
 ## Connecting to other screens (ask the owner first)
 
-- **Review (Soyeon):** Save button → `lifecycleScope.launch { repository.saveCard(cardInfo, imageUri, category) }` → open `GameContract.createIntent(this, "pokemon")` and `finish()`. Disable the button while saving; on error `Log.e` + short message.
-- **Home (Seoha):** the Pokémon collection card → `GameContract.createIntent(this, "pokemon")`.
+- **Review (Soyeon):** Save button → `viewLifecycleOwner.lifecycleScope.launch { repository.saveCard(cardInfo, imageUri, category) }` → `(activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)`. Disable the button while saving; on error `Log.e` + short message.
+- **Home (Seoha):** the Pokémon collection card → `(activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)`.
 
 ## Errors
 
-- try/catch in the Activity around repository calls: `Log.e(TAG, "...", e)`, hide the spinner, short message from `strings.xml`.
+- try/catch in the Fragment around repository calls: `Log.e(TAG, "...", e)`, hide the spinner, short message from `strings.xml`.
 - Rethrow `CancellationException`.
 - `PERMISSION_DENIED` → user not signed in, or the path is not `users/{uid}/cards`.
 
 ## Check before you finish
 
 - `assembleDebug` builds.
-- On a phone/emulator: open the Game screen → tap "Add dummy card" → the card appears in the grid, and in Firebase console → Firestore → `users/{uid}/cards` with all fields. A new anonymous user appears in Authentication → Users.
+- On a phone/emulator: open the Collection tab → tap "Add dummy card" → the card appears in the grid, and in Firebase console → Firestore → `users/{uid}/cards` with all fields. A new anonymous user appears in Authentication → Users.
 - Restart the app: the card is still there (same anonymous user, image still shows).
 - List the files you changed so they can be reviewed and committed (new files must be `git add`-ed).

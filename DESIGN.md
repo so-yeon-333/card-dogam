@@ -41,7 +41,7 @@ To match the authentic Stitch brand identity, we bundle open-source OFL-licensed
 ## 3. App Bar & Account Avatar
 
 - **App Bar**: Forest Green background (`#245C48`) with white title and navigation/action items.
-- **Profile / Account Entry**: Replaces the generic ACCOUNT text button with an accessible circular profile icon avatar (`contentDescription="Account & Profile"`), preserving existing account navigation (`LoginContract`).
+- **Profile / Account Entry**: Replaces the generic ACCOUNT text button with an accessible circular profile icon avatar (`contentDescription="Account & Profile"`), which opens the account screen (`LoginFragment`, shown on top of Home with an Up arrow).
 
 ## 4. Reusable Components & Selection States
 
