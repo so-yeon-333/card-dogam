@@ -55,16 +55,26 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
                 android:orientation="vertical"
                 android:padding="@dimen/space_16">
 
-                <ImageView
-                    android:id="@+id/imageCard"
+                <!-- The white area stays still; only the card image inside it tilts (CardTiltController). -->
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/card_detail_image_height"
                     android:background="@color/white"
-                    android:contentDescription="@string/card_detail_image_description"
-                    android:scaleType="fitCenter" />
+                    android:clipChildren="false">
+
+                    <ImageView
+                        android:id="@+id/imageCard"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/card_detail_image_description"
+                        android:scaleType="fitCenter" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/txtNameEn"
