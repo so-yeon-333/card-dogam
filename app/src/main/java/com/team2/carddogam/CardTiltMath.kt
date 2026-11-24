@@ -9,7 +9,7 @@ data class ScreenRates(val aroundX: Float, val aroundY: Float)
 object CardTiltMath {
 
     // The card never tilts more than this.
-    const val MAX_ANGLE_DEGREES = 15f
+    const val MAX_ANGLE_DEGREES = 25f
 
     // How much of the phone's turn is passed to the card (0.7 = 70 %).
     private const val SENSITIVITY = 0.7f
