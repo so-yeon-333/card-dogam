@@ -2,6 +2,7 @@
 <resources>
     <!-- Card info screen (CardDetailActivity) -->
     <string name="card_detail_title">Card info</string>
+    <string name="card_detail_tilt_hint">Tilt your phone to see the card in 3D</string>
     <string name="card_detail_edit">Edit</string>
     <string name="card_detail_retry">Try again</string>
     <string name="card_detail_load_failed">Could not load this card. Please check your connection.</string>

@@ -77,6 +77,17 @@
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/txtTiltHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:gravity="center"
+                    android:text="@string/card_detail_tilt_hint"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/txtNameEn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

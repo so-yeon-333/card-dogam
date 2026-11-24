@@ -26,10 +26,13 @@ class CardTiltController(context: Context, private val target: View) : SensorEve
         target.cameraDistance = CAMERA_DISTANCE * target.resources.displayMetrics.density
     }
 
+    // False without a gyroscope, or when the user turned off animations in Accessibility settings.
+    val isAvailable: Boolean
+        get() = gyroscope != null && ValueAnimator.areAnimatorsEnabled()
+
     fun start() {
-        // No gyroscope, or the user turned off animations in Accessibility settings: keep the card flat.
         val sensor = gyroscope ?: return
-        if (!ValueAnimator.areAnimatorsEnabled()) return
+        if (!isAvailable) return
 
         displayRotation = target.display?.rotation ?: Surface.ROTATION_0
         lastTimestampNs = 0L

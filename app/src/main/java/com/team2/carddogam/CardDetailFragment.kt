@@ -57,7 +57,10 @@ class CardDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val binding = _binding ?: return
 
-        tiltController = CardTiltController(view.context, binding.imageCard)
+        val tilt = CardTiltController(view.context, binding.imageCard)
+        tiltController = tilt
+        // Only promise the tilt when it can actually happen.
+        binding.txtTiltHint.visibility = if (tilt.isAvailable) View.VISIBLE else View.GONE
 
         binding.btnEdit.setOnClickListener {
             (activity as? MainActivity)?.openScreen(ReviewFragment.newInstanceForSaved(cardId))
