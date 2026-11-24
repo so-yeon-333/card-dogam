@@ -100,6 +100,11 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
+    fun replaceScreen(fragment: Fragment) {
+        supportFragmentManager.popBackStack()
+        openScreen(fragment)
+    }
+
     fun refreshChrome() {
         if (supportFragmentManager.backStackEntryCount > 0) {
             binding.bottomNav.visibility = View.GONE

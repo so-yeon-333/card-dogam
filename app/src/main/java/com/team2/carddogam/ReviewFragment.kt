@@ -5,19 +5,20 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import java.io.File
-import androidx.activity.viewModels
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.team2.carddogam.data.CardRepository
-import com.team2.carddogam.databinding.ActivityReviewBinding
+import com.team2.carddogam.databinding.FragmentReviewBinding
 import com.team2.carddogam.databinding.DialogEditFieldBinding
 import com.team2.carddogam.databinding.ItemReviewFieldBinding
 import com.team2.carddogam.databinding.ItemReviewHeaderBinding
@@ -25,61 +26,62 @@ import com.team2.carddogam.dictionary.PokemonNameDictionary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-class ReviewActivity : AppCompatActivity() {
+class ReviewFragment : Fragment() {
 
-    private lateinit var binding: ActivityReviewBinding
+    private var _binding: FragmentReviewBinding? = null
     private val viewModel: ReviewViewModel by viewModels()
 
     private val cardInfo: CardInfo?
         get() = viewModel.cardInfo
 
+    private var savedCardIdArg: String? = null
+    private var imageUriArg: Uri? = null
+    private var categoryArg: String = "NoCategory"
+    private var rawJsonArg: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityReviewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val initialLeft = binding.main.paddingLeft
-        val initialTop = binding.main.paddingTop
-        val initialRight = binding.main.paddingRight
-        val initialBottom = binding.main.paddingBottom
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
-                initialLeft + systemBars.left,
-                initialTop + systemBars.top,
-                initialRight + systemBars.right,
-                initialBottom + systemBars.bottom
-            )
-            insets
+        savedCardIdArg = arguments?.getString(ReviewContract.EXTRA_CARD_ID)?.takeIf { it.isNotBlank() }
+        categoryArg = arguments?.getString(ReviewContract.EXTRA_CATEGORY) ?: "NoCategory"
+        rawJsonArg = arguments?.getString(ReviewContract.EXTRA_RAW_JSON)
+        imageUriArg = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            arguments?.getParcelable(ReviewContract.EXTRA_IMAGE_URI, Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            arguments?.getParcelable(ReviewContract.EXTRA_IMAGE_URI)
         }
+    }
 
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val binding = FragmentReviewBinding.inflate(inflater, container, false)
+        _binding = binding
+        return binding.root
+    }
 
-        val savedCardId = intent.getStringExtra(ReviewContract.EXTRA_CARD_ID)?.takeIf { it.isNotBlank() }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val binding = _binding ?: return
+
+        val savedCardId = savedCardIdArg
         if (savedCardId != null) {
             setupSavedCard(savedCardId)
             return
         }
 
-        val imageUri: Uri? = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(ReviewContract.EXTRA_IMAGE_URI, Uri::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra(ReviewContract.EXTRA_IMAGE_URI)
-        }
-        val category = intent.getStringExtra(ReviewContract.EXTRA_CATEGORY) ?: run {
-            Log.e(TAG, "EXTRA_CATEGORY missing from intent, defaulting to NoCategory")
-            "NoCategory"
-        }
-        val rawJson = intent.getStringExtra(ReviewContract.EXTRA_RAW_JSON)
+        val imageUri = imageUriArg
+        val rawJson = rawJsonArg
 
         if (imageUri == null || rawJson == null) {
             Log.e(TAG, "Missing required review extras (imageUri or rawJson)")
-            Toast.makeText(this, R.string.review_data_missing, Toast.LENGTH_SHORT).show()
-            finish()
+            val ctx = context
+            if (ctx != null) {
+                Toast.makeText(ctx, R.string.review_data_missing, Toast.LENGTH_SHORT).show()
+            }
+            parentFragmentManager.popBackStack()
             return
         }
 
@@ -87,26 +89,40 @@ class ReviewActivity : AppCompatActivity() {
             val parsedInfo = CardInfoParser.parse(rawJson)
             if (parsedInfo == null) {
                 Log.e(TAG, "Failed to parse CardInfo from raw JSON")
-                Toast.makeText(this, R.string.review_data_missing, Toast.LENGTH_SHORT).show()
-                finish()
+                val ctx = context
+                if (ctx != null) {
+                    Toast.makeText(ctx, R.string.review_data_missing, Toast.LENGTH_SHORT).show()
+                }
+                parentFragmentManager.popBackStack()
                 return
             }
             viewModel.cardInfo = parsedInfo
         }
 
         val info = viewModel.cardInfo ?: return
-        populateUI(imageUri, category, info)
+        populateUI(imageUri, categoryArg, info)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (savedCardIdArg != null) {
+            (activity as? AppCompatActivity)?.supportActionBar?.title = getString(R.string.review_edit_card_title)
+        } else {
+            (activity as? AppCompatActivity)?.supportActionBar?.title = getString(R.string.review_card_title)
+        }
     }
 
     private fun setupSavedCard(cardId: String) {
-        supportActionBar?.setTitle(R.string.review_edit_card_title)
+        val binding = _binding ?: return
         binding.txtEditHint.setText(R.string.review_edit_saved_hint)
         binding.btnSave.setText(R.string.btn_save_changes)
         binding.btnSave.isEnabled = false
-        viewModel.loadSavedCard(this, cardId)
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        val ctx = context ?: return
+        viewModel.loadSavedCard(ctx, cardId)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.savedLoadState.collect { state ->
+                    val bind = _binding ?: return@collect
                     when (state) {
                         is ReviewViewModel.SavedLoadState.Loaded -> {
                             val info = viewModel.cardInfo ?: return@collect
@@ -116,12 +132,14 @@ class ReviewActivity : AppCompatActivity() {
                             setupUpdateButton(cardId)
                         }
                         is ReviewViewModel.SavedLoadState.NotFound -> {
-                            Toast.makeText(this@ReviewActivity, R.string.card_detail_not_found, Toast.LENGTH_SHORT).show()
-                            finish()
+                            val c = context ?: return@collect
+                            Toast.makeText(c, R.string.card_detail_not_found, Toast.LENGTH_SHORT).show()
+                            parentFragmentManager.popBackStack()
                         }
                         is ReviewViewModel.SavedLoadState.Error -> {
-                            Toast.makeText(this@ReviewActivity, R.string.card_detail_load_failed, Toast.LENGTH_SHORT).show()
-                            finish()
+                            val c = context ?: return@collect
+                            Toast.makeText(c, R.string.card_detail_load_failed, Toast.LENGTH_SHORT).show()
+                            parentFragmentManager.popBackStack()
                         }
                         else -> {}
                     }
@@ -131,27 +149,32 @@ class ReviewActivity : AppCompatActivity() {
     }
 
     private fun setupUpdateButton(cardId: String) {
-        // Replaces the new-card Save listener from populateUI; that block stays unchanged.
+        val binding = _binding ?: return
         binding.btnSave.isEnabled = true
         binding.btnSave.setOnClickListener {
             val info = viewModel.cardInfo ?: return@setOnClickListener
             binding.btnSave.isEnabled = false
-            lifecycleScope.launch {
+            val ctx = context ?: return@setOnClickListener
+            viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    CardRepository(this@ReviewActivity).updateCard(cardId, info)
-                    Toast.makeText(this@ReviewActivity, R.string.review_card_updated, Toast.LENGTH_SHORT).show()
-                    finish()
+                    CardRepository(ctx).updateCard(cardId, info)
+                    val c = context ?: return@launch
+                    Toast.makeText(c, R.string.review_card_updated, Toast.LENGTH_SHORT).show()
+                    parentFragmentManager.popBackStack()
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     Log.e(TAG, "Failed to update card $cardId", e)
-                    Toast.makeText(this@ReviewActivity, R.string.status_saving_failed, Toast.LENGTH_SHORT).show()
-                    binding.btnSave.isEnabled = true
+                    val c = context ?: return@launch
+                    Toast.makeText(c, R.string.status_saving_failed, Toast.LENGTH_SHORT).show()
+                    val b = _binding ?: return@launch
+                    b.btnSave.isEnabled = true
                 }
             }
         }
     }
 
     private fun populateUI(uri: Uri, cat: String, info: CardInfo) {
+        val binding = _binding ?: return
         binding.imageViewCard.setImageURI(uri)
 
         val missing = getString(R.string.value_missing)
@@ -165,20 +188,22 @@ class ReviewActivity : AppCompatActivity() {
 
         renderFields(info)
 
-        val repository = CardRepository(this)
+        val ctx = context ?: return
+        val repository = CardRepository(ctx)
         binding.btnSave.setOnClickListener {
             val infoToSave = cardInfo ?: return@setOnClickListener
             binding.btnSave.isEnabled = false
-            lifecycleScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
                 try {
                     repository.saveCard(infoToSave, uri, cat)
-                    startActivity(MainContract.createIntent(this@ReviewActivity, MainContract.TAB_COLLECTION))
-                    finish()
+                    (activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     Log.e(TAG, "Failed to save card", e)
-                    Toast.makeText(this@ReviewActivity, R.string.status_saving_failed, Toast.LENGTH_SHORT).show()
-                    binding.btnSave.isEnabled = true
+                    val c = context ?: return@launch
+                    Toast.makeText(c, R.string.status_saving_failed, Toast.LENGTH_SHORT).show()
+                    val b = _binding ?: return@launch
+                    b.btnSave.isEnabled = true
                 }
             }
         }
@@ -193,29 +218,32 @@ class ReviewActivity : AppCompatActivity() {
     )
 
     private fun updateDexInfo(info: CardInfo) {
+        val binding = _binding ?: return
         binding.txtDexInfo.visibility = View.GONE
         val isPokemon = info.cardKind.equals("Pokemon", ignoreCase = true)
         if (isPokemon && !info.nameEn.isNullOrBlank()) {
             val nameEn = info.nameEn
-            lifecycleScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
                 val entry = PokemonNameDictionary.lookup(nameEn)
                 viewModel.setDexNumber(entry?.dexNumber)
+                val bind = _binding ?: return@launch
+                val ctx = context ?: return@launch
                 if (entry != null) {
-                    val line1 = getString(R.string.dex_info_format, entry.dexNumber, entry.nameKo)
+                    val line1 = ctx.getString(R.string.dex_info_format, entry.dexNumber, entry.nameKo)
                     val cardNameKo = info.nameKo
                     if (!cardNameKo.isNullOrBlank()) {
                         val cleanedCardName = cardNameKo.replace(Regex("\\s+"), "")
                         val cleanedOfficialName = entry.nameKo.replace(Regex("\\s+"), "")
                         if (!cleanedCardName.contains(cleanedOfficialName, ignoreCase = true)) {
-                            val line2 = getString(R.string.dex_name_mismatch, cardNameKo)
-                            binding.txtDexInfo.text = "$line1\n$line2"
+                            val line2 = ctx.getString(R.string.dex_name_mismatch, cardNameKo)
+                            bind.txtDexInfo.text = "$line1\n$line2"
                         } else {
-                            binding.txtDexInfo.text = line1
+                            bind.txtDexInfo.text = line1
                         }
                     } else {
-                        binding.txtDexInfo.text = line1
+                        bind.txtDexInfo.text = line1
                     }
-                    binding.txtDexInfo.visibility = View.VISIBLE
+                    bind.txtDexInfo.visibility = View.VISIBLE
                 }
             }
         } else {
@@ -224,6 +252,7 @@ class ReviewActivity : AppCompatActivity() {
     }
 
     private fun renderFields(info: CardInfo) {
+        val binding = _binding ?: return
         binding.fieldContainer.removeAllViews()
         val items = buildFields(info)
         for (item in items) {
@@ -257,6 +286,8 @@ class ReviewActivity : AppCompatActivity() {
     }
 
     private fun showEditDialog(field: ReviewItem.Field) {
+        val binding = _binding ?: return
+        val ctx = context ?: return
         val dialogBinding = DialogEditFieldBinding.inflate(layoutInflater)
         dialogBinding.editFieldValue.setText(field.value ?: "")
 
@@ -272,16 +303,17 @@ class ReviewActivity : AppCompatActivity() {
             dialogBinding.editFieldValue.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         }
 
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(ctx)
             .setTitle(field.label)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.btn_apply) { _, _ ->
+                val bind = _binding ?: return@setPositiveButton
                 val newText = dialogBinding.editFieldValue.text?.toString().orEmpty()
                 viewModel.applyEdit(field.key, newText)
                 val updatedInfo = cardInfo ?: return@setPositiveButton
                 val nameKo = updatedInfo.nameKo ?: getString(R.string.value_missing)
                 val nameEn = updatedInfo.nameEn ?: getString(R.string.value_missing)
-                binding.txtName.text = getString(R.string.card_name_format, nameKo, nameEn)
+                bind.txtName.text = getString(R.string.card_name_format, nameKo, nameEn)
                 renderFields(updatedInfo)
                 if (field.key == "nameEn" || field.key == "nameKo") {
                     updateDexInfo(updatedInfo)
@@ -347,7 +379,30 @@ class ReviewActivity : AppCompatActivity() {
         return list
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
     companion object {
-        private const val TAG = "ReviewActivity"
+        private const val TAG = "ReviewFragment"
+
+        fun newInstance(imageUri: Uri, category: String, rawJson: String): ReviewFragment {
+            return ReviewFragment().apply {
+                arguments = Bundle().apply {
+                    putParcelable(ReviewContract.EXTRA_IMAGE_URI, imageUri)
+                    putString(ReviewContract.EXTRA_CATEGORY, category)
+                    putString(ReviewContract.EXTRA_RAW_JSON, rawJson)
+                }
+            }
+        }
+
+        fun newInstanceForSaved(cardId: String): ReviewFragment {
+            return ReviewFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ReviewContract.EXTRA_CARD_ID, cardId)
+                }
+            }
+        }
     }
 }

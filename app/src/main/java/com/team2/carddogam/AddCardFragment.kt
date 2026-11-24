@@ -123,13 +123,9 @@ class AddCardFragment : Fragment() {
             }
             if (!hasNavigated) {
                 hasNavigated = true
-                val readingIntent = ReadingContract.createIntent(
-                    ctx,
-                    ReadingActivity::class.java,
-                    uri,
-                    selectedCategory
+                (activity as? MainActivity)?.openScreen(
+                    ReadingFragment.newInstance(uri, selectedCategory)
                 )
-                startActivity(readingIntent)
             }
         }
 

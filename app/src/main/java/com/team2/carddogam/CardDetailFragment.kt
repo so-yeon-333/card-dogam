@@ -57,8 +57,7 @@ class CardDetailFragment : Fragment() {
         val binding = _binding ?: return
 
         binding.btnEdit.setOnClickListener {
-            val ctx = context ?: return@setOnClickListener
-            startActivity(ReviewContract.createIntentForSaved(ctx, cardId))
+            (activity as? MainActivity)?.openScreen(ReviewFragment.newInstanceForSaved(cardId))
         }
         binding.btnDelete.setOnClickListener {
             showDeleteDialog()
