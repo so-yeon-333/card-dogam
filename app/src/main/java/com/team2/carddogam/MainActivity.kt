@@ -15,6 +15,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.team2.carddogam.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -105,20 +107,39 @@ class MainActivity : AppCompatActivity() {
         openScreen(fragment)
     }
 
+    fun showLoginGate() {
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, LoginFragment())
+            .commit()
+        binding.bottomNav.visibility = View.GONE
+        binding.btnAddCard.visibility = View.GONE
+        supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        supportActionBar?.title = getString(R.string.login_title)
+    }
+
     fun refreshChrome() {
         if (supportFragmentManager.backStackEntryCount > 0) {
             binding.bottomNav.visibility = View.GONE
             binding.btnAddCard.visibility = View.GONE
             supportActionBar?.setDisplayHomeAsUpEnabled(true)
         } else {
-            binding.bottomNav.visibility = View.VISIBLE
-            supportActionBar?.setDisplayHomeAsUpEnabled(false)
-            val itemId = when (supportFragmentManager.findFragmentById(R.id.fragmentContainer)) {
-                is CollectionFragment -> R.id.nav_collection
-                is PetFragment -> R.id.nav_pet
-                else -> R.id.nav_home
+            val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+            if (currentFrag is LoginFragment) {
+                binding.bottomNav.visibility = View.GONE
+                binding.btnAddCard.visibility = View.GONE
+                supportActionBar?.setDisplayHomeAsUpEnabled(false)
+                supportActionBar?.title = getString(R.string.login_title)
+            } else {
+                binding.bottomNav.visibility = View.VISIBLE
+                supportActionBar?.setDisplayHomeAsUpEnabled(false)
+                val itemId = when (currentFrag) {
+                    is CollectionFragment -> R.id.nav_collection
+                    is PetFragment -> R.id.nav_pet
+                    else -> R.id.nav_home
+                }
+                updateChrome(itemId)
             }
-            updateChrome(itemId)
         }
     }
 
@@ -139,6 +160,8 @@ class MainActivity : AppCompatActivity() {
             binding.bottomNav.menu.findItem(itemId)?.isChecked = true
         }
 
+        binding.bottomNav.visibility = View.VISIBLE
+        supportActionBar?.setDisplayHomeAsUpEnabled(false)
         updateChrome(itemId)
     }
 
@@ -180,6 +203,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        if (action == Intent.ACTION_MAIN) {
+            val currentUser = Firebase.auth.currentUser
+            if (!(currentUser != null && !currentUser.isAnonymous)) {
+                showLoginGate()
+                return
+            }
+        }
+
         val tab = intent.getStringExtra(MainContract.EXTRA_TAB) ?: MainContract.TAB_HOME
         val query = intent.getStringExtra(MainContract.EXTRA_QUERY)
         showTab(tab, query)
@@ -210,8 +241,13 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_account -> {
-                startActivity(LoginContract.createIntent(this))
-                true
+                val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+                if (currentFrag is LoginFragment) {
+                    true
+                } else {
+                    openScreen(LoginFragment())
+                    true
+                }
             }
             else -> super.onOptionsItemSelected(item)
         }
