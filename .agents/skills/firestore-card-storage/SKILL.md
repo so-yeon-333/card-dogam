@@ -11,7 +11,7 @@ Flow: **Card Review** has a `CardInfo` + image `Uri` + category → `CardReposit
 
 ## Before you start
 
-- Read `AGENTS.md`. Follow its rules (one Activity per screen, coroutines, `Log.e`, strings in `strings.xml`, simple code).
+- Read `AGENTS.md`. Follow its rules (main tabs are Fragments, other screens are Activities, coroutines, `Log.e`, strings in `strings.xml`, simple code).
 - Explain your plan and list the files you will change. Wait for "go" before editing.
 - Only edit Michael's files (below). `CardInfo.kt`, Review, Reading, Home and Add card belong to others — ask first.
 - Do not touch App Check files (`src/debug/`, `src/release/`, `CardDogamApplication`).

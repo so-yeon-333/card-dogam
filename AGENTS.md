@@ -16,7 +16,17 @@ Android app that reads Korean Pokémon TCG cards and shows the game information 
 
 Home → Add card (category, scan or gallery) → Reading (Gemini reads the photo) → Card Review (check / edit) → Save → Game (card list)
 
-- One Activity per screen, move with `Intent` and a `*Contract` object (`ReadingContract`, `ReviewContract`, `GameContract`). No Fragments / Navigation / Compose.
+Home and the other main tabs are Fragments inside `MainActivity` (bottom navigation).
+
+- Main tabs use a bottom navigation bar: `MainActivity` hosts the tab Fragments with a `BottomNavigationView` and `supportFragmentManager` transactions. No Navigation component, no Compose.
+- Every other screen (Add card, Reading, Review, Card info, Login) stays one Activity, opened with `Intent` and a `*Contract` object (`ReadingContract`, `ReviewContract`, `GameContract`).
+- Fragment rules:
+  - View Binding: create it in `onViewCreated` with `XxxBinding.bind(view)`. If you keep it in a field, make the field nullable and set it to `null` in `onDestroyView`. Never write `_binding!!` (MUST 3).
+  - Collect flows with `viewLifecycleOwner.lifecycleScope` + `viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED)`, not the Fragment's own `lifecycleScope`.
+  - ViewModel: `by viewModels()`; `by activityViewModels()` only to share state with `MainActivity`.
+  - Keep the no-argument constructor. Pass values with `arguments` (a `newInstance` function), never constructor parameters.
+  - In `MainActivity.onCreate`, add the first Fragment only when `savedInstanceState == null`, so rotation keeps the selected tab.
+  - After a suspend call, use `context ?: return` / `view ?: return` instead of `requireContext()` / `requireView()`, because the Fragment can be gone.
 - Reading → Review passes the raw Gemini JSON; Review parses it with `CardInfoParser`.
 - If Gemini fails or times out (20 s), Reading shows an ML Kit OCR + translation fallback (`OcrFallback`).
 
@@ -24,7 +34,7 @@ Home → Add card (category, scan or gallery) → Reading (Gemini reads the phot
 
 - Kotlin, XML Views, View Binding, Material 3 (`Theme.CardDogam`).
 - Screen state that must survive rotation: a plain `ViewModel` (`ReadingViewModel` with `StateFlow`, `ReviewViewModel`). Collect with `repeatOnLifecycle(Lifecycle.State.STARTED)`.
-- Firebase AI Logic with `gemini-3.5-flash-lite` only. Cloud Firestore + Anonymous Auth for saving (not Room).
+- Firebase AI Logic with `gemini-3.5-flash-lite` only. Cloud Firestore + Anonymous Auth for saving. Michael is adding Room for offline saving — do not add Room code unless the prompt asks for it.
 - Retrofit 3 + Gson for PokéAPI (`dictionary/`). ML Kit: Document Scanner, Korean text recognition, translate.
 - Coroutines: `lifecycleScope` / `viewModelScope`, network / image / DB work on `Dispatchers.IO`. Use `Task.await()` for Firebase and ML Kit tasks.
 - Add libraries only via `gradle/libs.versions.toml`, and only after asking.

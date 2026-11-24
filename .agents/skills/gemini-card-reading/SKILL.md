@@ -9,7 +9,7 @@ Flow: Add card gives an image `Uri` → **ReadingActivity** sends the photo to G
 
 ## Before you start
 
-- Read `AGENTS.md`. Follow its rules (one Activity per screen, coroutines, `Log.e`, simple code).
+- Read `AGENTS.md`. Follow its rules (main tabs are Fragments, other screens are Activities, coroutines, `Log.e`, simple code).
 - Explain your plan and list the files you will change. Wait for approval before editing.
 - Only edit Soyeon's files (Reading, Card Review, Gemini, CardInfo). Ask before touching anyone else's file.
 
