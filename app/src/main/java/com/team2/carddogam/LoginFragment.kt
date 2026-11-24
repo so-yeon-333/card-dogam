@@ -1,14 +1,11 @@
 package com.team2.carddogam
 
-import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -17,6 +14,8 @@ import androidx.credentials.exceptions.ClearCredentialException
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -25,90 +24,76 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
-import com.team2.carddogam.databinding.ActivityLoginBinding
+import com.team2.carddogam.databinding.FragmentLoginBinding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-class LoginActivity : AppCompatActivity() {
+class LoginFragment : Fragment() {
 
-    private lateinit var binding: ActivityLoginBinding
+    private var _binding: FragmentLoginBinding? = null
     private val viewModel: LoginViewModel by viewModels()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val binding = FragmentLoginBinding.inflate(inflater, container, false)
+        _binding = binding
+        return binding.root
+    }
 
-        val fromHome = intent.getBooleanExtra(LoginContract.EXTRA_FROM_HOME, false)
-        val currentUser = Firebase.auth.currentUser
-
-        if (!fromHome && currentUser != null && !currentUser.isAnonymous) {
-            navigateToHome()
-            return
-        }
-
-        binding = ActivityLoginBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        val initialLeft = binding.main.paddingLeft
-        val initialTop = binding.main.paddingTop
-        val initialRight = binding.main.paddingRight
-        val initialBottom = binding.main.paddingBottom
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
-                initialLeft + systemBars.left,
-                initialTop + systemBars.top,
-                initialRight + systemBars.right,
-                initialBottom + systemBars.bottom
-            )
-            insets
-        }
-
-        setSupportActionBar(binding.toolbar)
-        if (fromHome) {
-            supportActionBar?.setDisplayHomeAsUpEnabled(true)
-            binding.toolbar.setNavigationOnClickListener {
-                navigateToHome()
-            }
-        }
-
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         setupListeners()
         observeState()
     }
 
+    override fun onResume() {
+        super.onResume()
+        (activity as? AppCompatActivity)?.supportActionBar?.title = getString(R.string.login_title)
+    }
+
     private fun setupListeners() {
+        val binding = _binding ?: return
+
         binding.btnSignIn.setOnClickListener {
-            val email = binding.editEmail.text?.toString().orEmpty()
-            val password = binding.editPassword.text?.toString().orEmpty()
+            val bind = _binding ?: return@setOnClickListener
+            val email = bind.editEmail.text?.toString().orEmpty()
+            val password = bind.editPassword.text?.toString().orEmpty()
             viewModel.signIn(email, password)
         }
 
         binding.btnCreateAccount.setOnClickListener {
-            val email = binding.editEmail.text?.toString().orEmpty()
-            val password = binding.editPassword.text?.toString().orEmpty()
+            val bind = _binding ?: return@setOnClickListener
+            val email = bind.editEmail.text?.toString().orEmpty()
+            val password = bind.editPassword.text?.toString().orEmpty()
             viewModel.createAccount(email, password)
         }
 
         binding.btnGoogle.setOnClickListener {
-            binding.btnGoogle.isEnabled = false
-            lifecycleScope.launch {
+            val bind = _binding ?: return@setOnClickListener
+            bind.btnGoogle.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val credentialManager = CredentialManager.create(this@LoginActivity)
+                    val ctx = context ?: return@launch
+                    val act = activity ?: return@launch
+                    val credentialManager = CredentialManager.create(ctx)
                     val googleIdOption = GetSignInWithGoogleOption.Builder(getString(R.string.default_web_client_id))
                         .build()
                     val request = GetCredentialRequest.Builder()
                         .addCredentialOption(googleIdOption)
                         .build()
-                    val result = credentialManager.getCredential(this@LoginActivity, request)
+                    val result = credentialManager.getCredential(act, request)
                     val credential = result.credential
+                    val b = _binding ?: return@launch
                     if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                         val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
                         val idToken = googleIdTokenCredential.idToken
                         viewModel.signInWithGoogle(idToken)
                     } else {
-                        binding.txtError.text = getString(R.string.error_google_invalid_credential)
-                        binding.txtError.visibility = View.VISIBLE
+                        b.txtError.text = getString(R.string.error_google_invalid_credential)
+                        b.txtError.visibility = View.VISIBLE
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -116,22 +101,27 @@ class LoginActivity : AppCompatActivity() {
                     // User closed dialog -> do nothing
                 } catch (e: NoCredentialException) {
                     Log.e(TAG, "No credential available", e)
-                    binding.txtError.text = getString(R.string.error_google_no_account)
-                    binding.txtError.visibility = View.VISIBLE
+                    val b = _binding ?: return@launch
+                    b.txtError.text = getString(R.string.error_google_no_account)
+                    b.txtError.visibility = View.VISIBLE
                 } catch (e: GetCredentialException) {
                     Log.e(TAG, "GetCredential failed", e)
-                    binding.txtError.text = getString(R.string.error_google_sign_in_failed)
-                    binding.txtError.visibility = View.VISIBLE
+                    val b = _binding ?: return@launch
+                    b.txtError.text = getString(R.string.error_google_sign_in_failed)
+                    b.txtError.visibility = View.VISIBLE
                 } catch (e: GoogleIdTokenParsingException) {
                     Log.e(TAG, "Failed to parse Google ID token", e)
-                    binding.txtError.text = getString(R.string.error_google_invalid_credential)
-                    binding.txtError.visibility = View.VISIBLE
+                    val b = _binding ?: return@launch
+                    b.txtError.text = getString(R.string.error_google_invalid_credential)
+                    b.txtError.visibility = View.VISIBLE
                 } catch (e: Exception) {
                     Log.e(TAG, "Unexpected Google sign in error", e)
-                    binding.txtError.text = getString(R.string.error_google_sign_in_failed)
-                    binding.txtError.visibility = View.VISIBLE
+                    val b = _binding ?: return@launch
+                    b.txtError.text = getString(R.string.error_google_sign_in_failed)
+                    b.txtError.visibility = View.VISIBLE
                 } finally {
-                    binding.btnGoogle.isEnabled = viewModel.uiState.value !is LoginViewModel.UiState.Loading
+                    val b = _binding ?: return@launch
+                    b.btnGoogle.isEnabled = viewModel.uiState.value !is LoginViewModel.UiState.Loading
                 }
             }
         }
@@ -141,9 +131,10 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.btnSignOut.setOnClickListener {
-            lifecycleScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val credentialManager = CredentialManager.create(this@LoginActivity)
+                    val ctx = context ?: return@launch
+                    val credentialManager = CredentialManager.create(ctx)
                     credentialManager.clearCredentialState(ClearCredentialStateRequest())
                 } catch (e: CancellationException) {
                     throw e
@@ -160,8 +151,8 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun observeState() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     updateUi(state)
                 }
@@ -170,6 +161,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun updateUi(state: LoginViewModel.UiState) {
+        val binding = _binding ?: return
         val currentUser = Firebase.auth.currentUser
         val isAnonymous = currentUser == null || currentUser.isAnonymous
         val isSignedIn = currentUser != null && !currentUser.isAnonymous
@@ -213,26 +205,22 @@ class LoginActivity : AppCompatActivity() {
                 navigateToHome()
             }
             is LoginViewModel.UiState.SignedOut -> {
-                // Restart LoginActivity without EXTRA_FROM_HOME so Back cannot return to Home
-                val intent = Intent(this, LoginActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                startActivity(intent)
-                finish()
+                (activity as? MainActivity)?.showLoginGate()
             }
             else -> {}
         }
     }
 
     private fun navigateToHome() {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-        startActivity(intent)
-        finish()
+        (activity as? MainActivity)?.showTab(MainContract.TAB_HOME, null)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     companion object {
-        private const val TAG = "LoginActivity"
+        private const val TAG = "LoginFragment"
     }
 }

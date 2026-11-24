@@ -5,7 +5,7 @@ Android app that reads Korean Pokémon TCG cards and shows the game information 
 ## MUST (check every one before you finish)
 
 1. Plan first, then STOP and wait for "go". Edit only the files in the plan.
-2. Edit the CURRENT file. Never rewrite a whole file from memory or from an old version. Keep code you were not asked to change exactly as it is (especially other members' code, e.g. the Save button in `ReviewActivity`).
+2. Edit the CURRENT file. Never rewrite a whole file from memory or from an old version. Keep code you were not asked to change exactly as it is (especially other members' code, e.g. the Save button in `ReviewFragment`).
 3. No `!!`. Use `?: return`, `?.let`, or a null check.
 4. No hardcoded text, colors or sizes in code or layouts: text → `strings.xml`, sizes → `dimens.xml` (`space_4/8/12/16`), colors → theme attributes (`?attr/colorPrimary`, `?attr/colorOnSurfaceVariant`).
 5. Every `catch`: rethrow `CancellationException` first, then `Log.e(TAG, "...", e)`. Never swallow exceptions. For timeouts use `withTimeoutOrNull`, not `withTimeout`.
@@ -14,12 +14,18 @@ Android app that reads Korean Pokémon TCG cards and shows the game information 
 
 ## Screen flow
 
-Home → Add card (category, scan or gallery) → Reading (Gemini reads the photo) → Card Review (check / edit) → Save → Game (card list)
+Home → Add card (category, scan or gallery) → Reading (Gemini reads the photo) → Card Review (check / edit) → Save → Collection tab
 
-Home and the other main tabs are Fragments inside `MainActivity` (bottom navigation).
+Bottom navigation tabs: `HomeFragment` · `CollectionFragment` · `PetFragment`. Other screens open on top of the tabs: `AddCardFragment` → `ReadingFragment` → `ReviewFragment`, `CardDetailFragment` → `ReviewFragment` (edit a saved card), `LoginFragment` (account icon).
 
-- Main tabs use a bottom navigation bar: `MainActivity` hosts the tab Fragments with a `BottomNavigationView` and `supportFragmentManager` transactions. No Navigation component, no Compose.
-- Every other screen (Add card, Reading, Review, Card info, Login) stays one Activity, opened with `Intent` and a `*Contract` object (`ReadingContract`, `ReviewContract`, `GameContract`).
+- Single Activity: `MainActivity` is the only Activity (and the launcher). Every screen is a Fragment shown with `supportFragmentManager`. No Navigation component, no Compose. Do not add new Activities.
+- Navigate only through `MainActivity`: `showTab(tab, query)` (pops the whole back stack, then replaces the tab, NO back stack), `openScreen(fragment)` (`replace` + `addToBackStack(null)`), `replaceScreen(fragment)` (pop one, then open — Reading → Review), `showLoginGate()` (Login as the root, no back stack). Call them with `(activity as? MainActivity)?.…`.
+- `refreshChrome()` (back stack listener) hides the bottom bar and the Add card FAB and shows the Up arrow while the back stack is not empty, and also on the login gate.
+- Open a screen with `XxxFragment.newInstance(...)` when it needs values (in `arguments`, keys from its `*Contract`), otherwise `XxxFragment()`. Never with an `Intent`.
+- One shared toolbar in `MainActivity`: each Fragment sets its title in `onResume`. The account icon stays in the toolbar menu.
+- One Add card FAB in `MainActivity`: shown on Home and Collection, hidden everywhere else.
+- Launch: on a launcher start (`ACTION_MAIN`) a user who is not signed in (null or anonymous) sees the login gate; a signed-in user goes to Home.
+- Outside entry points (share-to, Quick Settings tile, home screen widget) open `MainActivity` with `MainContract` extras (`EXTRA_SCREEN`, `EXTRA_TAB`, `EXTRA_QUERY`) or `ACTION_SEND`. `handleEntryIntent()` reads them in `onCreate` (only when `savedInstanceState == null`) and in `onNewIntent`.
 - Fragment rules:
   - View Binding: create it in `onViewCreated` with `XxxBinding.bind(view)`. If you keep it in a field, make the field nullable and set it to `null` in `onDestroyView`. Never write `_binding!!` (MUST 3).
   - Collect flows with `viewLifecycleOwner.lifecycleScope` + `viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED)`, not the Fragment's own `lifecycleScope`.
@@ -45,7 +51,7 @@ Home and the other main tabs are Fragments inside `MainActivity` (bottom navigat
 
 - Use `DESIGN.md` as the official design standard for the app (light mode is the official design standard; dark mode support is out of scope for now).
 - Protect the currently implemented Home and Add Card colors, typography, spacing, layout, and component styling as approved baseline screens.
-- Apply the same design system to Reading, Review, Game, Database, etc., in future steps.
+- Apply the same design system to Reading, Review, Collection, Card info, etc., in future steps.
 - Design system application and screen redesign are separate tasks.
 - Changing hardcoded values to resources or theme attributes must not alter actual screen appearance and behavior.
 - User-facing text must go to `strings.xml`, common spacing to `dimens.xml`, and theme-dependent colors to appropriate theme attributes.
@@ -55,10 +61,10 @@ Home and the other main tabs are Fragments inside `MainActivity` (bottom navigat
 
 ## Owners — do not edit another member's files unless the user says so
 
-- Seoha: `AddCardActivity`, `ImageProcessor`, `ImageSizeCalculator`, `ReadingContract`, `MainActivity` (Home), `ScanCardTileService`, `DESIGN.md`
-- Soyeon: `ReadingActivity`, `ReadingViewModel`, `CardPrompt`, `CardInfo`, `CardInfoParser`, `OcrFallback`, Review files (`ReviewActivity`, `ReviewViewModel`, `ReviewField`, `ReviewContract`), `dictionary/`
-- Michael: `data/` (`CardRepository`, `CardInfoMapper`, `SavedCard`), `GameActivity`, `GameContract`, `CardAdapter`
-- Shared code inside someone else's file (e.g. Michael's save call inside `ReviewActivity`) belongs to that person.
+- Seoha: `AddCardFragment`, `ImageProcessor`, `ImageSizeCalculator`, `ReadingContract`, `HomeFragment`, `ScanCardTileService`, `DESIGN.md`
+- Soyeon: `MainActivity` + `MainContract` (navigation host), `ReadingFragment`, `ReadingViewModel`, `CardPrompt`, `CardInfo`, `CardInfoParser`, `OcrFallback`, Review files (`ReviewFragment`, `ReviewViewModel`, `ReviewField`, `ReviewContract`), `LoginFragment`, `LoginViewModel`, `PetFragment`, `dictionary/`
+- Michael: `data/` (`CardRepository`, `CardInfoMapper`, `SavedCard`), `CollectionFragment`, `CardDetailFragment`, `CardDetailViewModel`, `CardDetailContract`, `CardAdapter`, `widget/`
+- Shared code inside someone else's file (e.g. Michael's save call inside `ReviewFragment`) belongs to that person.
 
 ## Don't touch
 

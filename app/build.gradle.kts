@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.mlkit.translate)
     debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

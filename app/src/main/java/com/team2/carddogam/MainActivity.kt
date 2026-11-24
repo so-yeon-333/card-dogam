@@ -1,20 +1,23 @@
 package com.team2.carddogam
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
-import com.team2.carddogam.data.CardRepository
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.team2.carddogam.databinding.ActivityMainBinding
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -29,45 +32,203 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
         setSupportActionBar(binding.toolbar)
 
-
         binding.btnAddCard.setOnClickListener {
-            startActivity(Intent(this, AddCardActivity::class.java))
+            openScreen(AddCardFragment.newInstance(null))
         }
-        binding.cardPokemonCollection.setOnClickListener {
-            startActivity(GameContract.createIntent(this, "pokemon"))
+
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {
+                    showTab(MainContract.TAB_HOME, null)
+                    true
+                }
+                R.id.nav_collection -> {
+                    showTab(MainContract.TAB_COLLECTION, null)
+                    true
+                }
+                R.id.nav_pet -> {
+                    showTab(MainContract.TAB_PET, null)
+                    true
+                }
+                else -> false
+            }
         }
-        binding.editSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
-                startActivity(GameContract.createIntent(this, "pokemon", binding.editSearch.text?.toString()?.trim()))
-                true
+
+        supportFragmentManager.addOnBackStackChangedListener {
+            refreshChrome()
+        }
+
+        if (savedInstanceState == null) {
+            handleEntryIntent(intent)
+        } else {
+            refreshChrome()
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                } else if (binding.bottomNav.selectedItemId != R.id.nav_home) {
+                    showTab(MainContract.TAB_HOME, null)
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleEntryIntent(intent)
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
+    }
+
+    fun openScreen(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
+
+    fun replaceScreen(fragment: Fragment) {
+        supportFragmentManager.popBackStack()
+        openScreen(fragment)
+    }
+
+    fun showLoginGate() {
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, LoginFragment())
+            .commit()
+        binding.bottomNav.visibility = View.GONE
+        binding.btnAddCard.visibility = View.GONE
+        supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        supportActionBar?.title = getString(R.string.login_title)
+    }
+
+    fun refreshChrome() {
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            binding.bottomNav.visibility = View.GONE
+            binding.btnAddCard.visibility = View.GONE
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        } else {
+            val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+            if (currentFrag is LoginFragment) {
+                binding.bottomNav.visibility = View.GONE
+                binding.btnAddCard.visibility = View.GONE
+                supportActionBar?.setDisplayHomeAsUpEnabled(false)
+                supportActionBar?.title = getString(R.string.login_title)
             } else {
-                false
+                binding.bottomNav.visibility = View.VISIBLE
+                supportActionBar?.setDisplayHomeAsUpEnabled(false)
+                val itemId = when (currentFrag) {
+                    is CollectionFragment -> R.id.nav_collection
+                    is PetFragment -> R.id.nav_pet
+                    else -> R.id.nav_home
+                }
+                updateChrome(itemId)
             }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        loadCardCount()
+    fun showTab(tab: String, query: String?) {
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
+        val (fragment, itemId) = when (tab) {
+            MainContract.TAB_COLLECTION -> Pair(CollectionFragment.newInstance(query), R.id.nav_collection)
+            MainContract.TAB_PET -> Pair(PetFragment(), R.id.nav_pet)
+            else -> Pair(HomeFragment(), R.id.nav_home)
+        }
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment)
+            .commit()
+
+        if (binding.bottomNav.selectedItemId != itemId) {
+            binding.bottomNav.menu.findItem(itemId)?.isChecked = true
+        }
+
+        binding.bottomNav.visibility = View.VISIBLE
+        supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        updateChrome(itemId)
     }
 
-    // Shows the real number of saved cards, or the empty message when there are none.
-    private fun loadCardCount() {
-        lifecycleScope.launch {
-            try {
-                val count = CardRepository(this@MainActivity).getCardCount("pokemon").toInt()
-                binding.collectionPokemonCount.text =
-                    resources.getQuantityString(R.plurals.card_count, count, count)
-                binding.collectionPokemonCount.visibility = if (count > 0) View.VISIBLE else View.GONE
-                binding.txtEmptyCollection.visibility = if (count > 0) View.GONE else View.VISIBLE
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                Log.e(TAG, "Failed to load card count", e)
+    fun handleEntryIntent(intent: Intent) {
+        val action = intent.action
+        val type = intent.type
+        val screen = intent.getStringExtra(MainContract.EXTRA_SCREEN)
+
+        if (action == Intent.ACTION_SEND && type?.startsWith("image/") == true) {
+            val sharedUri = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            }
+            if (sharedUri != null) {
+                showTab(MainContract.TAB_HOME, null)
+                openScreen(AddCardFragment.newInstance(sharedUri))
+            } else {
+                Log.e(TAG, "Shared image URI is null")
+                Toast.makeText(this, R.string.scanner_result_missing, Toast.LENGTH_SHORT).show()
+                showTab(MainContract.TAB_HOME, null)
+            }
+            return
+        }
+
+        if (screen == MainContract.SCREEN_ADD_CARD) {
+            showTab(MainContract.TAB_HOME, null)
+            openScreen(AddCardFragment.newInstance(null))
+            return
+        }
+
+        if (screen == MainContract.SCREEN_CARD_DETAIL) {
+            val cardId = intent.getStringExtra(CardDetailContract.EXTRA_CARD_ID)
+            if (!cardId.isNullOrBlank()) {
+                showTab(MainContract.TAB_HOME, null)
+                openScreen(CardDetailFragment.newInstance(cardId))
+                return
+            }
+        }
+
+        if (action == Intent.ACTION_MAIN) {
+            val currentUser = Firebase.auth.currentUser
+            if (!(currentUser != null && !currentUser.isAnonymous)) {
+                showLoginGate()
+                return
+            }
+        }
+
+        val tab = intent.getStringExtra(MainContract.EXTRA_TAB) ?: MainContract.TAB_HOME
+        val query = intent.getStringExtra(MainContract.EXTRA_QUERY)
+        showTab(tab, query)
+    }
+
+    private fun updateChrome(itemId: Int) {
+        when (itemId) {
+            R.id.nav_collection -> {
+                supportActionBar?.title = getString(R.string.collection_pokemon_title)
+                binding.btnAddCard.visibility = View.VISIBLE
+            }
+            R.id.nav_pet -> {
+                supportActionBar?.title = getString(R.string.nav_pet)
+                binding.btnAddCard.visibility = View.GONE
+            }
+            else -> {
+                supportActionBar?.title = getString(R.string.home_title)
+                binding.btnAddCard.visibility = View.VISIBLE
             }
         }
     }
@@ -80,8 +241,13 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_account -> {
-                startActivity(LoginContract.createIntent(this))
-                true
+                val currentFrag = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+                if (currentFrag is LoginFragment) {
+                    true
+                } else {
+                    openScreen(LoginFragment())
+                    true
+                }
             }
             else -> super.onOptionsItemSelected(item)
         }

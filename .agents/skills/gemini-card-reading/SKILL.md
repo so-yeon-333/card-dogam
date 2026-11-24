@@ -5,32 +5,34 @@ description: Use when adding or changing code that sends a card photo to Gemini 
 
 # Gemini card reading (Soyeon's part)
 
-Flow: Add card gives an image `Uri` → **ReadingActivity** sends the photo to Gemini → the JSON reply becomes a `CardInfo` → **Card Review** shows it.
+Flow: `AddCardFragment` gives an image `Uri` → **`ReadingFragment`** (with `ReadingViewModel`) sends the photo to Gemini → the JSON reply becomes a `CardInfo` → **`ReviewFragment`** shows it.
+
+> All screens are Fragments inside `MainActivity` (see `AGENTS.md`). Reading hands over to Review with `(activity as? MainActivity)?.replaceScreen(ReviewFragment.newInstance(uri, category, rawJson))`.
 
 ## Before you start
 
-- Read `AGENTS.md`. Follow its rules (main tabs are Fragments, other screens are Activities, coroutines, `Log.e`, simple code).
+- Read `AGENTS.md`. Follow its rules (single Activity: every screen is a Fragment in `MainActivity`, coroutines, `Log.e`, simple code).
 - Explain your plan and list the files you will change. Wait for approval before editing.
 - Only edit Soyeon's files (Reading, Card Review, Gemini, CardInfo). Ask before touching anyone else's file.
 
 ## Getting the image
 
-- Read the `Uri` with `ReadingContract.EXTRA_IMAGE_URI`. Do not invent a new extra name.
-- `getParcelableExtra` needs the API 33+ version with a fallback, because minSdk is 26.
-- If the `Uri` is missing: `Log.e`, show a short message, and `finish()`.
+- Read the `Uri` from the Fragment `arguments` with the key `ReadingContract.EXTRA_IMAGE_URI`. Do not invent a new key.
+- `getParcelable` needs the API 33+ version with a fallback, because minSdk is 26.
+- If the `Uri` is missing: `Log.e`, show a short message, and `parentFragmentManager.popBackStack()`.
 - The image is already resized to max 768px by Seoha's code. Do not resize it again.
 
 ## Calling Gemini
 
-- Use Firebase AI Logic like `testGemini()` in `MainActivity`: `Firebase.ai(backend = GenerativeBackend.googleAI())`.
+- Use Firebase AI Logic like `ReadingViewModel` does: `Firebase.ai(backend = GenerativeBackend.googleAI())`.
 - Model: **`gemini-3.5-flash-lite` only**. Do not switch models.
 - Send the image and the text prompt together in one `content { }` request.
-- Decode the bitmap on `Dispatchers.IO`. Call Gemini inside `lifecycleScope.launch`. Never block the main thread.
+- Decode the bitmap on `Dispatchers.IO`. Call Gemini inside `viewModelScope.launch` in `ReadingViewModel` (so it survives rotation). Never block the main thread.
 - Do not touch App Check files (`src/debug/`, `src/release/`, `CardDogamApplication`).
 
 ## The prompt
 
-- Keep the prompt text in one place: `CardPrompt.kt` (a constant). Do not write prompt text inside Activities.
+- Keep the prompt text in one place: `CardPrompt.kt` (a constant). Do not write prompt text inside Fragments or ViewModels.
 - The prompt asks for **JSON only**, with the exact field names from the CardInfo table (Notion "CardInfo Fields — WIP Version"): camelCase keys, `weaknessType` / `weaknessValue`, `resistanceType` / `resistanceValue`, `hp` / `retreat` / `prize` as numbers or null, `damage` as a string.
 - If a field name changes, update `CardPrompt.kt` **and** `CardInfo` together.
 

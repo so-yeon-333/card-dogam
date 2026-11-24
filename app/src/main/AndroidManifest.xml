@@ -24,44 +24,6 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <activity
-            android:name=".LoginActivity"
-            android:exported="true"
-            android:theme="@style/Theme.CardDogam"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ReviewActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ReadingActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".GameActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".CardDetailActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AddCardActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="image/*" />
-            </intent-filter>
-        </activity>
-
         <service
             android:name=".ScanCardTileService"
             android:exported="true"
@@ -93,7 +55,17 @@
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.CardDogam"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>
