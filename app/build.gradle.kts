@@ -54,6 +54,7 @@ dependencies {
     debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.fragment.ktx)
+    implementation(libs.coil)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
