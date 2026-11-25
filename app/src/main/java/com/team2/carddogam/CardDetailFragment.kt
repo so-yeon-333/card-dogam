@@ -20,6 +20,7 @@ import com.team2.carddogam.databinding.FragmentCardDetailBinding
 import com.team2.carddogam.databinding.ItemCardDetailHeaderBinding
 import com.team2.carddogam.databinding.ItemCardDetailRowBinding
 import com.team2.carddogam.widget.FavoriteCardsWidget
+import com.team2.carddogam.pet.PetCore
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -149,6 +150,33 @@ class CardDetailFragment : Fragment() {
         val binding = _binding ?: return
         val info = card.cardInfo
 
+        val dex = card.cardInfo.dexNumber
+        if (dex != null && dex > 0) {
+            binding.btnSetAsPet.visibility = View.VISIBLE
+            binding.btnSetAsPet.setOnClickListener {
+                val ctx = context ?: return@setOnClickListener
+                val current = PetCore.state.value
+                if (current?.pokemonId == dex) {
+                    Toast.makeText(ctx, R.string.card_detail_already_pet, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (current != null) {
+                    MaterialAlertDialogBuilder(ctx)
+                        .setTitle(R.string.card_detail_replace_pet_title)
+                        .setMessage(R.string.card_detail_replace_pet_message)
+                        .setNegativeButton(R.string.btn_cancel, null)
+                        .setPositiveButton(R.string.card_detail_set_as_pet) { _, _ ->
+                            setAsPet(dex)
+                        }
+                        .show()
+                } else {
+                    setAsPet(dex)
+                }
+            }
+        } else {
+            binding.btnSetAsPet.visibility = View.GONE
+        }
+
         binding.imageCard.setImageURI(null)
         val imageFile = File(card.imagePath)
         if (imageFile.exists()) {
@@ -221,6 +249,13 @@ class CardDetailFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         tiltController?.stop()
+    }
+
+    private fun setAsPet(dex: Int) {
+        PetCore.selectPet(dex)
+        val ctx = context ?: return
+        Toast.makeText(ctx, R.string.card_detail_pet_set, Toast.LENGTH_SHORT).show()
+        (activity as? MainActivity)?.showTab(MainContract.TAB_PET, null)
     }
 
     override fun onDestroyView() {

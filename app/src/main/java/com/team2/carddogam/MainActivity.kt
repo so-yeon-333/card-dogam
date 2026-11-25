@@ -18,10 +18,15 @@ import androidx.fragment.app.FragmentManager
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.team2.carddogam.databinding.ActivityMainBinding
+import com.team2.carddogam.pet.PetCore
+import com.team2.carddogam.pet.ShakeSensorManager
+import com.team2.carddogam.pet.StepSensorManager
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var stepSensorManager: StepSensorManager? = null
+    private var shakeSensorManager: ShakeSensorManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +41,9 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         setSupportActionBar(binding.toolbar)
+        PetCore.init(applicationContext)
+        stepSensorManager = StepSensorManager(this) { steps -> PetCore.onStepsAdded(steps) }
+        shakeSensorManager = ShakeSensorManager(this) { PetCore.onShake() }
 
         binding.btnAddCard.setOnClickListener {
             openScreen(AddCardFragment.newInstance(null))
@@ -88,6 +96,18 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleEntryIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        stepSensorManager?.startListening()
+        shakeSensorManager?.startListening()
+    }
+
+    override fun onPause() {
+        stepSensorManager?.stopListening()
+        shakeSensorManager?.stopListening()
+        super.onPause()
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -144,7 +164,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun showTab(tab: String, query: String?) {
-        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        supportFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
 
         val (fragment, itemId) = when (tab) {
             MainContract.TAB_COLLECTION -> Pair(CollectionFragment.newInstance(query), R.id.nav_collection)
