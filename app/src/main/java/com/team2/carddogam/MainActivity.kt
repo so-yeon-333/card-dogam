@@ -159,7 +159,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun showTab(tab: String, query: String?) {
-        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        supportFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
 
         val (fragment, itemId) = when (tab) {
             MainContract.TAB_COLLECTION -> Pair(CollectionFragment.newInstance(query), R.id.nav_collection)
