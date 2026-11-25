@@ -103,6 +103,8 @@ class PetFragment : Fragment() {
                                 data = "package:${ctx.packageName}".toUri()
                             }
                             startActivity(intent)
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
                             Log.e(TAG, "Failed to open settings", e)
                         }
@@ -211,7 +213,7 @@ class PetFragment : Fragment() {
         }
 
         // Name & Level
-        val displayName = state.name ?: "Pokémon #${state.pokemonId}"
+        val displayName = state.name ?: getString(R.string.pet_default_name, state.pokemonId)
         b.txtPetName.text = displayName
         b.txtPetLevel.text = getString(R.string.pet_level_format, state.level)
 
@@ -222,13 +224,13 @@ class PetFragment : Fragment() {
         b.progressXp.setProgressCompat(xpInLevel, true)
 
         // Happiness
-        b.txtHappinessValue.text = getString(R.string.pet_stat_format, state.happiness.toInt())
-        b.progressHappiness.max = 100
+        b.txtHappinessValue.text = getString(R.string.pet_stat_format, state.happiness.toInt(), PetBalance.MAX_STAT.toInt())
+        b.progressHappiness.max = PetBalance.MAX_STAT.toInt()
         b.progressHappiness.setProgressCompat(state.happiness.toInt(), true)
 
         // Fullness
-        b.txtFullnessValue.text = getString(R.string.pet_stat_format, state.fullness.toInt())
-        b.progressFullness.max = 100
+        b.txtFullnessValue.text = getString(R.string.pet_stat_format, state.fullness.toInt(), PetBalance.MAX_STAT.toInt())
+        b.progressFullness.max = PetBalance.MAX_STAT.toInt()
         b.progressFullness.setProgressCompat(state.fullness.toInt(), true)
 
         // Total steps
