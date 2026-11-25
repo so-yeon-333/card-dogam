@@ -20,4 +20,9 @@
     <!-- Quotes keep the spaces. -->
     <string name="card_detail_list_separator">", "</string>
     <string name="card_detail_value_separator">" "</string>
+    <string name="card_detail_set_as_pet">Set as Pet</string>
+    <string name="card_detail_already_pet">This Pokémon is already your pet.</string>
+    <string name="card_detail_pet_set">Your new pet is ready!</string>
+    <string name="card_detail_replace_pet_title">Change your pet?</string>
+    <string name="card_detail_replace_pet_message">Your current pet\'s level and XP will be reset.</string>
 </resources>

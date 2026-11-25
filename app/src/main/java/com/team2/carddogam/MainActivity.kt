@@ -18,10 +18,13 @@ import androidx.fragment.app.FragmentManager
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.team2.carddogam.databinding.ActivityMainBinding
+import com.team2.carddogam.pet.PetCore
+import com.team2.carddogam.pet.StepSensorManager
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var stepSensorManager: StepSensorManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +39,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         setSupportActionBar(binding.toolbar)
+        stepSensorManager = StepSensorManager(this) { steps -> PetCore.onStepsAdded(steps) }
 
         binding.btnAddCard.setOnClickListener {
             openScreen(AddCardFragment.newInstance(null))
@@ -88,6 +92,16 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleEntryIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        stepSensorManager?.startListening()
+    }
+
+    override fun onPause() {
+        stepSensorManager?.stopListening()
+        super.onPause()
     }
 
     override fun onSupportNavigateUp(): Boolean {
