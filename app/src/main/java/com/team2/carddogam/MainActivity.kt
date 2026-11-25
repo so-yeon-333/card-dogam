@@ -19,12 +19,14 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.team2.carddogam.databinding.ActivityMainBinding
 import com.team2.carddogam.pet.PetCore
+import com.team2.carddogam.pet.ShakeSensorManager
 import com.team2.carddogam.pet.StepSensorManager
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var stepSensorManager: StepSensorManager? = null
+    private var shakeSensorManager: ShakeSensorManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +43,7 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         PetCore.init(applicationContext)
         stepSensorManager = StepSensorManager(this) { steps -> PetCore.onStepsAdded(steps) }
+        shakeSensorManager = ShakeSensorManager(this) { PetCore.onShake() }
 
         binding.btnAddCard.setOnClickListener {
             openScreen(AddCardFragment.newInstance(null))
@@ -98,10 +101,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         stepSensorManager?.startListening()
+        shakeSensorManager?.startListening()
     }
 
     override fun onPause() {
         stepSensorManager?.stopListening()
+        shakeSensorManager?.stopListening()
         super.onPause()
     }
 
