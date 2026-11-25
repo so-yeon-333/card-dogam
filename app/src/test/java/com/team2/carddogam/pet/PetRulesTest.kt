@@ -1,6 +1,7 @@
 package com.team2.carddogam.pet
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class PetRulesTest {
@@ -69,5 +70,45 @@ class PetRulesTest {
         assertEquals(100, result.xp)
         assertEquals(2, result.level)
         assertEquals(0, result.xpInLevel)
+    }
+
+    @Test
+    fun decay_twoHours() {
+        val initial = PetState.newPet(25, 0L)
+        val result = PetRules.applyDecay(initial, 2 * 3_600_000L)
+
+        assertEquals(90f, result.happiness, 0.001f)
+        assertEquals(80f, result.fullness, 0.001f)
+        assertEquals(2 * 3_600_000L, result.lastUpdatedAtMillis)
+    }
+
+    @Test
+    fun decay_clampsAtZero() {
+        val initial = PetState.newPet(25, 0L)
+        val result = PetRules.applyDecay(initial, 100 * 3_600_000L)
+
+        assertEquals(0f, result.happiness, 0.001f)
+        assertEquals(0f, result.fullness, 0.001f)
+        assertEquals(100 * 3_600_000L, result.lastUpdatedAtMillis)
+    }
+
+    @Test
+    fun decay_clockBack_noChange() {
+        val initial = PetState.newPet(25, 5000L)
+        val result = PetRules.applyDecay(initial, 4000L)
+
+        assertEquals(100f, result.happiness, 0.001f)
+        assertEquals(100f, result.fullness, 0.001f)
+        assertEquals(4000L, result.lastUpdatedAtMillis)
+    }
+
+    @Test
+    fun decay_turnsOffBonus() {
+        val initial = PetState.newPet(25, 0L)
+        val result = PetRules.applyDecay(initial, 4 * 3_600_000L)
+
+        assertEquals(80f, result.happiness, 0.001f)
+        assertEquals(60f, result.fullness, 0.001f)
+        assertFalse(result.hasBonus)
     }
 }

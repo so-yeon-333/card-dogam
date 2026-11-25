@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         setSupportActionBar(binding.toolbar)
+        PetCore.init(applicationContext)
         stepSensorManager = StepSensorManager(this) { steps -> PetCore.onStepsAdded(steps) }
 
         binding.btnAddCard.setOnClickListener {
