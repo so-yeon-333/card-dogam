@@ -100,7 +100,7 @@ class CardRepository(context: Context) {
         CardSync.requestSync(appContext)
     }
 
-    // Hides the card at once and deletes the image. The hidden row stays until Firestore has
+    // Hides the card at once and deletes the image and voice note. The hidden row stays until Firestore has
     // deleted the card too (CardSync), so it can never come back from a download.
     suspend fun deleteCard(cardId: String, imagePath: String) {
         val card = dao.getCard(ownerUid(), cardId) ?: return
@@ -117,6 +117,10 @@ class CardRepository(context: Context) {
                 val imageFile = File(imagePath)
                 if (imageFile.exists() && !imageFile.delete()) {
                     Log.e(TAG, "Failed to delete image file $imagePath")
+                }
+                val voiceFile = VoiceNoteFiles.noteFile(appContext.filesDir, cardId)
+                if (voiceFile.exists() && !voiceFile.delete()) {
+                    Log.e(TAG, "Failed to delete voice note $voiceFile")
                 }
             }
         } catch (e: Exception) {
