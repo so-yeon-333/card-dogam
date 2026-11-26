@@ -8,9 +8,12 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import com.team2.carddogam.data.CardRepository
+import com.team2.carddogam.data.CardSync
 import com.team2.carddogam.data.SavedCard
 import com.team2.carddogam.databinding.FragmentCollectionBinding
 import com.team2.carddogam.widget.FavoriteCardsWidget
@@ -59,6 +62,13 @@ class CollectionFragment : Fragment() {
 
         binding.editGameSearch.doAfterTextChanged {
             filterCards()
+        }
+
+        // Reload when the sync downloaded cards (e.g. cards saved before Room, on first open).
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                CardSync.downloaded.collect { loadCards() }
+            }
         }
     }
 
