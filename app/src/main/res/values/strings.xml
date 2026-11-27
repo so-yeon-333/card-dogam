@@ -96,6 +96,8 @@
     <string name="image_required_error">Please scan, choose, or share an image first.</string>
 
     <string name="status_ocr_fallback">Gemini didn\'t answer, so this is a basic text reading. It may have mistakes.</string>
+    <string name="status_ocr_saved_for_later">You\'re offline, so this is a basic text reading. We saved the photo and will read it again with Gemini when you\'re back online.</string>
+    <string name="status_reading_saved_for_later">You\'re offline. We saved the photo and will read it again when you\'re back online.</string>
     <string name="ocr_block_translation">→ %1$s</string>
     <string name="ocr_translation_unavailable">→ (translation not available right now)</string>
     <string name="button_retry_gemini">Try Gemini again</string>

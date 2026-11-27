@@ -100,7 +100,7 @@ class ReadingFragment : Fragment() {
                         }
                         is ReadingViewModel.UiState.OcrFallback -> {
                             bind.progressBar.visibility = View.GONE
-                            bind.txtStatus.text = getString(R.string.status_ocr_fallback)
+                            bind.txtStatus.text = if (state.savedForLater) getString(R.string.status_ocr_saved_for_later) else getString(R.string.status_ocr_fallback)
                             bind.scrollOcrResult.visibility = View.VISIBLE
                             val formattedText = state.blocks.joinToString("\n\n") { block ->
                                 val translationLine = if (block.textEn != null) {
@@ -114,7 +114,7 @@ class ReadingFragment : Fragment() {
                         }
                         is ReadingViewModel.UiState.Error -> {
                             bind.progressBar.visibility = View.GONE
-                            bind.txtStatus.text = getString(R.string.status_reading_failed)
+                            bind.txtStatus.text = if (state.savedForLater) getString(R.string.status_reading_saved_for_later) else getString(R.string.status_reading_failed)
                             bind.scrollOcrResult.visibility = View.GONE
                         }
                     }
