@@ -1,8 +1,6 @@
 package com.team2.carddogam.data
 
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -51,7 +49,7 @@ object CardSync {
     // One sync at a time. Stops early when offline or when Firestore does not answer;
     // the waiting rows stay and are tried again next time.
     private suspend fun syncNow(context: Context) = mutex.withLock {
-        if (!isOnline(context)) return@withLock
+        if (!NetworkStatus.isOnline(context)) return@withLock
         // Never signs in here: without a user there is nothing to sync.
         val user = Firebase.auth.currentUser ?: return@withLock
         val dao = CardDatabase.get(context).cardDao()
@@ -99,11 +97,5 @@ object CardSync {
             }
         if (newCards.isEmpty()) return 0
         return dao.insertIfMissing(newCards).count { it != -1L }
-    }
-
-    private fun isOnline(context: Context): Boolean {
-        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 }

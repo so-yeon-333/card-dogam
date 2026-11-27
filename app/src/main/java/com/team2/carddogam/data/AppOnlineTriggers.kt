@@ -5,7 +5,8 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.util.Log
 
-// Starts the sync when the app is opened and when the internet comes back while it is open.
+// Starts the card sync and the pending translation retry when the app is opened
+// and when the internet comes back while it is open.
 // MainActivity calls start() in onStart and stop() in onStop, so nothing runs in the background.
 object AppOnlineTriggers {
     private const val TAG = "AppOnlineTriggers"
@@ -22,6 +23,7 @@ object AppOnlineTriggers {
         val networkCallback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 CardSync.requestSync(appContext)
+                TranslationRecovery.requestRun(appContext)
             }
         }
         try {
