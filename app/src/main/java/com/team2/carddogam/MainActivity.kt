@@ -13,21 +13,33 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import androidx.lifecycle.lifecycleScope
 import com.team2.carddogam.data.AppOnlineTriggers
+import com.team2.carddogam.data.PendingScanRepository
+import com.team2.carddogam.data.PendingScanStatus
 import com.team2.carddogam.databinding.ActivityMainBinding
 import com.team2.carddogam.pet.PetCore
 import com.team2.carddogam.pet.ShakeSensorManager
 import com.team2.carddogam.pet.StepSensorManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var stepSensorManager: StepSensorManager? = null
     private var shakeSensorManager: ShakeSensorManager? = null
+    private var navigationBarInset = 0
+
+    private fun updateBottomPadding() {
+        binding.main.updatePadding(bottom = if (binding.bottomNav.visibility == View.VISIBLE) 0 else navigationBarInset)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +51,8 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            navigationBarInset = systemBars.bottom
+            updateBottomPadding()
             insets
         }
         setSupportActionBar(binding.toolbar)
@@ -148,6 +162,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnAddCard.visibility = View.GONE
         supportActionBar?.setDisplayHomeAsUpEnabled(false)
         supportActionBar?.title = getString(R.string.login_title)
+        updateBottomPadding()
     }
 
     fun refreshChrome() {
@@ -173,6 +188,7 @@ class MainActivity : AppCompatActivity() {
                 updateChrome(itemId)
             }
         }
+        updateBottomPadding()
     }
 
     fun showTab(tab: String, query: String?) {
@@ -195,6 +211,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.visibility = View.VISIBLE
         supportActionBar?.setDisplayHomeAsUpEnabled(false)
         updateChrome(itemId)
+        updateBottomPadding()
     }
 
     fun handleEntryIntent(intent: Intent) {
@@ -217,6 +234,13 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.scanner_result_missing, Toast.LENGTH_SHORT).show()
                 showTab(MainContract.TAB_HOME, null)
             }
+            return
+        }
+
+        if (screen == MainContract.SCREEN_PENDING_REVIEW) {
+            val pendingId = intent.getStringExtra(MainContract.EXTRA_PENDING_ID)
+            showTab(MainContract.TAB_HOME, null)
+            if (!pendingId.isNullOrBlank()) openPendingReview(pendingId)
             return
         }
 
@@ -246,6 +270,31 @@ class MainActivity : AppCompatActivity() {
         val tab = intent.getStringExtra(MainContract.EXTRA_TAB) ?: MainContract.TAB_HOME
         val query = intent.getStringExtra(MainContract.EXTRA_QUERY)
         showTab(tab, query)
+    }
+
+    private fun openPendingReview(pendingId: String) {
+        lifecycleScope.launch {
+            val scan = try {
+                PendingScanRepository(this@MainActivity).get(pendingId)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Failed to get pending scan $pendingId", e)
+                null
+            }
+            val rawJson = scan?.rawJson
+            if (scan == null || scan.status != PendingScanStatus.DONE || rawJson == null) {
+                Toast.makeText(this@MainActivity, R.string.pending_scan_not_ready, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            openScreen(
+                ReviewFragment.newInstance(
+                    Uri.fromFile(File(scan.imagePath)),
+                    scan.category,
+                    rawJson,
+                    pendingId
+                )
+            )
+        }
     }
 
     private fun updateChrome(itemId: Int) {

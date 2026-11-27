@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
+import com.team2.carddogam.data.NetworkStatus
+import com.team2.carddogam.data.PendingScanRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.Firebase
@@ -26,8 +28,8 @@ class ReadingViewModel : ViewModel() {
         object Idle : UiState
         object Loading : UiState
         data class Success(val rawResponseText: String, val cardInfo: CardInfo) : UiState
-        data class OcrFallback(val blocks: List<OcrBlock>) : UiState
-        data class Error(val message: String) : UiState
+        data class OcrFallback(val blocks: List<OcrBlock>, val savedForLater: Boolean = false) : UiState
+        data class Error(val message: String, val savedForLater: Boolean = false) : UiState
     }
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Idle)
@@ -38,6 +40,7 @@ class ReadingViewModel : ViewModel() {
     var hasNavigated: Boolean = false
 
     private var isReadingStarted: Boolean = false
+    private var pendingId: String? = null
 
     fun startReading(context: Context, uri: Uri, cat: String) {
         if (isReadingStarted) return
@@ -99,6 +102,15 @@ class ReadingViewModel : ViewModel() {
                         val cardInfo = CardInfoParser.parse(rawResponseText)
                         if (cardInfo != null) {
                             Log.d("Reading", "Parsed: $cardInfo")
+                            pendingId?.let { id ->
+                                try {
+                                    PendingScanRepository(context).remove(id)
+                                    pendingId = null
+                                } catch (e: Exception) {
+                                    if (e is CancellationException) throw e
+                                    Log.e(TAG, "Failed to remove pending scan", e)
+                                }
+                            }
                             _uiState.value = UiState.Success(rawResponseText, cardInfo)
                         } else {
                             failureReason = "parse_null"
@@ -112,23 +124,32 @@ class ReadingViewModel : ViewModel() {
             }
 
             if (failureReason != null) {
-                runOcrFallback(bitmap, failureReason)
+                if (pendingId == null && !NetworkStatus.isOnline(context)) {
+                    try {
+                        pendingId = PendingScanRepository(context).add(uri, cat)
+                        Log.d(TAG, "Saved pending scan: $pendingId")
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        Log.e(TAG, "Failed to save pending scan", e)
+                    }
+                }
+                runOcrFallback(bitmap, failureReason, savedForLater = pendingId != null)
             }
         }
     }
 
-    private suspend fun runOcrFallback(bitmap: Bitmap, reason: String) {
+    private suspend fun runOcrFallback(bitmap: Bitmap, reason: String, savedForLater: Boolean) {
         Log.w(TAG, "Gemini failed ($reason), using ML Kit OCR")
         val blocksKo = OcrFallback.readKoreanBlocks(bitmap)
         if (blocksKo.isEmpty()) {
             val errorMsg = "OCR found no text"
             Log.e(TAG, errorMsg)
-            _uiState.value = UiState.Error(errorMsg)
+            _uiState.value = UiState.Error(errorMsg, savedForLater)
         } else {
             Log.d("Reading", "OCR: $blocksKo")
             val blocks = OcrFallback.translateBlocks(blocksKo)
             Log.d("Reading", "OCR translated: $blocks")
-            _uiState.value = UiState.OcrFallback(blocks)
+            _uiState.value = UiState.OcrFallback(blocks, savedForLater)
         }
     }
 
