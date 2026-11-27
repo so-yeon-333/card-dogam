@@ -155,5 +155,6 @@
     <string name="pet_xp_label">XP</string>
     <string name="pet_stat_format">%1$d / %2$d</string>
     <string name="pet_default_name">Pokémon #%1$d</string>
+    <string name="pet_steps_label">Walking &amp; Steps</string>
     <string name="pending_scan_not_ready">This scan is not ready yet. We will try again when you\'re online.</string>
 </resources>

@@ -24,8 +24,8 @@
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="@dimen/pet_empty_icon_size"
+                android:layout_height="@dimen/pet_empty_icon_size"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_nav_pet"
                 app:tint="?attr/colorPrimary" />
@@ -78,7 +78,7 @@
                 android:visibility="gone"
                 app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="@dimen/card_corner_radius"
-                app:cardElevation="1dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/outline_color"
                 app:strokeWidth="1dp">
 
@@ -106,13 +106,13 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Main Pet Card -->
+            <!-- Character Hero Card (Dominant Visual Element with Pale-Green Container) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="@color/pale_green_container"
                 app:cardCornerRadius="@dimen/card_corner_radius"
-                app:cardElevation="2dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/outline_color"
                 app:strokeWidth="1dp">
 
@@ -123,16 +123,16 @@
                     android:orientation="vertical"
                     android:padding="@dimen/space_24">
 
-                    <!-- Artwork Container with Feed Hint -->
+                    <!-- Artwork Container (Increased visual prominence: 240dp) -->
                     <FrameLayout
-                        android:layout_width="200dp"
-                        android:layout_height="200dp">
+                        android:layout_width="240dp"
+                        android:layout_height="240dp"
+                        android:background="@drawable/bg_widget">
 
                         <ImageView
                             android:id="@+id/imgPetArtwork"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:background="@color/app_background"
                             android:clickable="true"
                             android:contentDescription="@string/card_image_preview"
                             android:focusable="true"
@@ -144,18 +144,19 @@
                             android:layout_height="wrap_content"
                             android:layout_gravity="bottom|center_horizontal"
                             android:layout_marginBottom="@dimen/space_8"
-                            android:background="?attr/colorPrimaryContainer"
+                            android:background="@color/white"
                             android:fontFamily="@font/manrope"
-                            android:paddingStart="@dimen/space_8"
-                            android:paddingEnd="@dimen/space_8"
-                            android:paddingTop="2dp"
-                            android:paddingBottom="2dp"
+                            android:paddingStart="@dimen/space_12"
+                            android:paddingEnd="@dimen/space_12"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
                             android:text="@string/pet_feed_hint"
-                            android:textColor="?attr/colorOnPrimaryContainer"
-                            android:textSize="12sp" />
+                            android:textColor="?attr/colorPrimary"
+                            android:textSize="@dimen/pet_feed_hint_text_size"
+                            android:textStyle="bold" />
                     </FrameLayout>
 
-                    <!-- Name & Level -->
+                    <!-- Integrated Name & Level -->
                     <TextView
                         android:id="@+id/txtPetName"
                         android:layout_width="wrap_content"
@@ -173,7 +174,8 @@
                         android:layout_marginTop="@dimen/space_4"
                         android:fontFamily="@font/manrope"
                         android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="?attr/colorPrimary" />
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold" />
 
                     <!-- Bonus Badge -->
                     <com.google.android.material.chip.Chip
@@ -183,138 +185,217 @@
                         android:layout_marginTop="@dimen/space_8"
                         android:text="@string/pet_bonus_active"
                         android:visibility="gone"
-                        app:chipBackgroundColor="@color/pale_green_container"
+                        app:chipBackgroundColor="@color/white"
                         app:chipStrokeColor="?attr/colorPrimary" />
 
-                    <!-- XP Progress -->
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Growth Indicator: XP Progress directly beneath hero area -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/outline_color"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_16">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_16"
-                        android:orientation="vertical">
+                        android:orientation="horizontal">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            android:layout_weight="1"
+                            android:fontFamily="@font/hanken_grotesk"
+                            android:text="@string/pet_xp_label"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/manrope"
-                                android:text="@string/pet_xp_label"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="@color/text_primary"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/txtXpProgress"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/manrope"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="@color/text_secondary" />
-                        </LinearLayout>
-
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
-                            android:id="@+id/progressXp"
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:id="@+id/txtXpProgress"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
-                            app:trackCornerRadius="4dp" />
+                            android:fontFamily="@font/manrope"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorPrimary"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Happiness Progress -->
-                    <LinearLayout
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progressXp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_12"
-                        android:orientation="vertical">
+                        app:trackCornerRadius="4dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+            <!-- Two-Column Balanced Layout for Happiness & Fullness -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- Happiness Column -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_8"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/outline_color"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_16">
+
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            android:fontFamily="@font/manrope"
+                            android:text="@string/pet_happiness_label"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/text_secondary" />
 
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/manrope"
-                                android:text="@string/pet_happiness_label"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="@color/text_primary"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/txtHappinessValue"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/manrope"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="@color/text_secondary" />
-                        </LinearLayout>
+                        <!-- Stronger typographic emphasis on current value -->
+                        <TextView
+                            android:id="@+id/txtHappinessValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_4"
+                            android:fontFamily="@font/hanken_grotesk"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold" />
 
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/progressHappiness"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
+                            android:layout_marginTop="@dimen/space_12"
                             app:trackCornerRadius="4dp" />
                     </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Fullness Progress -->
+                <!-- Fullness Column -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/space_8"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/outline_color"
+                    app:strokeWidth="1dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:orientation="vertical">
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_16">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            android:fontFamily="@font/manrope"
+                            android:text="@string/pet_fullness_label"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/text_secondary" />
 
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="@font/manrope"
-                                android:text="@string/pet_fullness_label"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="@color/text_primary"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/txtFullnessValue"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/manrope"
-                                android:textAppearance="?attr/textAppearanceBodyMedium"
-                                android:textColor="@color/text_secondary" />
-                        </LinearLayout>
+                        <!-- Stronger typographic emphasis on current value -->
+                        <TextView
+                            android:id="@+id/txtFullnessValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_4"
+                            android:fontFamily="@font/hanken_grotesk"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold" />
 
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/progressFullness"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
+                            android:layout_marginTop="@dimen/space_12"
                             app:trackCornerRadius="4dp" />
                     </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-                    <!-- Total Steps -->
-                    <TextView
-                        android:id="@+id/txtTotalSteps"
-                        android:layout_width="wrap_content"
+            <!-- Cohesive Activity Section -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/outline_color"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/space_16"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_pet"
+                        app:tint="?attr/colorPrimary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_16"
-                        android:fontFamily="@font/manrope"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/text_secondary" />
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/space_16"
+                        android:orientation="vertical">
 
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/hanken_grotesk"
+                            android:text="@string/pet_steps_label"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@color/text_primary"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txtTotalSteps"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/manrope"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
 
     </LinearLayout>
