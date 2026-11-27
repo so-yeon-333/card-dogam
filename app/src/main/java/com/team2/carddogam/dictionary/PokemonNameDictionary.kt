@@ -11,6 +11,33 @@ object PokemonNameDictionary {
     private const val TAG = "PokemonNameDictionary"
     private val cache = HashMap<String, DexEntry>()
 
+    suspend fun englishNameForDex(dexNumber: Int): String? {
+        if (dexNumber <= 0) return null
+
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = PokeApiClient.service.getSpecies(dexNumber.toString())
+                val names = response.names ?: return@withContext null
+                names.firstOrNull { it.language?.name == "en" }?.name
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: HttpException) {
+                if (e.code() == 404) {
+                    Log.d(TAG, "Species not found for dex: $dexNumber (404)")
+                } else {
+                    Log.e(TAG, "HTTP error during species lookup for dex: $dexNumber", e)
+                }
+                null
+            } catch (e: IOException) {
+                Log.e(TAG, "Network IO error during species lookup for dex: $dexNumber", e)
+                null
+            } catch (e: Exception) {
+                Log.e(TAG, "Unexpected error during species lookup for dex: $dexNumber", e)
+                null
+            }
+        }
+    }
+
     suspend fun lookup(nameEn: String): DexEntry? {
         val slug = PokemonNameNormalizer.toSpeciesSlug(nameEn) ?: return null
 

@@ -1,7 +1,9 @@
 package com.team2.carddogam
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.team2.carddogam.data.PendingScanRepository
 import android.os.Bundle
 import android.text.InputType
 import android.util.Log
@@ -38,12 +40,14 @@ class ReviewFragment : Fragment() {
     private var imageUriArg: Uri? = null
     private var categoryArg: String = "NoCategory"
     private var rawJsonArg: String? = null
+    private var pendingIdArg: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         savedCardIdArg = arguments?.getString(ReviewContract.EXTRA_CARD_ID)?.takeIf { it.isNotBlank() }
         categoryArg = arguments?.getString(ReviewContract.EXTRA_CATEGORY) ?: "NoCategory"
         rawJsonArg = arguments?.getString(ReviewContract.EXTRA_RAW_JSON)
+        pendingIdArg = arguments?.getString(ReviewContract.EXTRA_PENDING_ID)
         imageUriArg = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             arguments?.getParcelable(ReviewContract.EXTRA_IMAGE_URI, Uri::class.java)
         } else {
@@ -173,6 +177,16 @@ class ReviewFragment : Fragment() {
         }
     }
 
+    private suspend fun removePendingScan(context: Context) {
+        val id = pendingIdArg ?: return
+        try {
+            PendingScanRepository(context).remove(id)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e(TAG, "Failed to remove pending scan", e)
+        }
+    }
+
     private fun populateUI(uri: Uri, cat: String, info: CardInfo) {
         val binding = _binding ?: return
         binding.imageViewCard.setImageURI(uri)
@@ -196,6 +210,8 @@ class ReviewFragment : Fragment() {
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
                     repository.saveCard(infoToSave, uri, cat)
+                    removePendingScan(ctx)
+                    context?.let { SoundEffects.play(it, R.raw.sound_card_saved) }
                     (activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
@@ -387,12 +403,15 @@ class ReviewFragment : Fragment() {
     companion object {
         private const val TAG = "ReviewFragment"
 
-        fun newInstance(imageUri: Uri, category: String, rawJson: String): ReviewFragment {
+        fun newInstance(imageUri: Uri, category: String, rawJson: String, pendingId: String? = null): ReviewFragment {
             return ReviewFragment().apply {
                 arguments = Bundle().apply {
                     putParcelable(ReviewContract.EXTRA_IMAGE_URI, imageUri)
                     putString(ReviewContract.EXTRA_CATEGORY, category)
                     putString(ReviewContract.EXTRA_RAW_JSON, rawJson)
+                    if (pendingId != null) {
+                        putString(ReviewContract.EXTRA_PENDING_ID, pendingId)
+                    }
                 }
             }
         }

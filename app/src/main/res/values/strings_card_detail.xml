@@ -20,4 +20,24 @@
     <!-- Quotes keep the spaces. -->
     <string name="card_detail_list_separator">", "</string>
     <string name="card_detail_value_separator">" "</string>
+    <string name="card_detail_set_as_pet">Set as Pet</string>
+    <string name="card_detail_already_pet">This Pokémon is already your pet.</string>
+    <string name="card_detail_pet_set">Your new pet is ready!</string>
+    <string name="card_detail_replace_pet_title">Change your pet?</string>
+    <string name="card_detail_replace_pet_message">Your current pet\'s level and XP will be reset.</string>
+    <!-- Voice note -->
+    <string name="card_detail_voice_title">Voice note</string>
+    <string name="card_detail_voice_empty">Record what you think about this card.</string>
+    <string name="card_detail_voice_has_note">Your voice note is saved. Tap Play to listen.</string>
+    <string name="card_detail_voice_recording">Recording… tap Stop when you\'re done.</string>
+    <string name="card_detail_voice_playing">Playing your voice note…</string>
+    <string name="card_detail_voice_record">Record</string>
+    <string name="card_detail_voice_record_again">Record again</string>
+    <string name="card_detail_voice_stop">Stop</string>
+    <string name="card_detail_voice_play">Play</string>
+    <string name="card_detail_voice_saved">Voice note saved</string>
+    <string name="card_detail_voice_too_short">That was too short. Please try again.</string>
+    <string name="card_detail_voice_failed">Could not use the microphone.</string>
+    <string name="card_detail_voice_play_failed">Could not play the voice note.</string>
+    <string name="card_detail_voice_permission_denied">Allow the microphone to record a voice note.</string>
 </resources>

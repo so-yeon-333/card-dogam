@@ -1,5 +1,7 @@
 package com.team2.carddogam
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -7,8 +9,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -20,6 +24,8 @@ import com.team2.carddogam.databinding.FragmentCardDetailBinding
 import com.team2.carddogam.databinding.ItemCardDetailHeaderBinding
 import com.team2.carddogam.databinding.ItemCardDetailRowBinding
 import com.team2.carddogam.widget.FavoriteCardsWidget
+import com.team2.carddogam.pet.PetCore
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -29,6 +35,17 @@ class CardDetailFragment : Fragment() {
     private val viewModel: CardDetailViewModel by viewModels()
     private var cardId: String = ""
     private var tiltController: CardTiltController? = null
+    private var voiceNote: VoiceNoteController? = null
+
+    private val requestMicrophone =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                startRecording()
+            } else {
+                val ctx = context ?: return@registerForActivityResult
+                Toast.makeText(ctx, R.string.card_detail_voice_permission_denied, Toast.LENGTH_SHORT).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +78,13 @@ class CardDetailFragment : Fragment() {
         tiltController = tilt
         // Only promise the tilt when it can actually happen.
         binding.txtTiltHint.visibility = if (tilt.isAvailable) View.VISIBLE else View.GONE
+
+        if (cardId.isNotEmpty()) {
+            voiceNote = VoiceNoteController(view.context, cardId) { renderVoiceNote() }
+        }
+        renderVoiceNote()
+        binding.btnRecordVoice.setOnClickListener { onRecordClicked() }
+        binding.btnPlayVoice.setOnClickListener { onPlayClicked() }
 
         binding.btnEdit.setOnClickListener {
             (activity as? MainActivity)?.openScreen(ReviewFragment.newInstanceForSaved(cardId))
@@ -149,6 +173,33 @@ class CardDetailFragment : Fragment() {
         val binding = _binding ?: return
         val info = card.cardInfo
 
+        val dex = card.cardInfo.dexNumber
+        if (dex != null && dex > 0) {
+            binding.btnSetAsPet.visibility = View.VISIBLE
+            binding.btnSetAsPet.setOnClickListener {
+                val ctx = context ?: return@setOnClickListener
+                val current = PetCore.state.value
+                if (current?.pokemonId == dex) {
+                    Toast.makeText(ctx, R.string.card_detail_already_pet, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (current != null) {
+                    MaterialAlertDialogBuilder(ctx)
+                        .setTitle(R.string.card_detail_replace_pet_title)
+                        .setMessage(R.string.card_detail_replace_pet_message)
+                        .setNegativeButton(R.string.btn_cancel, null)
+                        .setPositiveButton(R.string.card_detail_set_as_pet) { _, _ ->
+                            setAsPet(dex)
+                        }
+                        .show()
+                } else {
+                    setAsPet(dex)
+                }
+            }
+        } else {
+            binding.btnSetAsPet.visibility = View.GONE
+        }
+
         binding.imageCard.setImageURI(null)
         val imageFile = File(card.imagePath)
         if (imageFile.exists()) {
@@ -221,17 +272,111 @@ class CardDetailFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         tiltController?.stop()
+        // Leaving the screen saves a recording in progress and stops playback.
+        voiceNote?.stopAll()
+    }
+
+    private fun onRecordClicked() {
+        val controller = voiceNote ?: return
+        val ctx = context ?: return
+        if (controller.mode == VoiceNoteController.Mode.RECORDING) {
+            val saved = controller.stopRecording()
+            SoundEffects.play(ctx, R.raw.sound_record_stop)
+            val message = if (saved) R.string.card_detail_voice_saved else R.string.card_detail_voice_too_short
+            Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val hasMicrophone = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        if (hasMicrophone) {
+            startRecording()
+        } else {
+            requestMicrophone.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    // Plays the start sound first and waits for it to end, so it is not recorded.
+    private fun startRecording() {
+        val ctx = context ?: return
+        val binding = _binding ?: return
+        binding.btnRecordVoice.isEnabled = false
+        SoundEffects.play(ctx, R.raw.sound_record_start)
+        viewLifecycleOwner.lifecycleScope.launch {
+            delay(START_SOUND_MS)
+            val controller = voiceNote ?: return@launch
+            if (!controller.startRecording()) {
+                val c = context ?: return@launch
+                Toast.makeText(c, R.string.card_detail_voice_failed, Toast.LENGTH_SHORT).show()
+            }
+            renderVoiceNote()
+        }
+    }
+
+    private fun onPlayClicked() {
+        val controller = voiceNote ?: return
+        if (controller.mode == VoiceNoteController.Mode.PLAYING) {
+            controller.stopPlaying()
+            return
+        }
+        if (!controller.play()) {
+            val ctx = context ?: return
+            Toast.makeText(ctx, R.string.card_detail_voice_play_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun renderVoiceNote() {
+        val binding = _binding ?: return
+        val controller = voiceNote
+        val mode = controller?.mode ?: VoiceNoteController.Mode.IDLE
+        val hasNote = controller?.hasNote ?: false
+
+        binding.txtVoiceStatus.setText(
+            when {
+                mode == VoiceNoteController.Mode.RECORDING -> R.string.card_detail_voice_recording
+                mode == VoiceNoteController.Mode.PLAYING -> R.string.card_detail_voice_playing
+                hasNote -> R.string.card_detail_voice_has_note
+                else -> R.string.card_detail_voice_empty
+            }
+        )
+        binding.btnRecordVoice.setText(
+            when {
+                mode == VoiceNoteController.Mode.RECORDING -> R.string.card_detail_voice_stop
+                hasNote -> R.string.card_detail_voice_record_again
+                else -> R.string.card_detail_voice_record
+            }
+        )
+        binding.btnRecordVoice.isEnabled = controller != null
+        binding.btnPlayVoice.setText(
+            if (mode == VoiceNoteController.Mode.PLAYING) R.string.card_detail_voice_stop else R.string.card_detail_voice_play
+        )
+        // The outlined button looks the same when disabled, so the button that can't be used is hidden.
+        binding.btnRecordVoice.visibility =
+            if (mode == VoiceNoteController.Mode.PLAYING) View.GONE else View.VISIBLE
+        binding.btnPlayVoice.visibility =
+            if (hasNote && mode != VoiceNoteController.Mode.RECORDING) View.VISIBLE else View.GONE
+    }
+
+    private fun setAsPet(dex: Int) {
+        PetCore.selectPet(dex)
+        val ctx = context ?: return
+        Toast.makeText(ctx, R.string.card_detail_pet_set, Toast.LENGTH_SHORT).show()
+        (activity as? MainActivity)?.showTab(MainContract.TAB_PET, null)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         tiltController?.stop()
         tiltController = null
+        voiceNote?.stopAll()
+        voiceNote = null
         _binding = null
     }
 
     companion object {
         private const val TAG = "CardDetailFragment"
+
+        // A little longer than sound_record_start.wav.
+        private const val START_SOUND_MS = 150L
 
         fun newInstance(cardId: String): CardDetailFragment {
             return CardDetailFragment().apply {

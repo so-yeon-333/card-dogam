@@ -61,8 +61,8 @@ Bottom navigation tabs: `HomeFragment` · `CollectionFragment` · `PetFragment`.
 
 ## Owners — do not edit another member's files unless the user says so
 
-- Seoha: `AddCardFragment`, `ImageProcessor`, `ImageSizeCalculator`, `ReadingContract`, `HomeFragment`, `ScanCardTileService`, `DESIGN.md`
-- Soyeon: `MainActivity` + `MainContract` (navigation host), `ReadingFragment`, `ReadingViewModel`, `CardPrompt`, `CardInfo`, `CardInfoParser`, `OcrFallback`, Review files (`ReviewFragment`, `ReviewViewModel`, `ReviewField`, `ReviewContract`), `LoginFragment`, `LoginViewModel`, `PetFragment`, `dictionary/`
+- Seoha: `AddCardFragment`, `ImageProcessor`, `ImageSizeCalculator`, `ReadingContract`, `HomeFragment`, `ScanCardTileService`, `DESIGN.md`, Pet screen and sensors (`PetFragment`, `fragment_pet.xml`, `StepSensorManager`, `ShakeDetector`, `PetNotificationManager`)
+- Soyeon: `MainActivity` + `MainContract` (navigation host), `ReadingFragment`, `ReadingViewModel`, `CardPrompt`, `CardInfo`, `CardInfoParser`, `OcrFallback`, Review files (`ReviewFragment`, `ReviewViewModel`, `ReviewField`, `ReviewContract`), `LoginFragment`, `LoginViewModel`, Pet Core (`pet/`: `PetState`, `PetController`, `PetCore`, `PetBalance`), `TranslationEvents`, `dictionary/`
 - Michael: `data/` (`CardRepository`, `CardInfoMapper`, `SavedCard`), `CollectionFragment`, `CardDetailFragment`, `CardDetailViewModel`, `CardDetailContract`, `CardAdapter`, `widget/`
 - Shared code inside someone else's file (e.g. Michael's save call inside `ReviewFragment`) belongs to that person.
 
