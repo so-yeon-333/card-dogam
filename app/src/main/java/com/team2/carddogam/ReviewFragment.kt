@@ -196,6 +196,7 @@ class ReviewFragment : Fragment() {
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
                     repository.saveCard(infoToSave, uri, cat)
+                    context?.let { SoundEffects.play(it, R.raw.sound_card_saved) }
                     (activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e

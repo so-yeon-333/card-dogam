@@ -120,6 +120,45 @@
                     android:text="@string/card_detail_set_as_pet"
                     android:visibility="gone" />
 
+                <!-- Voice note: recorded and played by VoiceNoteController. -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_16"
+                    android:text="@string/card_detail_voice_title"
+                    android:textAppearance="@style/TextAppearance.CardDogam.Title" />
+
+                <TextView
+                    android:id="@+id/txtVoiceStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary"
+                    tools:text="@string/card_detail_voice_empty" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRecordVoice"
+                        style="@style/Widget.CardDogam.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/card_detail_voice_record" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPlayVoice"
+                        style="@style/Widget.CardDogam.SecondaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_8"
+                        android:text="@string/card_detail_voice_play"
+                        android:visibility="gone" />
+                </LinearLayout>
+
                 <!-- Filled in code with item_card_detail_header / item_card_detail_row. -->
                 <LinearLayout
                     android:id="@+id/layoutDetails"

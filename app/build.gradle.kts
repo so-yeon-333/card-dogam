@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -51,6 +52,9 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.mlkit.text.recognition.korean)
     implementation(libs.mlkit.translate)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
     debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.fragment.ktx)

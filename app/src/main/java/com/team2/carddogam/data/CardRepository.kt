@@ -5,34 +5,32 @@ import android.net.Uri
 import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
-import com.google.firebase.firestore.AggregateSource
-import com.google.firebase.firestore.CollectionReference
-import com.google.firebase.firestore.firestore
 import com.team2.carddogam.CardInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 
+// Room is the main card store, so every call works offline.
+// Each change is marked as waiting, and CardSync uploads it to Firestore when the phone is online.
 class CardRepository(context: Context) {
     private val appContext = context.applicationContext
+    private val dao = CardDatabase.get(appContext).cardDao()
 
-    private suspend fun cardsCollection(): CollectionReference {
+    // The signed-in user's id. Works offline when someone is already signed in (the normal case after login).
+    private suspend fun ownerUid(): String {
         val auth = Firebase.auth
-        val currentUser = auth.currentUser
-        val user = currentUser ?: auth.signInAnonymously().await().user
+        val user = auth.currentUser ?: auth.signInAnonymously().await().user
         checkNotNull(user) { "Firebase anonymous sign-in failed." }
-        return Firebase.firestore
-            .collection("users")
-            .document(user.uid)
-            .collection("cards")
+        return user.uid
     }
 
     suspend fun saveCard(cardInfo: CardInfo, imageUri: Uri, category: String): String {
-        val collection = cardsCollection()
-        val docRef = collection.document()
-        val cardId = docRef.id
+        val ownerUid = ownerUid()
+        // Made on the phone, so saving does not need Firestore.
+        val cardId = UUID.randomUUID().toString()
 
         val destFile = withContext(Dispatchers.IO) {
             val cardsDir = File(appContext.filesDir, "cards").apply {
@@ -49,92 +47,80 @@ class CardRepository(context: Context) {
             file
         }
 
-        val cardMap = mutableMapOf<String, Any?>(
-            "gameId" to "pokemon",
-            "category" to category,
-            "imagePath" to destFile.absolutePath,
-            "createdAt" to System.currentTimeMillis()
-        ).apply {
-            putAll(cardInfo.toFirestoreMap())
-        }
+        val now = System.currentTimeMillis()
+        val entity = CardEntity(
+            id = cardId,
+            ownerUid = ownerUid,
+            gameId = "pokemon",
+            category = category,
+            imagePath = destFile.absolutePath,
+            createdAt = now,
+            updatedAt = now,
+            favorite = false,
+            nameEn = null,
+            nameKo = null,
+            cardKind = null,
+            dexNumber = null,
+            cardInfoJson = "",
+            syncState = SyncState.PENDING_UPSERT
+        ).withCardInfo(cardInfo)
 
         try {
-            docRef.set(cardMap).await()
-            return cardId
+            dao.insert(entity)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             if (destFile.exists()) {
                 destFile.delete()
             }
-            Log.e(TAG, "Failed to save card to Firestore", e)
+            Log.e(TAG, "Failed to save card to Room", e)
             throw e
         }
+        CardSync.requestSync(appContext)
+        return cardId
     }
 
     suspend fun getCards(gameId: String): List<SavedCard> {
-        val collection = cardsCollection()
-        val querySnapshot = collection
-            .whereEqualTo("gameId", gameId)
-            .get()
-            .await()
-
-        val cards = querySnapshot.documents.mapNotNull { doc ->
-            val id = doc.id
-            val imagePath = doc.getString("imagePath") ?: return@mapNotNull null
-            val category = doc.getString("category") ?: "NoCategory"
-            val nameEn = doc.getString("nameEn")
-            val nameKo = doc.getString("nameKo")
-            val cardKind = doc.getString("cardKind")
-            val createdAt = doc.getLong("createdAt") ?: 0L
-            val favorite = doc.getBoolean("favorite") ?: false
-            val dexNumber = doc.getLong("dexNumber")?.toInt()
-
-            SavedCard(
-                id = id,
-                nameEn = nameEn,
-                nameKo = nameKo,
-                category = category,
-                cardKind = cardKind,
-                imagePath = imagePath,
-                createdAt = createdAt,
-                favorite = favorite,
-                dexNumber = dexNumber
-            )
-        }
-
-        return cards.sortedByDescending { it.createdAt }
+        return dao.getCards(ownerUid(), gameId).map { it.toSavedCard() }
     }
 
     // Returns null when the card does not exist (e.g. it was deleted).
     suspend fun getCard(cardId: String): SavedCardDetail? {
-        val doc = cardsCollection().document(cardId).get().await()
-        val data = doc.data ?: return null
-        val imagePath = doc.getString("imagePath") ?: return null
-        val category = doc.getString("category") ?: "NoCategory"
-
-        return SavedCardDetail(
-            id = doc.id,
-            cardInfo = data.toCardInfo(),
-            imagePath = imagePath,
-            category = category
-        )
+        return dao.getCard(ownerUid(), cardId)?.toSavedCardDetail()
     }
 
     // Only the CardInfo fields change; gameId, category, imagePath and createdAt stay the same.
     suspend fun updateCard(cardId: String, cardInfo: CardInfo) {
-        val changes = cardInfo.toFirestoreMap() + ("updatedAt" to System.currentTimeMillis())
-        cardsCollection().document(cardId).update(changes).await()
+        val card = dao.getCard(ownerUid(), cardId) ?: error("Card $cardId not found")
+        dao.insert(
+            card.withCardInfo(cardInfo).copy(
+                updatedAt = System.currentTimeMillis(),
+                syncState = SyncState.PENDING_UPSERT
+            )
+        )
+        CardSync.requestSync(appContext)
     }
 
-    // Deletes the Firestore document first. If that fails it throws and the image is kept.
-    // A failed image delete is only logged, because the card itself is already gone.
+    // Hides the card at once and deletes the image and voice note. The hidden row stays until Firestore has
+    // deleted the card too (CardSync), so it can never come back from a download.
     suspend fun deleteCard(cardId: String, imagePath: String) {
-        cardsCollection().document(cardId).delete().await()
+        val card = dao.getCard(ownerUid(), cardId) ?: return
+        dao.insert(
+            card.copy(
+                updatedAt = System.currentTimeMillis(),
+                syncState = SyncState.PENDING_DELETE
+            )
+        )
+        CardSync.requestSync(appContext)
 
         try {
             withContext(Dispatchers.IO) {
                 val imageFile = File(imagePath)
                 if (imageFile.exists() && !imageFile.delete()) {
                     Log.e(TAG, "Failed to delete image file $imagePath")
+                }
+                val voiceFile = VoiceNoteFiles.noteFile(appContext.filesDir, cardId)
+                if (voiceFile.exists() && !voiceFile.delete()) {
+                    Log.e(TAG, "Failed to delete voice note $voiceFile")
                 }
             }
         } catch (e: Exception) {
@@ -144,25 +130,27 @@ class CardRepository(context: Context) {
     }
 
     suspend fun setFavorite(cardId: String, favorite: Boolean) {
-        cardsCollection().document(cardId).update("favorite", favorite).await()
+        val card = dao.getCard(ownerUid(), cardId) ?: error("Card $cardId not found")
+        dao.insert(
+            card.copy(
+                favorite = favorite,
+                updatedAt = System.currentTimeMillis(),
+                syncState = SyncState.PENDING_UPSERT
+            )
+        )
+        CardSync.requestSync(appContext)
     }
 
     // For the widget: never signs in by itself, so it returns nothing when nobody is signed in.
     suspend fun getFavoriteCards(gameId: String): List<SavedCard> {
-        if (Firebase.auth.currentUser == null) {
-            return emptyList()
-        }
-        return getCards(gameId).filter { it.favorite }
+        val user = Firebase.auth.currentUser ?: return emptyList()
+        return dao.getCards(user.uid, gameId)
+            .filter { it.favorite }
+            .map { it.toSavedCard() }
     }
 
-    // Counts on the server, so the cards are not downloaded.
     suspend fun getCardCount(gameId: String): Long {
-        val snapshot = cardsCollection()
-            .whereEqualTo("gameId", gameId)
-            .count()
-            .get(AggregateSource.SERVER)
-            .await()
-        return snapshot.count
+        return dao.countCards(ownerUid(), gameId).toLong()
     }
 
     companion object {

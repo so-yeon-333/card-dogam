@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.team2.carddogam.data.AppOnlineTriggers
 import com.team2.carddogam.databinding.ActivityMainBinding
 import com.team2.carddogam.pet.PetCore
 import com.team2.carddogam.pet.ShakeSensorManager
@@ -90,6 +91,17 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    // Sync waiting card changes when the app opens and when the internet comes back while it is open.
+    override fun onStart() {
+        super.onStart()
+        AppOnlineTriggers.start(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        AppOnlineTriggers.stop(this)
     }
 
     override fun onNewIntent(intent: Intent) {
