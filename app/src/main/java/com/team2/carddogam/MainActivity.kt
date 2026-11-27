@@ -17,11 +17,17 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import androidx.lifecycle.lifecycleScope
 import com.team2.carddogam.data.AppOnlineTriggers
+import com.team2.carddogam.data.PendingScanRepository
+import com.team2.carddogam.data.PendingScanStatus
 import com.team2.carddogam.databinding.ActivityMainBinding
 import com.team2.carddogam.pet.PetCore
 import com.team2.carddogam.pet.ShakeSensorManager
 import com.team2.carddogam.pet.StepSensorManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -220,6 +226,13 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        if (screen == MainContract.SCREEN_PENDING_REVIEW) {
+            val pendingId = intent.getStringExtra(MainContract.EXTRA_PENDING_ID)
+            showTab(MainContract.TAB_HOME, null)
+            if (!pendingId.isNullOrBlank()) openPendingReview(pendingId)
+            return
+        }
+
         if (screen == MainContract.SCREEN_ADD_CARD) {
             showTab(MainContract.TAB_HOME, null)
             openScreen(AddCardFragment.newInstance(null))
@@ -246,6 +259,31 @@ class MainActivity : AppCompatActivity() {
         val tab = intent.getStringExtra(MainContract.EXTRA_TAB) ?: MainContract.TAB_HOME
         val query = intent.getStringExtra(MainContract.EXTRA_QUERY)
         showTab(tab, query)
+    }
+
+    private fun openPendingReview(pendingId: String) {
+        lifecycleScope.launch {
+            val scan = try {
+                PendingScanRepository(this@MainActivity).get(pendingId)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Failed to get pending scan $pendingId", e)
+                null
+            }
+            val rawJson = scan?.rawJson
+            if (scan == null || scan.status != PendingScanStatus.DONE || rawJson == null) {
+                Toast.makeText(this@MainActivity, R.string.pending_scan_not_ready, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            openScreen(
+                ReviewFragment.newInstance(
+                    Uri.fromFile(File(scan.imagePath)),
+                    scan.category,
+                    rawJson,
+                    pendingId
+                )
+            )
+        }
     }
 
     private fun updateChrome(itemId: Int) {
