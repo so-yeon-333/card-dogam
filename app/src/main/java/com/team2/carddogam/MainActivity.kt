@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.firebase.Firebase
@@ -34,6 +35,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var stepSensorManager: StepSensorManager? = null
     private var shakeSensorManager: ShakeSensorManager? = null
+    private var navigationBarInset = 0
+
+    private fun updateBottomPadding() {
+        binding.main.updatePadding(bottom = if (binding.bottomNav.visibility == View.VISIBLE) 0 else navigationBarInset)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +51,8 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            navigationBarInset = systemBars.bottom
+            updateBottomPadding()
             insets
         }
         setSupportActionBar(binding.toolbar)
@@ -154,6 +162,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnAddCard.visibility = View.GONE
         supportActionBar?.setDisplayHomeAsUpEnabled(false)
         supportActionBar?.title = getString(R.string.login_title)
+        updateBottomPadding()
     }
 
     fun refreshChrome() {
@@ -179,6 +188,7 @@ class MainActivity : AppCompatActivity() {
                 updateChrome(itemId)
             }
         }
+        updateBottomPadding()
     }
 
     fun showTab(tab: String, query: String?) {
@@ -201,6 +211,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.visibility = View.VISIBLE
         supportActionBar?.setDisplayHomeAsUpEnabled(false)
         updateChrome(itemId)
+        updateBottomPadding()
     }
 
     fun handleEntryIntent(intent: Intent) {
