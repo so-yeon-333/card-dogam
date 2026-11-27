@@ -54,4 +54,32 @@ class NotificationHelperTest {
         val keys = deferreds.awaitAll()
         assertEquals(50, keys.distinct().size)
     }
+
+    @Test
+    fun pendingIntentUriString_uniquenessAndEncoding() {
+        val userId1 = "user_1"
+        val pendingId1 = "pending_abc"
+        val userId2 = "user_2"
+        val pendingId2 = "pending_abc"
+
+        val uriString1 = NotificationHelper.getPendingReviewUriString(userId1, pendingId1)
+        val uriString2 = NotificationHelper.getPendingReviewUriString(userId2, pendingId2)
+        val uriString3 = NotificationHelper.getPendingReviewUriString(userId1, "pending_xyz")
+
+        assertNotEquals(uriString1, uriString2)
+        assertNotEquals(uriString1, uriString3)
+        assertEquals("carddogam://pending/user_1/pending_abc", uriString1)
+
+        // Test special characters encoding
+        val specialUser = "user/with space#1"
+        val specialTask = "task?id=99&val=1"
+        val encodedUri = NotificationHelper.getPendingReviewUriString(specialUser, specialTask)
+        assertEquals("carddogam://pending/user%2Fwith%20space%231/task%3Fid%3D99%26val%3D1", encodedUri)
+
+        // Test identical hashCode strings ("FB" and "Ea" have same hashCode in Java)
+        assertEquals("FB".hashCode(), "Ea".hashCode())
+        val hashCollidingUri1 = NotificationHelper.getPendingReviewUriString("FB", "task")
+        val hashCollidingUri2 = NotificationHelper.getPendingReviewUriString("Ea", "task")
+        assertNotEquals(hashCollidingUri1, hashCollidingUri2)
+    }
 }

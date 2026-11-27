@@ -1,7 +1,12 @@
 package com.team2.carddogam
 
+import android.Manifest
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
@@ -10,7 +15,10 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -18,6 +26,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.team2.carddogam.data.AppOnlineTriggers
 import com.team2.carddogam.data.PendingScanRepository
@@ -36,6 +45,16 @@ class MainActivity : AppCompatActivity() {
     private var stepSensorManager: StepSensorManager? = null
     private var shakeSensorManager: ShakeSensorManager? = null
     private var navigationBarInset = 0
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            Log.d(TAG, "POST_NOTIFICATIONS permission granted")
+        } else {
+            Log.w(TAG, "POST_NOTIFICATIONS permission denied by user")
+        }
+    }
 
     private fun updateBottomPadding() {
         binding.main.updatePadding(bottom = if (binding.bottomNav.visibility == View.VISIBLE) 0 else navigationBarInset)
@@ -61,7 +80,16 @@ class MainActivity : AppCompatActivity() {
         shakeSensorManager = ShakeSensorManager(this) { PetCore.onShake() }
 
         binding.btnAddCard.setOnClickListener {
+            checkAndRequestNotificationPermission()
             openScreen(AddCardFragment.newInstance(null))
+        }
+
+        lifecycleScope.launch {
+            TranslationEvents.completed.collect { pendingId ->
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    handleTranslationCompleted(pendingId)
+                }
+            }
         }
 
         binding.bottomNav.setOnItemSelectedListener { item ->
@@ -294,6 +322,67 @@ class MainActivity : AppCompatActivity() {
                     pendingId
                 )
             )
+        }
+    }
+
+    private fun handleTranslationCompleted(pendingId: String) {
+        lifecycleScope.launch {
+            try {
+                val initialUserId = Firebase.auth.currentUser?.uid ?: return@launch
+                val repository = PendingScanRepository(applicationContext)
+                val scan = repository.get(pendingId) ?: return@launch
+                if (scan.status != PendingScanStatus.DONE || scan.ownerUid != initialUserId) {
+                    return@launch
+                }
+
+                // Recheck current Firebase UID immediately before dispatch
+                val currentUserId = Firebase.auth.currentUser?.uid ?: return@launch
+                if (currentUserId != initialUserId) {
+                    return@launch
+                }
+
+                val intent = MainContract.createIntent(this@MainActivity).apply {
+                    action = Intent.ACTION_VIEW
+                    data = NotificationHelper.createPendingReviewUri(currentUserId, pendingId)
+                    putExtra(MainContract.EXTRA_SCREEN, MainContract.SCREEN_PENDING_REVIEW)
+                    putExtra(MainContract.EXTRA_PENDING_ID, pendingId)
+                }
+                val pendingIntent = PendingIntent.getActivity(
+                    this@MainActivity,
+                    pendingId.hashCode(),
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+
+                NotificationHelper(applicationContext).showTranslationCompletedNotification(
+                    currentUserId,
+                    pendingId,
+                    pendingIntent
+                )
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Failed to handle translation completed event for $pendingId", e)
+            }
+        }
+    }
+
+    private fun checkAndRequestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val permissionGranted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (permissionGranted) {
+                return
+            }
+
+            val prefs = getSharedPreferences("card_dogam_notifications", Context.MODE_PRIVATE)
+            val requestedBefore = prefs.getBoolean("key_permission_requested", false)
+            if (!requestedBefore) {
+                prefs.edit { putBoolean("key_permission_requested", true) }
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
     }
 

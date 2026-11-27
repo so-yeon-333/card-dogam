@@ -148,5 +148,15 @@ class NotificationHelper(private val context: Context) {
         fun getStorageKey(userId: String, taskId: String): String {
             return "u_${userId.length}_${userId}_t_${taskId.length}_${taskId}"
         }
+
+        fun getPendingReviewUriString(userId: String, pendingId: String): String {
+            val encodedUser = java.net.URLEncoder.encode(userId, "UTF-8").replace("+", "%20")
+            val encodedTask = java.net.URLEncoder.encode(pendingId, "UTF-8").replace("+", "%20")
+            return "carddogam://pending/$encodedUser/$encodedTask"
+        }
+
+        fun createPendingReviewUri(userId: String, pendingId: String): android.net.Uri {
+            return android.net.Uri.parse(getPendingReviewUriString(userId, pendingId))
+        }
     }
 }
