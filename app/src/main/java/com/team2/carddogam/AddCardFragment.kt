@@ -35,7 +35,7 @@ class AddCardFragment : Fragment() {
     private var sharedImageUriArg: Uri? = null
 
     private fun categoryRadios(binding: FragmentAddCardBinding): List<RadioButton> {
-        return listOf(binding.radioPokemon, binding.radioTrainer, binding.radioNew, binding.radioEnergy)
+        return listOf(binding.radioPokemon, binding.radioTrainer, binding.radioEnergy)
     }
 
     private val galleryLauncher = registerForActivityResult(
@@ -90,17 +90,9 @@ class AddCardFragment : Fragment() {
         val binding = _binding ?: return
 
         binding.btnGallery.setOnClickListener {
-            if (binding.radioNew.isChecked) {
-                showToast(R.string.new_category_not_available)
-                return@setOnClickListener
-            }
             galleryLauncher.launch("image/*")
         }
         binding.btnScan.setOnClickListener {
-            if (binding.radioNew.isChecked) {
-                showToast(R.string.new_category_not_available)
-                return@setOnClickListener
-            }
             launchDocumentScanner()
         }
 
@@ -111,13 +103,8 @@ class AddCardFragment : Fragment() {
                 showToast(R.string.image_required_error)
                 return@setOnClickListener
             }
-            if (binding.radioNew.isChecked) {
-                showToast(R.string.new_category_not_available)
-                return@setOnClickListener
-            }
             val selectedCategory = when (selectedCategoryId()) {
                 R.id.radioTrainer -> "Trainer"
-                R.id.radioNew -> "New"
                 R.id.radioEnergy -> "Energy"
                 else -> "Pokemon"
             }
@@ -143,11 +130,9 @@ class AddCardFragment : Fragment() {
 
         binding.radioPokemon.setOnClickListener { selectCategory(binding.radioPokemon) }
         binding.radioTrainer.setOnClickListener { selectCategory(binding.radioTrainer) }
-        binding.radioNew.setOnClickListener { selectCategory(binding.radioNew) }
         binding.radioEnergy.setOnClickListener { selectCategory(binding.radioEnergy) }
         binding.cardPokemonContainer.setOnClickListener { selectCategory(binding.radioPokemon) }
         binding.cardTrainerContainer.setOnClickListener { selectCategory(binding.radioTrainer) }
-        binding.cardNewContainer.setOnClickListener { selectCategory(binding.radioNew) }
         binding.cardEnergyContainer.setOnClickListener { selectCategory(binding.radioEnergy) }
 
         updateInputControls()

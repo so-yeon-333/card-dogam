@@ -8,11 +8,6 @@
     <dimen name="space_24">24dp</dimen>
     <dimen name="space_32">32dp</dimen>
     <dimen name="stroke_width_1">1dp</dimen>
-    <dimen name="stroke_width_2">2dp</dimen>
-    <dimen name="stroke_width_3">3dp</dimen>
-    <dimen name="stroke_width_4">4dp</dimen>
-    <dimen name="control_height_48">48dp</dimen>
-    <dimen name="add_card_preview_height">220dp</dimen>
     <dimen name="review_image_height">240dp</dimen>
     <dimen name="card_corner_radius">12dp</dimen>
     <dimen name="card_corner_radius_small">8dp</dimen>

@@ -93,31 +93,6 @@
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardNewContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/space_12"
-                    app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="@dimen/card_corner_radius"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/outline_color"
-                    app:strokeWidth="1dp"
-                    android:visibility="gone">
-
-                    <RadioButton
-                        android:id="@+id/radioNew"
-                        style="@style/Widget.CardDogam.RadioButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:fontFamily="@font/manrope"
-                        android:padding="@dimen/space_16"
-                        android:text="@string/category_new_desc"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/text_primary"
-                        android:visibility="gone" />
-                </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardEnergyContainer"
