@@ -31,7 +31,9 @@ STEP 2a — if it is a Pokémon, read the information needed to play:
 - Leave "effectEn" and "energyType" null.
 
 STEP 2b — if it is a Trainer or Energy card:
-- Set all Pokémon-only fields to null and their lists to [].
+- Set the Pokémon-only fields (hp, stage, pokemonType, weakness, resistance, retreat, prize) to null and "special" and "abilities" to [].
+- "attacks": if the card gives an attack (some Pokémon Tool cards do), read it like a Pokémon attack. Otherwise [].
+- "rules": the rule box at the bottom of Trainer cards (e.g. the Pokémon Tool, Supporter, Stadium or ACE SPEC rule) as {"label": ..., "effectEn": ...}, with the label in English (e.g. "Pokémon Tool rule"). Do NOT copy rule box text into "effectEn".
 - "effectEn": the card's full effect in English.
 - "energyType": the energy type for Energy cards, otherwise null.
 
@@ -40,7 +42,7 @@ Rules:
    other printings of this card.
 2. Type / energy names: Grass, Fire, Water, Lightning, Psychic, Fighting, Darkness,
    Metal, Dragon, Colorless.
-3. If something is not visible or you are not sure, use null and explain in "notes".
+3. If something is not visible or you are not sure, use null and explain in "notes". "notes" is only for unreadable or unsure parts; otherwise "". New cards (2025, 2026 and later) are real cards: never call a card fake, custom, a mock or a fan card.
 4. Translate names and effects into official-style English TCG wording.
 5. Some Pokémon (for example Baby Pokémon) have attacks with no energy cost and retreat 0. An empty space or an empty circle means 0 / [], not Colorless.
 6. Output ONLY this JSON, with exactly these keys (no markdown, no extra keys):
