@@ -11,7 +11,6 @@
     <string name="card_detail_section_info">Card</string>
     <string name="card_detail_weakness">Weakness</string>
     <string name="card_detail_resistance">Resistance</string>
-    <string name="card_detail_attack_format">%1$s · %2$s</string>
     <string name="card_detail_delete">Delete</string>
     <string name="card_detail_delete_title">Delete this card?</string>
     <string name="card_detail_delete_message">This can\'t be undone.</string>
@@ -40,4 +39,8 @@
     <string name="card_detail_voice_failed">Could not use the microphone.</string>
     <string name="card_detail_voice_play_failed">Could not play the voice note.</string>
     <string name="card_detail_voice_permission_denied">Allow the microphone to record a voice note.</string>
+    <string name="card_detail_chip_attack">Attack</string>
+    <string name="card_detail_chip_ability">Ability</string>
+    <string name="card_detail_chip_rule">Rule</string>
+    <string name="card_detail_cost_separator">" · "</string>
 </resources>

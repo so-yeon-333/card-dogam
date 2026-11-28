@@ -229,6 +229,7 @@ class ReviewFragment : Fragment() {
         when (category) {
             "Pokemon" -> R.string.chip_pokemon
             "Trainer" -> R.string.chip_trainer
+            "Energy" -> R.string.chip_energy
             else -> R.string.chip_no_category
         }
     )
@@ -362,31 +363,31 @@ class ReviewFragment : Fragment() {
             list.add(ReviewItem.Field("prize", getString(R.string.field_prize), info.prize?.toString()))
             list.add(ReviewItem.Field("special", getString(R.string.field_special), if (info.special.isNotEmpty()) info.special.joinToString(", ") else null))
 
-            for (i in info.rules.indices) {
-                list.add(ReviewItem.Header(getString(R.string.review_header_rule, i + 1)))
-                list.add(ReviewItem.Field("rule.$i.label", getString(R.string.field_rule_label), info.rules[i].label))
-                list.add(ReviewItem.Field("rule.$i.effectEn", getString(R.string.field_effect), info.rules[i].effectEn))
-            }
-
             for (i in info.abilities.indices) {
                 list.add(ReviewItem.Header(getString(R.string.review_header_ability, i + 1)))
                 list.add(ReviewItem.Field("ability.$i.nameKo", getString(R.string.field_name_ko), info.abilities[i].nameKo))
                 list.add(ReviewItem.Field("ability.$i.nameEn", getString(R.string.field_name_en), info.abilities[i].nameEn))
                 list.add(ReviewItem.Field("ability.$i.effectEn", getString(R.string.field_effect), info.abilities[i].effectEn))
             }
-
-            for (i in info.attacks.indices) {
-                list.add(ReviewItem.Header(getString(R.string.review_header_attack, i + 1)))
-                list.add(ReviewItem.Field("attack.$i.cost", getString(R.string.field_attack_cost), if (info.attacks[i].cost.isNotEmpty()) info.attacks[i].cost.joinToString(", ") else null))
-                list.add(ReviewItem.Field("attack.$i.nameKo", getString(R.string.field_name_ko), info.attacks[i].nameKo))
-                list.add(ReviewItem.Field("attack.$i.nameEn", getString(R.string.field_name_en), info.attacks[i].nameEn))
-                list.add(ReviewItem.Field("attack.$i.damage", getString(R.string.field_attack_damage), info.attacks[i].damage))
-                list.add(ReviewItem.Field("attack.$i.effectEn", getString(R.string.field_effect), info.attacks[i].effectEn))
-            }
         } else {
             list.add(ReviewItem.Header(getString(R.string.review_header_trainer_energy)))
             list.add(ReviewItem.Field("effectEn", getString(R.string.field_effect), info.effectEn))
             list.add(ReviewItem.Field("energyType", getString(R.string.field_energy_type), info.energyType))
+        }
+
+        for (i in info.rules.indices) {
+            list.add(ReviewItem.Header(getString(R.string.review_header_rule, i + 1)))
+            list.add(ReviewItem.Field("rule.$i.label", getString(R.string.field_rule_label), info.rules[i].label))
+            list.add(ReviewItem.Field("rule.$i.effectEn", getString(R.string.field_effect), info.rules[i].effectEn))
+        }
+
+        for (i in info.attacks.indices) {
+            list.add(ReviewItem.Header(getString(R.string.review_header_attack, i + 1)))
+            list.add(ReviewItem.Field("attack.$i.cost", getString(R.string.field_attack_cost), if (info.attacks[i].cost.isNotEmpty()) info.attacks[i].cost.joinToString(", ") else null))
+            list.add(ReviewItem.Field("attack.$i.nameKo", getString(R.string.field_name_ko), info.attacks[i].nameKo))
+            list.add(ReviewItem.Field("attack.$i.nameEn", getString(R.string.field_name_en), info.attacks[i].nameEn))
+            list.add(ReviewItem.Field("attack.$i.damage", getString(R.string.field_attack_damage), info.attacks[i].damage))
+            list.add(ReviewItem.Field("attack.$i.effectEn", getString(R.string.field_effect), info.attacks[i].effectEn))
         }
 
         list.add(ReviewItem.Header(getString(R.string.review_header_notes)))

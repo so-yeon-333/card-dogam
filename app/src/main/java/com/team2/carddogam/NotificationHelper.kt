@@ -118,18 +118,6 @@ class NotificationHelper(private val context: Context) {
         manager?.createNotificationChannel(channel)
     }
 
-    suspend fun isNotificationAlreadySent(userId: String, taskId: String): Boolean = mutex.withLock {
-        if (userId.isBlank() || taskId.isBlank()) return false
-        val storageKey = getStorageKey(userId, taskId)
-        return prefs.getBoolean(storageKey, false)
-    }
-
-    suspend fun clearNotificationRecord(userId: String, taskId: String) = mutex.withLock {
-        if (userId.isBlank() || taskId.isBlank()) return
-        val storageKey = getStorageKey(userId, taskId)
-        prefs.edit().remove(storageKey).apply()
-    }
-
     private fun getStorageKey(userId: String, taskId: String): String {
         return NotificationHelper.getStorageKey(userId, taskId)
     }

@@ -35,7 +35,7 @@ class AddCardFragment : Fragment() {
     private var sharedImageUriArg: Uri? = null
 
     private fun categoryRadios(binding: FragmentAddCardBinding): List<RadioButton> {
-        return listOf(binding.radioPokemon, binding.radioTrainer, binding.radioNew, binding.radioNoCat)
+        return listOf(binding.radioPokemon, binding.radioTrainer, binding.radioEnergy)
     }
 
     private val galleryLauncher = registerForActivityResult(
@@ -90,17 +90,9 @@ class AddCardFragment : Fragment() {
         val binding = _binding ?: return
 
         binding.btnGallery.setOnClickListener {
-            if (binding.radioNew.isChecked) {
-                showToast(R.string.new_category_not_available)
-                return@setOnClickListener
-            }
             galleryLauncher.launch("image/*")
         }
         binding.btnScan.setOnClickListener {
-            if (binding.radioNew.isChecked) {
-                showToast(R.string.new_category_not_available)
-                return@setOnClickListener
-            }
             launchDocumentScanner()
         }
 
@@ -111,14 +103,9 @@ class AddCardFragment : Fragment() {
                 showToast(R.string.image_required_error)
                 return@setOnClickListener
             }
-            if (binding.radioNew.isChecked) {
-                showToast(R.string.new_category_not_available)
-                return@setOnClickListener
-            }
             val selectedCategory = when (selectedCategoryId()) {
                 R.id.radioTrainer -> "Trainer"
-                R.id.radioNew -> "New"
-                R.id.radioNoCat -> "NoCategory"
+                R.id.radioEnergy -> "Energy"
                 else -> "Pokemon"
             }
             if (!hasNavigated) {
@@ -133,6 +120,7 @@ class AddCardFragment : Fragment() {
             processedImageUri = null
             binding.imagePreview.setImageURI(null)
             binding.txtProcessedUri.text = getString(R.string.no_processed_image)
+            binding.txtProcessedUri.visibility = View.VISIBLE
             updateInputControls()
         }
 
@@ -142,12 +130,10 @@ class AddCardFragment : Fragment() {
 
         binding.radioPokemon.setOnClickListener { selectCategory(binding.radioPokemon) }
         binding.radioTrainer.setOnClickListener { selectCategory(binding.radioTrainer) }
-        binding.radioNew.setOnClickListener { selectCategory(binding.radioNew) }
-        binding.radioNoCat.setOnClickListener { selectCategory(binding.radioNoCat) }
+        binding.radioEnergy.setOnClickListener { selectCategory(binding.radioEnergy) }
         binding.cardPokemonContainer.setOnClickListener { selectCategory(binding.radioPokemon) }
         binding.cardTrainerContainer.setOnClickListener { selectCategory(binding.radioTrainer) }
-        binding.cardNewContainer.setOnClickListener { selectCategory(binding.radioNew) }
-        binding.cardNoCatContainer.setOnClickListener { selectCategory(binding.radioNoCat) }
+        binding.cardEnergyContainer.setOnClickListener { selectCategory(binding.radioEnergy) }
 
         updateInputControls()
 
@@ -178,7 +164,7 @@ class AddCardFragment : Fragment() {
         val selectedId = selectedCategoryId()
         val pokemonCard = binding.cardPokemonContainer
         val trainerCard = binding.cardTrainerContainer
-        val noCatCard = binding.cardNoCatContainer
+        val energyCard = binding.cardEnergyContainer
         val ctx = context ?: return
 
         val activeColor = ContextCompat.getColor(ctx, R.color.forest_green)
@@ -194,9 +180,9 @@ class AddCardFragment : Fragment() {
         trainerCard.strokeColor = if (selectedId == R.id.radioTrainer) activeColor else inactiveColor
         trainerCard.setCardBackgroundColor(if (selectedId == R.id.radioTrainer) activeBg else inactiveBg)
 
-        noCatCard.strokeWidth = if (selectedId == R.id.radioNoCat) 2 else 1
-        noCatCard.strokeColor = if (selectedId == R.id.radioNoCat) activeColor else inactiveColor
-        noCatCard.setCardBackgroundColor(if (selectedId == R.id.radioNoCat) activeBg else inactiveBg)
+        energyCard.strokeWidth = if (selectedId == R.id.radioEnergy) 2 else 1
+        energyCard.strokeColor = if (selectedId == R.id.radioEnergy) activeColor else inactiveColor
+        energyCard.setCardBackgroundColor(if (selectedId == R.id.radioEnergy) activeBg else inactiveBg)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -294,7 +280,7 @@ class AddCardFragment : Fragment() {
         val binding = _binding ?: return
         processedImageUri = uri
         binding.imagePreview.setImageURI(uri)
-        binding.txtProcessedUri.text = uri.toString()
+        binding.txtProcessedUri.visibility = View.GONE
         updateInputControls()
     }
 
