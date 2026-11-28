@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Card info screen (CardDetailActivity) -->
+    <!-- Card info screen (CardDetailFragment) -->
     <string name="card_detail_title">Card info</string>
     <string name="card_detail_tilt_hint">Tilt your phone to see the card in 3D</string>
     <string name="card_detail_edit">Edit</string>

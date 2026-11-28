@@ -112,7 +112,7 @@
                     android:text="@string/card_detail_set_as_pet"
                     android:visibility="gone" />
 
-                <!-- Filled in code with item_card_detail_header / item_card_detail_row. -->
+                <!-- Filled in code: one item_card_detail_box per section (header, rows, text). -->
                 <LinearLayout
                     android:id="@+id/layoutDetails"
                     android:layout_width="match_parent"
