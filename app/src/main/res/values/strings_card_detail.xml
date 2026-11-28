@@ -40,4 +40,8 @@
     <string name="card_detail_voice_failed">Could not use the microphone.</string>
     <string name="card_detail_voice_play_failed">Could not play the voice note.</string>
     <string name="card_detail_voice_permission_denied">Allow the microphone to record a voice note.</string>
+    <string name="card_detail_chip_attack">Attack</string>
+    <string name="card_detail_chip_ability">Ability</string>
+    <string name="card_detail_chip_rule">Rule</string>
+    <string name="card_detail_cost_separator">" · "</string>
 </resources>

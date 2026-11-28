@@ -11,4 +11,6 @@
     <color name="surface_variant">#ECEFE8</color>
     <color name="outline_color">#C8D1CC</color>
     <color name="pale_green_container">#D7ECE3</color>
+    <color name="chip_ability_background">#F8DCDC</color>
+    <color name="chip_ability_text">#A12A2A</color>
 </resources>

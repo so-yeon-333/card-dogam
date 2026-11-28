@@ -10,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import android.content.res.ColorStateList
+import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -23,7 +25,9 @@ import com.team2.carddogam.data.SavedCardDetail
 import com.team2.carddogam.databinding.FragmentCardDetailBinding
 import com.team2.carddogam.databinding.ItemCardDetailBoxBinding
 import com.team2.carddogam.databinding.ItemCardDetailHeaderBinding
+import com.team2.carddogam.databinding.ItemCardDetailLongRowBinding
 import com.team2.carddogam.databinding.ItemCardDetailRowBinding
+import com.team2.carddogam.databinding.ItemCardDetailTextBinding
 import com.team2.carddogam.widget.FavoriteCardsWidget
 import com.team2.carddogam.pet.PetCore
 import kotlinx.coroutines.delay
@@ -38,6 +42,12 @@ class CardDetailFragment : Fragment() {
     private var tiltController: CardTiltController? = null
     private var voiceNote: VoiceNoteController? = null
     private var currentBox: ViewGroup? = null
+
+    private enum class DetailChip(@StringRes val text: Int, @ColorRes val background: Int, @ColorRes val textColor: Int) {
+        ATTACK(R.string.card_detail_chip_attack, R.color.pale_green_container, R.color.forest_green),
+        ABILITY(R.string.card_detail_chip_ability, R.color.chip_ability_background, R.color.chip_ability_text),
+        RULE(R.string.card_detail_chip_rule, R.color.surface_variant, R.color.text_secondary)
+    }
 
     private val requestMicrophone =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -227,29 +237,24 @@ class CardDetailFragment : Fragment() {
         addRow(R.string.field_prize, info.prize?.toString())
         addRow(R.string.field_special, info.special.joinToString(getString(R.string.card_detail_list_separator)))
         addRow(R.string.field_energy_type, info.energyType)
-        addRow(R.string.field_effect, info.effectEn)
-        addRow(R.string.field_notes, info.notes)
+        addLongRow(R.string.field_effect, info.effectEn)
+        addLongRow(R.string.field_notes, info.notes)
 
         info.abilities.forEachIndexed { index, ability ->
-            addHeader(ability.nameEn ?: ability.nameKo ?: getString(R.string.review_header_ability, index + 1))
-            addRow(R.string.field_effect, ability.effectEn)
+            addHeader(ability.nameEn ?: ability.nameKo ?: getString(R.string.review_header_ability, index + 1), DetailChip.ABILITY)
+            addText(ability.effectEn)
         }
 
         info.attacks.forEachIndexed { index, attack ->
             val name = attack.nameEn ?: attack.nameKo ?: getString(R.string.review_header_attack, index + 1)
-            val title = if (attack.damage.isNotBlank()) {
-                getString(R.string.card_detail_attack_format, name, attack.damage)
-            } else {
-                name
-            }
-            addHeader(title)
-            addRow(R.string.field_attack_cost, attack.cost.joinToString(getString(R.string.card_detail_list_separator)))
-            addRow(R.string.field_effect, attack.effectEn)
+            addHeader(name, DetailChip.ATTACK, attack.damage)
+            addText(attack.cost.joinToString(getString(R.string.card_detail_cost_separator)), secondary = true)
+            addText(attack.effectEn)
         }
 
         info.rules.forEachIndexed { index, rule ->
-            addHeader(rule.label ?: getString(R.string.review_header_rule, index + 1))
-            addRow(R.string.field_effect, rule.effectEn)
+            addHeader(rule.label ?: getString(R.string.review_header_rule, index + 1), DetailChip.RULE)
+            addText(rule.effectEn)
         }
     }
 
@@ -258,12 +263,42 @@ class CardDetailFragment : Fragment() {
         return if (parts.isEmpty()) null else parts.joinToString(getString(R.string.card_detail_value_separator))
     }
 
-    private fun addHeader(text: String) {
+    private fun addHeader(text: String, chip: DetailChip? = null, damage: String? = null) {
         val binding = _binding ?: return
+        val ctx = context ?: return
         val box = ItemCardDetailBoxBinding.inflate(layoutInflater, binding.layoutDetails, true)
         currentBox = box.layoutBox
         val header = ItemCardDetailHeaderBinding.inflate(layoutInflater, box.layoutBox, true)
         header.txtHeader.text = text
+        if (chip != null) {
+            header.txtChip.setText(chip.text)
+            header.txtChip.setTextColor(ContextCompat.getColor(ctx, chip.textColor))
+            header.txtChip.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, chip.background))
+            header.txtChip.visibility = View.VISIBLE
+        }
+        if (!damage.isNullOrBlank()) {
+            header.txtDamage.text = damage
+            header.txtDamage.visibility = View.VISIBLE
+        }
+    }
+
+    private fun addText(value: String?, secondary: Boolean = false) {
+        val binding = _binding ?: return
+        if (value.isNullOrBlank()) return
+        val textBinding = ItemCardDetailTextBinding.inflate(layoutInflater, currentBox ?: binding.layoutDetails, true)
+        textBinding.txtText.text = value
+        if (secondary) {
+            val ctx = context ?: return
+            textBinding.txtText.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+        }
+    }
+
+    private fun addLongRow(@StringRes labelRes: Int, value: String?) {
+        val binding = _binding ?: return
+        if (value.isNullOrBlank()) return
+        val row = ItemCardDetailLongRowBinding.inflate(layoutInflater, currentBox ?: binding.layoutDetails, true)
+        row.txtLabel.setText(labelRes)
+        row.txtValue.text = value
     }
 
     private fun addRow(@StringRes labelRes: Int, value: String?) {
