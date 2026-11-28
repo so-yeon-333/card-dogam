@@ -75,7 +75,6 @@
                     <ImageView
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:background="@color/pale_green_container"
                         android:contentDescription="@string/content_desc_collection_thumbnail"
                         android:src="@mipmap/ic_launcher" />
 

@@ -21,6 +21,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.team2.carddogam.data.SavedCardDetail
 import com.team2.carddogam.databinding.FragmentCardDetailBinding
+import com.team2.carddogam.databinding.ItemCardDetailBoxBinding
 import com.team2.carddogam.databinding.ItemCardDetailHeaderBinding
 import com.team2.carddogam.databinding.ItemCardDetailRowBinding
 import com.team2.carddogam.widget.FavoriteCardsWidget
@@ -36,6 +37,7 @@ class CardDetailFragment : Fragment() {
     private var cardId: String = ""
     private var tiltController: CardTiltController? = null
     private var voiceNote: VoiceNoteController? = null
+    private var currentBox: ViewGroup? = null
 
     private val requestMicrophone =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -212,6 +214,7 @@ class CardDetailFragment : Fragment() {
 
         val container = binding.layoutDetails
         container.removeAllViews()
+        currentBox = null
 
         addHeader(getString(R.string.card_detail_section_info))
         addRow(R.string.field_card_kind, info.cardKind)
@@ -257,14 +260,16 @@ class CardDetailFragment : Fragment() {
 
     private fun addHeader(text: String) {
         val binding = _binding ?: return
-        val header = ItemCardDetailHeaderBinding.inflate(layoutInflater, binding.layoutDetails, true)
+        val box = ItemCardDetailBoxBinding.inflate(layoutInflater, binding.layoutDetails, true)
+        currentBox = box.layoutBox
+        val header = ItemCardDetailHeaderBinding.inflate(layoutInflater, box.layoutBox, true)
         header.txtHeader.text = text
     }
 
     private fun addRow(@StringRes labelRes: Int, value: String?) {
         val binding = _binding ?: return
         if (value.isNullOrBlank()) return
-        val row = ItemCardDetailRowBinding.inflate(layoutInflater, binding.layoutDetails, true)
+        val row = ItemCardDetailRowBinding.inflate(layoutInflater, currentBox ?: binding.layoutDetails, true)
         row.txtLabel.setText(labelRes)
         row.txtValue.text = value
     }
@@ -369,6 +374,7 @@ class CardDetailFragment : Fragment() {
         tiltController = null
         voiceNote?.stopAll()
         voiceNote = null
+        currentBox = null
         _binding = null
     }
 

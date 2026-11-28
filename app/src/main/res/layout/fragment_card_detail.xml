@@ -59,21 +59,21 @@
                 android:orientation="vertical"
                 android:padding="@dimen/space_16">
 
-                <!-- The white area stays still; only the card image inside it tilts (CardTiltController). -->
+                <!-- Only the card image inside tilts (CardTiltController). -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/card_detail_image_height"
-                    android:background="@color/white"
                     android:clipChildren="false">
 
-                    <ImageView
+                    <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/imageCard"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:adjustViewBounds="true"
                         android:contentDescription="@string/card_detail_image_description"
-                        android:scaleType="fitCenter" />
+                        android:scaleType="fitCenter"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.CardDogam.CardImage" />
                 </FrameLayout>
 
                 <TextView
@@ -104,60 +104,13 @@
                     tools:text="피카츄 ex" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEdit"
-                    style="@style/Widget.CardDogam.SecondaryButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_12"
-                    android:text="@string/card_detail_edit" />
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSetAsPet"
                     style="@style/Widget.CardDogam.SecondaryButton"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_8"
+                    android:layout_marginTop="@dimen/space_12"
                     android:text="@string/card_detail_set_as_pet"
                     android:visibility="gone" />
-
-                <!-- Voice note: recorded and played by VoiceNoteController. -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_16"
-                    android:text="@string/card_detail_voice_title"
-                    android:textAppearance="@style/TextAppearance.CardDogam.Title" />
-
-                <TextView
-                    android:id="@+id/txtVoiceStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary"
-                    tools:text="@string/card_detail_voice_empty" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_8"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnRecordVoice"
-                        style="@style/Widget.CardDogam.SecondaryButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/card_detail_voice_record" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPlayVoice"
-                        style="@style/Widget.CardDogam.SecondaryButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_8"
-                        android:text="@string/card_detail_voice_play"
-                        android:visibility="gone" />
-                </LinearLayout>
 
                 <!-- Filled in code with item_card_detail_header / item_card_detail_row. -->
                 <LinearLayout
@@ -167,15 +120,86 @@
                     android:layout_marginTop="@dimen/space_8"
                     android:orientation="vertical" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDelete"
-                    style="@style/Widget.CardDogam.SecondaryButton"
+                <!-- Voice note: recorded and played by VoiceNoteController. -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.CardDogam.SurfaceCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_12">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_16">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/card_detail_voice_title"
+                            android:textAppearance="@style/TextAppearance.CardDogam.Title"
+                            android:textColor="@color/forest_green" />
+
+                        <TextView
+                            android:id="@+id/txtVoiceStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_4"
+                            android:textAppearance="@style/TextAppearance.CardDogam.BodyMedium.Secondary"
+                            tools:text="@string/card_detail_voice_empty" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_8"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnRecordVoice"
+                                style="@style/Widget.CardDogam.SecondaryButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/card_detail_voice_record" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnPlayVoice"
+                                style="@style/Widget.CardDogam.SecondaryButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_8"
+                                android:layout_weight="1"
+                                android:text="@string/card_detail_voice_play"
+                                android:visibility="gone" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_24"
-                    android:text="@string/card_detail_delete"
-                    android:textColor="?attr/colorError"
-                    app:strokeColor="?attr/colorError" />
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEdit"
+                        style="@style/Widget.CardDogam.SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/card_detail_edit" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDelete"
+                        style="@style/Widget.CardDogam.SecondaryButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_8"
+                        android:layout_weight="1"
+                        android:text="@string/card_detail_delete"
+                        android:textColor="?attr/colorError"
+                        app:strokeColor="?attr/colorError" />
+                </LinearLayout>
 
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

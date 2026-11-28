@@ -68,6 +68,11 @@
         <item name="strokeWidth">@dimen/stroke_width_1</item>
     </style>
 
+    <style name="ShapeAppearance.CardDogam.CardImage" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/card_corner_radius</item>
+    </style>
+
     <style name="Widget.CardDogam.FilterChip" parent="Widget.Material3.Chip.Filter">
         <item name="android:fontFamily">@font/manrope</item>
     </style>
