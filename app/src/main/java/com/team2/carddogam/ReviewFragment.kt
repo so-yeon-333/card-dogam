@@ -229,6 +229,7 @@ class ReviewFragment : Fragment() {
         when (category) {
             "Pokemon" -> R.string.chip_pokemon
             "Trainer" -> R.string.chip_trainer
+            "Energy" -> R.string.chip_energy
             else -> R.string.chip_no_category
         }
     )

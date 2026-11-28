@@ -120,7 +120,7 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardNoCatContainer"
+                    android:id="@+id/cardEnergyContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/white"
@@ -130,14 +130,14 @@
                     app:strokeWidth="1dp">
 
                     <RadioButton
-                        android:id="@+id/radioNoCat"
+                        android:id="@+id/radioEnergy"
                         style="@style/Widget.CardDogam.RadioButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
                         android:fontFamily="@font/manrope"
                         android:padding="@dimen/space_16"
-                        android:text="@string/category_nocat_desc"
+                        android:text="@string/category_energy_desc"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.card.MaterialCardView>

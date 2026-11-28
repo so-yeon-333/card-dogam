@@ -12,10 +12,10 @@
 
     <string name="add_card_header">Add a card</string>
     <string name="add_card_subtitle">Which category is it?</string>
-    <string name="category_pokemon_desc">Pokémon cards\nAI reads the card after you scan</string>
-    <string name="category_trainer_desc">Trainer cards\nAI reads the card after you scan</string>
+    <string name="category_pokemon_desc">Pokémon cards\nBasic, Stage 1, Stage 2, ex and more</string>
+    <string name="category_trainer_desc">Trainer cards\nItem, Supporter, Stadium, Pokémon Tool</string>
     <string name="category_new_desc">New category…\nName it when you save</string>
-    <string name="category_nocat_desc">No category\nSaved as Uncategorized</string>
+    <string name="category_energy_desc">Energy cards\nBasic Energy and Special Energy</string>
     <string name="new_category_not_available">새 카테고리 생성 기능은 아직 지원되지 않습니다.</string>
     <string name="scan_tip">Position your card inside the frame and adjust the crop if needed.</string>
 
@@ -87,6 +87,7 @@
     <string name="chip_all">All</string>
     <string name="chip_pokemon">Pokémon</string>
     <string name="chip_trainer">Trainer</string>
+    <string name="chip_energy">Energy</string>
     <string name="chip_no_category">No category</string>
     <string name="empty_card_list">No cards saved yet.</string>
     <string name="status_saving_failed">Failed to save card. Please try again.</string>

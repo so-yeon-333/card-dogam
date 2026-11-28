@@ -120,10 +120,8 @@ class CollectionFragment : Fragment() {
         val filtered = when (binding.chipGroupCategory.checkedChipId) {
             R.id.chipFavorites -> allCards.filter { it.favorite }
             R.id.chipPokemon -> allCards.filter { it.category == "Pokemon" || it.cardKind == "Pokemon" }
-            R.id.chipTrainer -> allCards.filter { it.category == "Trainer" }
-            R.id.chipNoCategory -> allCards.filter {
-                it.category == "NoCategory" || it.category == "Uncategorized" || it.category.isBlank()
-            }
+            R.id.chipTrainer -> allCards.filter { it.category == "Trainer" || it.cardKind in TRAINER_KINDS }
+            R.id.chipEnergy -> allCards.filter { it.category == "Energy" || it.cardKind == "Basic Energy" || it.cardKind == "Special Energy" }
             else -> allCards
         }
 
@@ -175,6 +173,7 @@ class CollectionFragment : Fragment() {
     companion object {
         private const val TAG = "CollectionFragment"
         private const val ARG_QUERY = "arg_query"
+        private val TRAINER_KINDS = setOf("Item", "Supporter", "Stadium", "Pokemon Tool")
 
         fun newInstance(query: String?): CollectionFragment {
             return CollectionFragment().apply {
