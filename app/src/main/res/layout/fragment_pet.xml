@@ -123,10 +123,10 @@
                     android:orientation="vertical"
                     android:padding="@dimen/space_24">
 
-                    <!-- Artwork Container (Increased visual prominence: 240dp) -->
+                    <!-- Artwork Container -->
                     <FrameLayout
-                        android:layout_width="240dp"
-                        android:layout_height="240dp"
+                        android:layout_width="@dimen/pet_artwork_size"
+                        android:layout_height="@dimen/pet_artwork_size"
                         android:background="@drawable/bg_widget">
 
                         <ImageView
