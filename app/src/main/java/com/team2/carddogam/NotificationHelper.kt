@@ -109,7 +109,7 @@ class NotificationHelper(private val context: Context) {
 
     private fun createNotificationChannelIfNeeded() {
         val name = context.getString(R.string.notification_channel_name)
-        val descriptionText = "Notifications for completed card translations"
+        val descriptionText = context.getString(R.string.notification_channel_description)
         val importance = NotificationManager.IMPORTANCE_DEFAULT
         val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
             description = descriptionText
