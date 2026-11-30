@@ -1,118 +1,103 @@
 ---
 name: firestore-card-storage
-description: Use when adding or changing code that saves cards, reads saved cards, or shows the Collection tab (card list) or Card info in Card Dogam — CardRepository, Firestore, Anonymous Auth, the saved image files, CollectionFragment or CardDetailFragment.
+description: Use when adding or changing code that saves, edits, deletes or reads saved cards, syncs them with Firestore, or shows the Collection tab (card list) or Card info in Card Dogam — Room (CardDatabase, CardDao, CardEntity), CardRepository, CardSync, AppOnlineTriggers, pending scans, voice notes, CollectionFragment, CardDetailFragment or the favorites widget.
 ---
 
-# Saving cards, the Collection tab and Card info (Michael's part)
+# Saving cards, sync, the Collection tab and Card info (Michael's part)
 
-Flow: **Card Review** has a `CardInfo` + image `Uri` + category → `CardRepository.saveCard(...)` stores it in **Firestore** → the **Collection** tab (`CollectionFragment`) shows all saved cards in a grid → tapping a card opens **Card info** (`CardDetailFragment`).
+Flow: **Card Review** has a `CardInfo` + image `Uri` + category → `CardRepository.saveCard(...)` stores it in **Room** (works offline) → `CardSync` copies it to **Firestore** when online → the **Collection** tab (`CollectionFragment`) shows the saved cards in a grid → tapping a card opens **Card info** (`CardDetailFragment`).
 
-> All screens are Fragments inside `MainActivity` (see `AGENTS.md`). The old `GameActivity` / `GameContract` are gone: open the Collection tab with `(activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, query)`, Card info with `openScreen(CardDetailFragment.newInstance(cardId))`.
-
-> Cards are saved in **Cloud Firestore** (team decision, Nov 7). After the 2nd WIP we decided to **add Room** for offline saving (Michael). Until that work is merged, keep using `CardRepository` with Firestore and do not add Room code unless the prompt asks for it.
+> All screens are Fragments inside `MainActivity` (see `AGENTS.md`). Open the Collection tab with `(activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, query)`, Card info with `openScreen(CardDetailFragment.newInstance(cardId))`.
 
 ## Before you start
 
-- Read `AGENTS.md`. Follow its rules (single Activity: every screen is a Fragment in `MainActivity`, coroutines, `Log.e`, strings in `strings.xml`, simple code).
+- Read `AGENTS.md`. Follow its rules (single Activity, coroutines, `Log.e`, strings in `strings.xml` / `strings_card_detail.xml`, simple code).
 - Explain your plan and list the files you will change. Wait for "go" before editing.
-- Only edit Michael's files (below). `CardInfo.kt`, Review, Reading, Home and Add card belong to others — ask first.
-- Do not touch App Check files (`src/debug/`, `src/release/`, `CardDogamApplication`).
+- Only edit Michael's files (below). `CardInfo.kt`, Review, Reading, Home, Add card and the Pet files belong to others — ask first.
+- Do not touch App Check files (`src/debug/`, `src/release/`, the `AppCheckSetup.install()` line in `CardDogamApplication`).
 
 ## Files (Michael)
 
 | File | What |
 | --- | --- |
-| `data/CardRepository.kt` | The only class that talks to Firestore and Firebase Auth |
-| `data/SavedCard.kt` | Small data class for the Collection list |
-| `data/CardInfoMapper.kt` | `CardInfo` → `Map` for Firestore |
-| `CollectionFragment.kt` | Collection tab (was `GameActivity`) |
+| `data/CardDatabase.kt` | Room database (version 2, `MIGRATION_1_2` adds `pending_scans`). `CardDatabase.get(context)` |
+| `data/CardEntity.kt`, `data/CardDao.kt`, `data/SyncState.kt` | `cards` table and queries. `syncState` = `synced` / `pending_upsert` / `pending_delete` |
+| `data/CardEntityMapper.kt`, `data/CardInfoMapper.kt` | `CardInfo` ↔ JSON (Room column `cardInfoJson`) ↔ `Map` for Firestore |
+| `data/CardRepository.kt` | The only class Fragments use for cards: `saveCard`, `getCards`, `getCard`, `updateCard`, `deleteCard`, `setFavorite`, `getFavoriteCards`, `getCardCount` |
+| `data/CardSync.kt`, `data/CardSyncRules.kt` | Upload waiting rows, delete removed cards, download missing cards. One run at a time (`Mutex`) |
+| `data/AppOnlineTriggers.kt`, `data/NetworkStatus.kt` | Network callback started in `MainActivity.onStart`, stopped in `onStop` |
+| `data/PendingScan*.kt`, `data/TranslationRecovery.kt` | Offline scans waiting for Gemini (with Soyeon's `GeminiPendingReader`) |
+| `data/SavedCard.kt`, `data/SavedCardDetail.kt` | What the list and Card info need |
+| `data/VoiceNoteFiles.kt`, `VoiceNoteController.kt`, `SoundEffects.kt` | Voice note files (`filesDir/voice/{cardId}.m4a`), record / play, save chime |
+| `CollectionFragment.kt`, `CardAdapter.kt`, `item_saved_card.xml` | Collection tab (`fragment_collection.xml` too) |
 | `CardDetailFragment.kt`, `CardDetailViewModel.kt`, `CardDetailContract.kt` | Card info screen |
-| `CardAdapter.kt` | RecyclerView adapter for the grid |
-| `fragment_collection.xml`, `fragment_card_detail.xml`, `item_saved_card.xml` | Layouts |
+| `fragment_card_detail.xml`, `item_card_detail_*.xml`, `strings_card_detail.xml` | Card info layouts (boxes and chips were added by Soyeon in #48) |
+| `CardTiltController.kt`, `CardTiltMath.kt` | Gyroscope 3D tilt of the card image (max 25°) |
 | `widget/` | Favorite cards home screen widget |
 
 Package for data files: `com.team2.carddogam.data`.
 
-## Libraries (ask before adding)
+## Libraries (already added — ask before adding more)
 
-Add via `gradle/libs.versions.toml` only:
+- Room `2.8.5` with KSP `2.3.14` (`room-runtime`, `room-ktx`, `ksp(room-compiler)`).
+- `firebase-firestore`, `firebase-auth` (pinned `strictly 24.2.0` — do not change), `kotlinx-coroutines-play-services` for `.await()`.
+- `androidx.recyclerview:recyclerview` `1.4.0`.
 
-- `com.google.firebase:firebase-firestore` and `com.google.firebase:firebase-auth` (versions from the Firebase BoM)
-- `org.jetbrains.kotlinx:kotlinx-coroutines-play-services` `1.10.2` — for `.await()` on Firebase tasks
-- `androidx.recyclerview:recyclerview` `1.4.0`
+## Room is the main store
 
-Known problem: BoM 35.1.0 gives `firebase-auth` 25.0.0, which fails with *"compiled with an incompatible version of Kotlin … 2.4.0, expected 2.2.0"*. Fix: `firebaseAuth = { strictly = "24.2.0" }` in `[versions]` and `version.ref = "firebaseAuth"` on `firebase-auth`. A normal version is not enough — the BoM wins.
+- Every change writes Room first, sets `syncState = PENDING_UPSERT` (save, edit, favorite) or `PENDING_DELETE` (delete), then calls `CardSync.requestSync(context)`. So everything works offline and the screen updates at once.
+- A deleted card stays as a hidden `PENDING_DELETE` row until Firestore has deleted it, so a download can never bring it back. List and count queries hide `PENDING_DELETE` rows.
+- `markSynced(id, updatedAt)` only marks the row if it was not changed again during the upload.
+- `ownerUid`: `Firebase.auth.currentUser ?: signInAnonymously()`. Rows are always filtered by `ownerUid`.
+- Image: copy the `Uri` (via `contentResolver.openInputStream`) to `filesDir/cards/{cardId}.jpg` on `Dispatchers.IO` before inserting. If the insert fails: delete the copied file, `Log.e`, rethrow. Deleting a card also deletes its image and voice note.
 
-## Firestore layout
+## Firestore is for sync
 
 ```
 users/{uid}/cards/{cardId}
 ```
 
-- `{uid}` comes from **Anonymous Auth**. `{cardId}` is an automatic id: `collection.document()`.
-- The security rule (already in the console) only lets a user read/write their own `users/{uid}/...`.
-- One document = one saved card:
+- The security rule lets a user read/write only their own `users/{uid}/...`.
+- One document = one card: `gameId` (`"pokemon"`), `category`, `imagePath`, `createdAt`, `updatedAt`, `favorite`, and all `CardInfo` fields with the same names. Lists stay lists (`special`, `attacks`, `abilities`, `rules`). Keep `null` values.
+- `CardSync`: stops when offline or with no user (never signs in itself). Each Firestore call is inside `withTimeoutOrNull(15_000)`; on timeout the rows stay and are tried next time. After the upload it downloads cards that exist only in Firestore (`CardSyncRules.idsToDownload`) and emits `CardSync.downloaded`, so `CollectionFragment` reloads.
+- No background work: sync runs only while the app is open (start, internet back, after each change).
 
-| Field | Type | From |
-| --- | --- | --- |
-| `gameId` | String | always `"pokemon"` for now |
-| `category` | String | Add card choice: `"Pokemon"`, `"Trainer"`, `"NoCategory"` (`ReviewContract.EXTRA_CATEGORY`) |
-| `imagePath` | String | absolute path of the copied image file |
-| `createdAt` | Long | `System.currentTimeMillis()` |
-| all `CardInfo` fields | same names and types | `cardKind`, `aceSpec`, `nameKo`, `nameEn`, `notes`, `stage`, `hp`, `pokemonType`, `weaknessType`, `weaknessValue`, `resistanceType`, `resistanceValue`, `retreat`, `prize`, `special`, `rules`, `abilities`, `attacks`, `effectEn`, `energyType` |
+## Categories and card kinds
 
-- Lists stay lists: `special` = array of strings; `attacks` / `abilities` / `rules` = arrays of maps (`attacks[0].nameEn` etc.). **No JSON strings, no TypeConverter** — Firestore stores them directly.
-- Keep `null` values (write them as `null`), so every document has the same fields.
-
-## Mapping (`CardInfoMapper.kt`)
-
-- `CardInfo` has no default values, so Firestore's `toObject()` / `set(cardInfo)` can't be used safely. Write the map by hand:
-  `fun CardInfo.toFirestoreMap(): Map<String, Any?>` with `mapOf("nameKo" to nameKo, ...)`, and small helpers for `Attack`, `Ability`, `RuleBox`.
-- Do not change `CardInfo.kt` (Soyeon's). If a field is added there, add it to the mapper too.
-
-## CardRepository
-
-```kotlin
-class CardRepository(context: Context) {
-    suspend fun saveCard(cardInfo: CardInfo, imageUri: Uri, category: String): String // returns cardId
-    suspend fun getCards(gameId: String): List<SavedCard>                             // newest first
-}
-```
-
-- **Sign-in:** private `suspend fun cardsCollection()`: `Firebase.auth.currentUser ?: Firebase.auth.signInAnonymously().await().user`, then `users/{uid}/cards`. Sign in here, not in `CardDogamApplication`.
-- **Image:** Seoha's images are in `cacheDir`, which Android can delete. In `saveCard`, copy the `Uri` (via `contentResolver.openInputStream`) to `filesDir/cards/{cardId}.jpg` on `Dispatchers.IO`, then save the document. If saving fails: delete the copied file, `Log.e`, rethrow.
-- **Read:** `whereEqualTo("gameId", gameId).get().await()`, build `SavedCard` with `doc.getString(...)` / `doc.getLong(...)`, sort by `createdAt` in Kotlin (`sortedByDescending`). Do not use `orderBy` together with `whereEqualTo` — that needs a composite index.
-- Use `applicationContext`. Don't catch exceptions in the repository except to clean up — the Fragment logs and shows a message.
-- `set(...).await()` waits for the server. Offline it waits until online — OK for the WIP demo.
-
-`SavedCard(id, nameEn, nameKo, category, cardKind, imagePath, createdAt)` — only what the list needs.
+- `category` (Add card choice): `"Pokemon"`, `"Trainer"`, `"Energy"`. Old cards may have `"NoCategory"`.
+- `cardKind` (from Gemini): `Pokemon`, `Item`, `Supporter`, `Stadium`, `Pokemon Tool`, `Basic Energy`, `Special Energy`.
 
 ## Collection tab (`CollectionFragment`)
 
-- A bottom navigation tab: `MainActivity.showTab(MainContract.TAB_COLLECTION, query)`; `CollectionFragment.newInstance(query)` puts the search text in `arguments`. `gameId` is `"pokemon"`.
-- The shared toolbar in `MainActivity` shows the title "Pokémon" (no back arrow — it is a tab).
-- Header: card count with a plurals string (`1 card` / `N cards`).
-- Material `ChipGroup` (single selection, selection required): **All / Pokémon / Trainer / No category**. Filter the loaded list in Kotlin; don't query Firestore again.
-- `RecyclerView` + `GridLayoutManager(requireContext(), resources.getInteger(R.integer.card_grid_columns))` (3 columns, 6 in landscape). Item: image (card ratio `63:88`, `centerCrop`) + `nameEn` (fallback `nameKo`).
-- Image: `setImageURI(null)` then `setImageURI(Uri.fromFile(File(card.imagePath)))`.
-- Empty text when there are no cards, `ProgressBar` while loading.
-- Load in `onResume()` with `viewLifecycleOwner.lifecycleScope.launch`, so a newly saved card shows when coming back.
-- **Debug only** (`BuildConfig.DEBUG`): an "Add dummy card" button that saves a test card (yellow `Bitmap` → JPEG in `cacheDir` → `Uri.fromFile`) with a fake `CardInfo` (Pikachu ex, HP 200, Lightning). This is the insert/read test.
+- `CollectionFragment.newInstance(query)` puts the search text in `arguments`. `gameId` is `"pokemon"`.
+- Header: card count with the plurals string `card_count`.
+- `ChipGroup` (single selection): **All / Favorites / Pokémon / Trainer / Energy**. Filter the loaded list in Kotlin. Pokémon, Trainer and Energy match the `category` **or** the `cardKind` (`TRAINER_KINDS` = Item, Supporter, Stadium, Pokemon Tool).
+- Search box: `CardSearch.matches` (Korean name, English name, Pokédex number).
+- `RecyclerView` + `GridLayoutManager` (`R.integer.card_grid_columns`: 3, 6 in landscape). Star on each item toggles `setFavorite`.
+- Load in `onResume()`; also reload on `CardSync.downloaded`.
+
+## Card info (`CardDetailFragment`)
+
+- Order: card image (rounded, tilts with the gyroscope) → names → **Set as Pet** (only when the card has a Pokédex number; calls `PetCore.selectPet`) → detail boxes → Voice note box (Record / Play) → **Edit | Delete** (Delete asks first).
+- Details are built in code: `addHeader(text, chip, damage)` starts a new `item_card_detail_box`; `addRow` adds label + value; `addLongRow` puts the label above long text (Effect, Notes); `addText` adds full-width text. Abilities, attacks and rules get an Ability / Attack / Rule chip (`DetailChip`).
+- Edit opens `ReviewFragment.newInstanceForSaved(cardId)`; Review saves with `CardRepository.updateCard`.
 
 ## Connecting to other screens (ask the owner first)
 
-- **Review (Soyeon):** Save button → `viewLifecycleOwner.lifecycleScope.launch { repository.saveCard(cardInfo, imageUri, category) }` → `(activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)`. Disable the button while saving; on error `Log.e` + short message.
-- **Home (Seoha):** the Pokémon collection card → `(activity as? MainActivity)?.showTab(MainContract.TAB_COLLECTION, null)`.
+- **Review (Soyeon):** Save → `repository.saveCard(...)` → `SoundEffects.play(...)` → `showTab(MainContract.TAB_COLLECTION, null)`. Keep this block exactly as it is.
+- **Home (Seoha):** the Pokémon collection card → `showTab(MainContract.TAB_COLLECTION, null)`.
+- **Pet (Soyeon):** the Set as Pet button code inside `CardDetailFragment` (`setAsPet`, `PetCore.selectPet`) is Soyeon's.
+- **Reading (Soyeon):** `PendingScanRepository.add` is called from `ReadingViewModel`, and `TranslationRecovery.reader` is set to `GeminiPendingReader` in `CardDogamApplication`.
 
 ## Errors
 
-- try/catch in the Fragment around repository calls: `Log.e(TAG, "...", e)`, hide the spinner, short message from `strings.xml`.
-- Rethrow `CancellationException`.
+- try/catch in the Fragment / ViewModel around repository calls: rethrow `CancellationException` first, then `Log.e(TAG, "...", e)`, hide the spinner, short message from strings.
+- In the repository, catch only to clean up (delete a copied file), then rethrow.
 - `PERMISSION_DENIED` → user not signed in, or the path is not `users/{uid}/cards`.
 
 ## Check before you finish
 
-- `assembleDebug` builds.
-- On a phone/emulator: open the Collection tab → tap "Add dummy card" → the card appears in the grid, and in Firebase console → Firestore → `users/{uid}/cards` with all fields. A new anonymous user appears in Authentication → Users.
-- Restart the app: the card is still there (same anonymous user, image still shows).
+- `assembleDebug` builds and the unit tests pass (`CardEntityMapperTest`, `CardInfoMapperTest`, `CardSyncRulesTest`, `PendingScanRulesTest`, `VoiceNoteFilesTest`, `CardTiltMathTest`).
+- On a phone, in airplane mode: save, favorite, edit and delete a card → the screen updates at once. Turn the internet back on with the app open → Firestore console `users/{uid}/cards` matches, and the deleted card does not come back.
+- Restart the app: cards, images and voice notes are still there.
 - List the files you changed so they can be reviewed and committed (new files must be `git add`-ed).
