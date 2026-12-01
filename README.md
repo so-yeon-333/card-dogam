@@ -26,12 +26,31 @@ Team project for Mobile Programming (2026, Team 2).
 
 ## Build and run
 
-1. Open the project in Android Studio.
-2. Add your own `app/google-services.json` from the Firebase console. It is not in the repository.
-3. Run a debug build on a phone. App Check is enforced: copy the debug token from Logcat and add it in the Firebase console (App Check → Manage debug tokens). Otherwise Gemini calls are rejected (the app then shows the OCR fallback).
-4. Google sign-in works only if your debug key's SHA-1 is added to the Firebase project. Email and guest sign-in work without it.
+The repository and the submitted zip have **no keys or Firebase config** (no `google-services.json`), so a fresh copy needs your own Firebase project. If you can't set this up, every feature that needs it is shown in the demo video.
 
-Never commit `google-services.json`, `local.properties`, keys or tokens (see `.aiexclude`).
+### Credentials and setup
+
+| What | Where it goes | Needed for | Without it |
+| --- | --- | --- | --- |
+| `google-services.json` from your own Firebase project | `app/google-services.json` (not in the repo) | Building the app at all (Firebase plugin), all Firebase features | The build fails |
+| Firebase AI Logic (Gemini Developer API) enabled | Firebase console → AI Logic | Reading cards with Gemini (`gemini-3.5-flash-lite`) | Reading fails → the app shows the ML Kit OCR fallback |
+| App Check **debug token** | Firebase console → App Check → Manage debug tokens | Gemini calls from a debug build (App Check is enforced for AI Logic) | Gemini calls are rejected → OCR fallback |
+| Authentication: Email/Password, Google, Anonymous enabled | Firebase console → Authentication → Sign-in method | Login (email, Google, guest) and saving cards per account | Login fails |
+| Your debug key's **SHA-1** + a Web client ID | Firebase console → Project settings → Your apps | Google sign-in only | Google sign-in fails; email and guest still work |
+| Cloud Firestore database | Firebase console → Firestore | Syncing cards to the cloud (`users/{uid}/cards`) | Cards still save on the phone (Room); only sync is skipped |
+
+No key is needed for **PokéAPI** (public) or **ML Kit** (on device; the translation model downloads once, so the first OCR fallback needs internet).
+
+### Steps
+
+1. Create a Firebase project and add an Android app with package name `com.team2.carddogam`.
+2. Turn on Authentication (Email/Password, Google, Anonymous), Firestore, AI Logic (Gemini Developer API) and App Check (enforce it for AI Logic if you want the same setup as ours).
+3. Add your debug SHA-1 (`./gradlew signingReport`), **then** download `google-services.json` and put it in `app/`. Download it after Google sign-in is turned on: the app reads the Web client ID (`default_web_client_id`) from this file, and the build fails without it.
+4. Open the project in Android Studio and run a **debug** build on a phone.
+5. Find the App Check debug token in Logcat (search `DebugAppCheckProvider`) and add it in the console (App Check → Apps → Manage debug tokens). After that Gemini works. Clearing the app data creates a new token.
+
+Never commit `google-services.json`, `local.properties`, keystores, keys or tokens (they are listed in `.gitignore` / `.aiexclude`).
+
 
 ## Team
 
